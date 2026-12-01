@@ -143,6 +143,12 @@
     "type": "screenshot"
   },
   {
+    "file": "assets/media/runenklinge.jpg",
+    "source_page": "https://runenklinge.doyouknowmarc.com/",
+    "notes": "Screenshot of the game in mouse mode (Rune Frenzy), 1440×810, scaled to 727 high and cropped to 1200 wide",
+    "type": "screenshot"
+  },
+  {
     "file": "assets/media/webcompare.jpg",
     "source_page": "https://webcompare.doyouknowmarc.com/",
     "notes": "Screenshot of the live app comparing medtests.de and doyouknowmarc.com, 1440×873, scaled to 1200 wide",
