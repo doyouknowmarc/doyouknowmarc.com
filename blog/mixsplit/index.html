@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Six YouTube mixes, one USB stick, no duplicates — Marc Kroll</title>
+<meta name="description" content="Filling a Christmas USB stick from two-hour YouTube compilations: tracklists from chapters and comments, an audio track that was 70% silence, mixes that loop, suggested cuts from the audio, duplicate songs, and a stick Windows can read.">
+<link rel="canonical" href="https://doyouknowmarc.com/blog/mixsplit/"><meta property="og:url" content="https://doyouknowmarc.com/blog/mixsplit/">
+<meta name="author" content="Marc Kroll">
+<meta name="keywords" content="yt-dlp, ffmpeg, silencedetect, MP3, USB stick, FAT32, Windows, tracklist, YouTube chapters, deduplication, Python, Claude Code">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:site_name" content="Marc Kroll"><meta property="og:locale" content="en_US">
+<meta property="og:title" content="Six YouTube mixes, one USB stick, no duplicates"><meta property="og:description" content="How a quick Christmas-music job turned into MixSplit: tracklists from comments, cuts at the quiet gaps, mixes that loop, and duplicate songs. Open-source code."><meta property="og:type" content="article">
+<meta property="og:image" content="https://doyouknowmarc.com/assets/media/mixsplit-social.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="MixSplit’s cut editor: a waveform with named cuts and dashed suggested cuts">
+<meta property="article:published_time" content="2026-12-10"><meta property="article:modified_time" content="2026-12-10"><meta property="article:author" content="https://www.linkedin.com/in/doyouknowmarc/"><meta property="article:tag" content="Audio"><meta property="article:tag" content="ffmpeg"><meta property="article:tag" content="Python">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Six YouTube mixes, one USB stick, no duplicates"><meta name="twitter:description" content="Tracklists from comments, a 70% silent audio track, mixes that loop, suggested cuts and duplicate songs."><meta name="twitter:image" content="https://doyouknowmarc.com/assets/media/mixsplit-social.jpg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BlogPosting",
+      "@id": "https://doyouknowmarc.com/blog/mixsplit/#post",
+      "url": "https://doyouknowmarc.com/blog/mixsplit/",
+      "mainEntityOfPage": "https://doyouknowmarc.com/blog/mixsplit/",
+      "headline": "Six YouTube mixes, one USB stick, no duplicates",
+      "description": "Filling a Christmas USB stick from two-hour YouTube compilations with a small open-source tool.",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "inLanguage": "en",
+      "image": "https://doyouknowmarc.com/assets/media/mixsplit-social.jpg",
+      "author": { "@id": "https://doyouknowmarc.com/#person" },
+      "publisher": { "@id": "https://doyouknowmarc.com/#person" },
+      "mentions": [{ "@id": "https://doyouknowmarc.com/blog/mixsplit/#code" }]
+    },
+    {
+      "@type": "SoftwareSourceCode",
+      "@id": "https://doyouknowmarc.com/blog/mixsplit/#code",
+      "name": "mixsplit",
+      "codeRepository": "https://github.com/doyouknowmarc/mixsplit",
+      "programmingLanguage": ["Python", "JavaScript"],
+      "license": "https://opensource.org/licenses/MIT",
+      "author": { "@id": "https://doyouknowmarc.com/#person" }
+    }
+  ]
+}
+</script>
+<meta name="theme-color" content="#ffffff"><link rel="icon" href="../../favicon.ico" sizes="48x48"><link rel="icon" href="../../favicon-32.png" type="image/png" sizes="32x32"><link rel="icon" href="../../icon-192.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="../../apple-touch-icon.png"><link rel="stylesheet" href="../../styles.css">
+<style>
+.post{max-width:720px;margin:0 auto;padding:70px 0 90px}
+.post h1{font-size:clamp(40px,5vw,64px);margin:10px 0 18px}
+.post .dek{font-size:18px;color:var(--muted);line-height:1.6;margin-bottom:12px}
+.post .meta{font-size:11px;color:var(--muted);letter-spacing:.3px;border-bottom:1px solid var(--line);padding-bottom:26px;margin-bottom:34px}
+.post h2{font-size:30px;letter-spacing:-1px;margin:52px 0 16px}
+.post p,.post li{font-size:16px;line-height:1.8}
+.post p+p{margin-top:16px}
+.post ul,.post ol{padding-left:20px;margin:16px 0}
+.post li+li{margin-top:6px}
+.post a{text-decoration:underline;text-underline-offset:4px}
+.post code{font-family:Menlo,Consolas,monospace;font-size:13px;background:var(--soft);padding:2px 5px}
+.post pre{background:#111;color:#eee;padding:18px 20px;overflow:auto;font-size:13px;line-height:1.6;margin:20px 0}
+.post pre code{background:none;padding:0;color:inherit}
+.post figure{margin:30px 0}
+.post figure.wide{margin-left:-120px;margin-right:-120px}
+.post figure img{width:100%;height:auto;display:block;border:1px solid var(--line)}
+.post figcaption{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.6}
+.post blockquote{margin:24px 0;padding:4px 0 4px 20px;border-left:2px solid #111;font-family:Georgia,serif;font-size:20px;line-height:1.5}
+.pipeline{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:22px 0;font-size:12px}
+.pipeline span{border:1px solid var(--line);padding:6px 10px}
+.pipeline i{font-style:normal;color:var(--muted)}
+.post table{width:100%;border-collapse:collapse;margin:20px 0;font-size:14px}
+.post th,.post td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.post th{font-size:10px;letter-spacing:1.4px;font-weight:600;color:var(--muted)}
+.post .num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.post td s{color:var(--muted)}
+.callout{border-top:1px solid #111;border-bottom:1px solid var(--line);padding:22px 0;margin:36px 0}
+.callout .eyebrow{color:var(--muted);margin-bottom:8px}
+@media(max-width:1000px){.post figure.wide{margin-left:0;margin-right:0}}
+@media(max-width:650px){.post{padding-top:40px}.post p,.post li{font-size:15px}.post h2{font-size:26px}.post table{font-size:12.5px}}
+</style>
+<script type="module" src="../../assets/consent/dykm-consent.js"></script></head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="header wrap"><a href="../../" class="wordmark" aria-label="Marc Kroll home">marc<span>.</span></a><nav aria-label="Main navigation"><a href="../../about/">About</a><a href="../../#work">Projects</a><a href="../../#watch">Watch &amp; read</a><a href="../../#community">Speaking &amp; workshops</a></nav><a class="button button-small" href="https://www.linkedin.com/in/doyouknowmarc/">Let’s connect ↗</a></header>
+<main id="main" class="wrap">
+<article class="post">
+  <p class="eyebrow">BUILDING IN PUBLIC · NOTES</p>
+  <h1>Six YouTube mixes, one USB stick, no duplicates.</h1>
+  <p class="dek">I wanted Christmas music on a USB stick that works in the car and on the family’s Windows laptop. The music was on YouTube, as two-hour compilations. What looked like a ten-minute job turned into a small tool, and every compilation had a surprise in it.</p>
+  <p class="meta">10 December 2026 · built with Claude Code in an afternoon · about 8 minutes to read · <a href="https://github.com/doyouknowmarc/mixsplit">Code on GitHub ↗</a></p>
+
+  <h2>Step zero: a stick Windows can read</h2>
+  <p>The stick was a 4&nbsp;GB no-name one, already FAT32 but full of old presentations. I erased it as FAT32 with an MBR partition table. That’s still the format that Windows, macOS, TVs and almost every car radio read. FAT32’s 4&nbsp;GB per-file limit doesn’t matter for songs.</p>
+<pre><code>diskutil eraseDisk FAT32 XMAS MBRFormat /dev/disk4</code></pre>
+  <p>One Mac-specific trap: Finder writes a hidden <code>._</code> file next to every file it copies to a FAT32 stick. Windows ignores them, but some car radios list them as broken tracks. So every copy uses <code>cp -X</code>, followed by <code>dot_clean</code>.</p>
+
+  <h2>Version one: 60 lines of shell</h2>
+  <p>yt-dlp downloads the video, and ffmpeg turns it into an MP3. The first mix was “All Christmas Songs From Glee”, and the result was a single MP3 lasting 1 hour 49 minutes. That’s technically correct and useless in a car. Skipping a song means holding fast-forward.</p>
+  <p>Two details from the first run carried through to the end. A link copied from YouTube’s “Mix” sidebar carries <code>&amp;list=RD…&amp;start_radio=1</code>, and without <code>--no-playlist</code> yt-dlp would start downloading an endless auto-generated radio. And file names need cleaning (<code>--windows-filenames</code>), because <code>:</code> and <code>?</code> are fine on a Mac but not on FAT32.</p>
+
+  <h2>Where is the tracklist?</h2>
+  <p>Splitting a mix needs to know where each song starts. MixSplit looks in three places, in this order:</p>
+  <ol>
+    <li><strong>YouTube chapters.</strong> Five of the six mixes had them.</li>
+    <li><strong>Timestamps in the description.</strong></li>
+    <li><strong>A viewer’s comment.</strong> The Glee mix had neither chapters nor timestamps, but the top comments include a list someone typed up by hand: “Couldn’t find a playlist, so I made one. Hope everything is correct.” Thirty-five songs.</li>
+  </ol>
+  <p>The parser accepts every format I came across: <code>0:00 Song</code>, <code>[00:02:29] - 02 Song</code>, <code>[2:21](https://youtube.com/…) Song</code> pasted with the links, <code>1. 4:21 – Song</code>. It also removes notes like “(&lt;- sounds like the rest is missing)” from titles.</p>
+
+  <h2>Cut at the quiet, not at the timestamp</h2>
+  <div class="pipeline" aria-label="Pipeline"><span>yt-dlp</span><i>→</i><span>MP4</span><i>→</i><span>MP3 (LAME V0)</span><i>→</i><span>silencedetect</span><i>→</i><span>snap cuts ±5 s</span><i>→</i><span>find the loop</span><i>→</i><span>dedupe</span><i>→</i><span>cut without re-encoding</span><i>→</i><span>USB</span></div>
+  <p>Hand-typed timestamps are close but not exact. Cut exactly at 5:12, and the last note of one song ends up at the start of the next. ffmpeg’s <code>silencedetect</code> filter lists every stretch quieter than −40&nbsp;dB that lasts at least half a second. Each cut moves to the middle of the nearest quiet gap within five seconds. If there isn’t one, the timestamp stays as written.</p>
+  <p>The cuts themselves use <code>-c copy</code>. No re-encoding, so splitting a two-hour mix again takes seconds and loses nothing.</p>
+
+  <h2>Four surprises</h2>
+  <p><strong>An audio track that was 70&nbsp;% silence.</strong> The first run cut all three English mixes into songs that were mostly quiet: three seconds of music, seven seconds of nothing, over and over, for two hours. The videos play fine on YouTube. It turned out they carry around thirty dubbed audio tracks, and yt-dlp picked the one labelled “original”, which is the chopped one. The track YouTube actually plays, “English (default)”, is complete. MixSplit now asks for the default track that isn’t the “original”, and flags any song that is more than 40&nbsp;% silence instead of quietly saving it.</p>
+  <p><strong>Mixes that loop.</strong> “Vintage Christmas Classics” lasts 1:44:05, but its tracklist ends at 36:07. The playlist simply plays again, almost three times. Taken literally, the last song would have been an hour long. My first fix ended it at the next pause, which was eight seconds too early, because some songs end in a quiet bar. The better fix compares the mix with itself: MixSplit takes the loudness curve of five two-minute stretches near the start and slides each one along the rest of the mix. Where at least three of them match again (a correlation of 0.85 or more) and agree on the shift, the mix has started over. All three English mixes loop, at 39:17, 58:48 and 61:58. The German ones and the Glee mix don’t, and MixSplit leaves them alone.</p>
+  <p><strong>Timestamps after the end.</strong> One German list ends with “O du fröhliche” at 1:32:10, in a video that lasts 1:32:09. Another lists four songs after 1:20:49, in a video that ends at 1:20:39. Somebody probably copied them from a longer version. They’re skipped and named in the preview, so you know they’re missing.</p>
+  <p><strong>Two videos, one mix.</strong> “Top Christmas Songs All Time” and “Top 100 Christmas Songs of All Time” have different titles, thumbnails and first songs. From song three on, their chapters match to the second. Only the duplicate check noticed.</p>
+
+  <h2>What counts as the same song?</h2>
+  <p>Six mixes of Christmas music contain a lot of “Last Christmas”. Comparing titles exactly finds almost none of the duplicates, because every uploader writes them differently. MixSplit lowercases titles, folds umlauts and apostrophes, removes punctuation, applies a short list of known aliases, and then accepts a fuzzy match of 90&nbsp;% or more.</p>
+  <table>
+    <thead><tr><th>THIS</th><th>AND THIS</th><th>SAME SONG?</th></tr></thead>
+    <tbody>
+      <tr><td>Let It Snow!</td><td>Let It Snow! Let It Snow!</td><td>yes</td></tr>
+      <tr><td>Mary’s Boy Child</td><td>Marys Boychild</td><td>yes</td></tr>
+      <tr><td>Herbei, o ihr Gläub’gen</td><td>Herbei, o ihr Gläubigen</td><td>yes</td></tr>
+      <tr><td>Joseph, lieber Joseph mein</td><td>Josef, lieber Josef mein</td><td>yes</td></tr>
+      <tr><td>Merry Christmas</td><td>Merry Christmas Darling</td><td>no</td></tr>
+      <tr><td>The Most Wonderful Day of the Year</td><td>It’s the Most Wonderful Time of the Year</td><td>no</td></tr>
+      <tr><td>Stille Nacht, heilige Nacht</td><td>Silent Night</td><td>no, on purpose</td></tr>
+    </tbody>
+  </table>
+  <p>The last row is a choice. A German and an English version are different tracks on a family stick. The first copy added to the library wins, and every left-out song shows which one it duplicates. One click puts it back.</p>
+
+  <h2>The result</h2>
+  <table>
+    <thead><tr><th>MIX</th><th class="num">SONGS IN LIST</th><th class="num">KEPT</th><th>NOTES</th></tr></thead>
+    <tbody>
+      <tr><td>All Christmas Songs From Glee</td><td class="num">35</td><td class="num">35</td><td>Tracklist from a viewer’s comment</td></tr>
+      <tr><td>Vintage Christmas Classics</td><td class="num">15</td><td class="num">10</td><td>5 duplicates. Starts over at 39:17</td></tr>
+      <tr><td>Top Christmas Songs All Time</td><td class="num">18</td><td class="num">6</td><td>12 duplicates. Starts over at 58:48</td></tr>
+      <tr><td>Top 100 Christmas Songs of All Time</td><td class="num">19</td><td class="num">0</td><td>The same mix as the one above from song three on. Starts over at 61:58</td></tr>
+      <tr><td>Alte deutsche Weihnachtslieder zum Mitsingen</td><td class="num">31</td><td class="num">30</td><td>One entry after the end of the video</td></tr>
+      <tr><td>Alte deutsche Weihnachtslieder</td><td class="num">30</td><td class="num">8</td><td>18 duplicates, four entries after the end</td></tr>
+    </tbody>
+  </table>
+  <p>148 songs in the lists, 89 different ones in the library. Somewhat to my own surprise, the stick ended up with the six mixes whole for now: in the car, a two-hour mix you can leave running is what you want. The songs are a click away when I change my mind.</p>
+
+  <h2>Cutting by hand, with suggestions</h2>
+  <p>Not every mix has a tracklist, and not every tracklist is right. So MixSplit has a cut editor: the whole mix as a waveform, with a zoomed view below an overview. Click to listen from there, double-click to cut, drag a cut to move it, type the song’s name in the list. Titles are checked for duplicates as you type. Saving cuts the songs again, which takes seconds because nothing is re-encoded.</p>
+  <p>Clicking through two hours of audio to find song changes is slow, so the editor suggests them. These mixes are crossfaded: ffmpeg found no silence at all in “Vintage Christmas Classics”. But almost every song change still gets quieter for a moment. MixSplit measures the loudness every tenth of a second, compares each dip with the half-minute around it, and ranks dips by how deep and how long they are. The dashed lines are the suggestions. A slider sets how many you see, <em>Next&nbsp;›</em> plays a few seconds around the next one, and a click accepts it.</p>
+  <figure class="wide">
+    <img src="../../assets/media/mixsplit-cut.jpg" width="1600" height="966" alt="The MixSplit cut editor: a waveform with three accepted cuts named White Christmas, O Little Town Of Bethlehem and Silver Bells, and dashed suggested cuts further along" loading="lazy" decoding="async">
+    <figcaption>“Vintage Christmas Classics” with its tracklist hidden. Three suggestions accepted: they land at 12:03, 15:07 and 17:23, one or two seconds after the times in the real tracklist, where the songs actually change. The duplicate check already noticed “White Christmas”.</figcaption>
+  </figure>
+  <p>How good are the suggestions? I checked them against the tracklists, showing one suggestion per three minutes of audio, as the editor does by default:</p>
+  <table>
+    <thead><tr><th>MIX</th><th class="num">SONG CHANGES FOUND</th></tr></thead>
+    <tbody>
+      <tr><td>Top Christmas Songs All Time</td><td class="num">17 of 17</td></tr>
+      <tr><td>Top 100 Christmas Songs of All Time</td><td class="num">18 of 18</td></tr>
+      <tr><td>Vintage Christmas Classics</td><td class="num">12 of 14</td></tr>
+      <tr><td>All Christmas Songs From Glee</td><td class="num">28 of 34</td></tr>
+      <tr><td>Alte deutsche Weihnachtslieder zum Mitsingen</td><td class="num">13 of 29</td></tr>
+      <tr><td>Alte deutsche Weihnachtslieder</td><td class="num">3 of 25</td></tr>
+    </tbody>
+  </table>
+  <p>For pop mixes it works well enough that cutting one without a tracklist is mostly listening and naming. The German sing-along mixes are the opposite: they pause between verses as deeply as between songs, so the suggestions there are mostly verses. That’s why they are suggestions you listen to, not cuts.</p>
+
+  <h2>A small web page, so I don’t need a terminal</h2>
+  <p>Next year I want to do this without remembering a single command. MixSplit has a local web page. Paste a link, check the tracklist it found, and see the cut plan update while you edit: start, length, duplicates crossed out, notes on looped tails and missing songs.</p>
+  <figure class="wide">
+    <img src="../../assets/media/mixsplit-add.jpg" width="1600" height="1112" alt="MixSplit: the video, the tracklist found in its chapters, and the preview with duplicates crossed out" loading="lazy" decoding="async">
+    <figcaption>Adding a mix. The tracklist came from the YouTube chapters; songs already in the library are crossed out, with the album and track they duplicate.</figcaption>
+  </figure>
+  <p>The library plays any song in the browser, which is the quickest way to check a cut, and opens the cut editor for any album. The last section lists connected sticks, says whether Windows can read them, and copies the albums you pick. Songs already on the stick are skipped.</p>
+  <figure class="wide">
+    <img src="../../assets/media/mixsplit-usb.jpg" width="1600" height="1112" alt="MixSplit: the library of albums and the USB stick section showing the FAT32 stick as Windows OK" loading="lazy" decoding="async">
+    <figcaption>The library and the stick. The badge says whether Windows will read it.</figcaption>
+  </figure>
+
+  <div class="callout">
+    <p class="eyebrow">PLEASE NOTE</p>
+    <p>Downloading from YouTube is against YouTube’s terms of service unless YouTube offers a download for that video, and most music is protected by copyright. I use MixSplit for a stick in our own car. Use it for music you’re allowed to copy, and keep the copies for yourself.</p>
+  </div>
+
+  <h2>Try it</h2>
+  <p>You need a Mac with Python 3, yt-dlp and ffmpeg. The USB part uses <code>diskutil</code>; the rest runs anywhere.</p>
+<pre><code>brew install yt-dlp ffmpeg
+git clone https://github.com/doyouknowmarc/mixsplit &amp;&amp; cd mixsplit
+python3 -m mixsplit serve</code></pre>
+  <p>There’s a command line too: <code>python3 -m mixsplit add "https://www.youtube.com/watch?v=…" --usb /Volumes/XMAS</code>. It uses only the Python standard library, and the web page listens on 127.0.0.1 only.</p>
+  <p>The code is open source: <a href="https://github.com/doyouknowmarc/mixsplit"><strong>doyouknowmarc/mixsplit</strong> on GitHub ↗</a>. If you fill a stick with it, <a href="https://www.linkedin.com/in/doyouknowmarc/">tell me</a> which mix surprised you.</p>
+</article>
+</main>
+<footer class="footer wrap"><a class="wordmark" href="../../">marc.</a><p>Marc Kroll · Vienna · German &amp; English</p><div><a href="https://www.linkedin.com/in/doyouknowmarc/" rel="me">LinkedIn ↗</a><a href="https://github.com/doyouknowmarc" rel="me">GitHub ↗</a><a href="https://www.youtube.com/@doyouknowmarc" rel="me">YouTube ↗</a><button class="linklike" type="button" data-ck-footer-link>Privacy settings</button></div></footer>
+</body></html>

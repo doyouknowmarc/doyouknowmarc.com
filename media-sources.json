@@ -321,5 +321,41 @@
     "source_page": "https://doyouknowmarc.com/blog/voice-sales-interview/",
     "notes": "Project card image made from blog/voice-sales-interview/briefing.jpg, 1200 wide",
     "type": "screenshot"
+  },
+  {
+    "file": "assets/media/mixsplit.jpg",
+    "source_page": "https://github.com/doyouknowmarc/mixsplit",
+    "notes": "Project card: crop of the MixSplit cut editor screenshot, 1200 wide",
+    "type": "screenshot"
+  },
+  {
+    "file": "assets/media/mixsplit-card.jpg",
+    "source_page": "https://github.com/doyouknowmarc/mixsplit",
+    "notes": "Media card: crop of the MixSplit cut editor screenshot, 1280×720",
+    "type": "screenshot"
+  },
+  {
+    "file": "assets/media/mixsplit-social.jpg",
+    "source_page": "https://github.com/doyouknowmarc/mixsplit",
+    "notes": "Social image: crop of the MixSplit cut editor screenshot, 1200×630",
+    "type": "screenshot"
+  },
+  {
+    "file": "assets/media/mixsplit-cut.jpg",
+    "source_page": "https://github.com/doyouknowmarc/mixsplit",
+    "notes": "Screenshot of Marc’s local MixSplit tool (cut editor), cropped from 2880×2000, scaled to 1600 wide",
+    "type": "screenshot"
+  },
+  {
+    "file": "assets/media/mixsplit-add.jpg",
+    "source_page": "https://github.com/doyouknowmarc/mixsplit",
+    "notes": "Screenshot of Marc’s local MixSplit tool (adding a mix), 2880×2000, scaled to 1600 wide; video thumbnail is a frame of the mix",
+    "type": "screenshot"
+  },
+  {
+    "file": "assets/media/mixsplit-usb.jpg",
+    "source_page": "https://github.com/doyouknowmarc/mixsplit",
+    "notes": "Screenshot of Marc’s local MixSplit tool (library and USB stick), 2880×2000, scaled to 1600 wide",
+    "type": "screenshot"
   }
 ]
