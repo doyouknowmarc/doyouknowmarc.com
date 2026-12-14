@@ -62,10 +62,19 @@
 .post figure.wide{margin-left:-120px;margin-right:-120px}
 .post figure img{width:100%;height:auto;display:block;border:1px solid var(--line)}
 .post figcaption{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.6}
-.pipeline{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:22px 0;font-size:12px}
-.pipeline span{border:1px solid var(--line);padding:6px 10px}
-.pipeline span.you{border-color:#111;font-weight:600}
-.pipeline i{font-style:normal;color:var(--muted)}
+.post figure.flow-chart img{border:0}
+.flow-steps{display:none;list-style:none;padding:0!important;margin:24px 0!important}
+.post .flow-steps li{border:1px solid #111;padding:12px 14px;margin:0 0 26px;position:relative;font-size:14px;line-height:1.5}
+.post .flow-steps li+li{margin-top:0}
+.flow-steps li:not(:last-child)::after{content:"↓";position:absolute;left:50%;bottom:-24px;transform:translateX(-50%);color:#111;font-size:14px}
+.flow-steps .lane{display:block;font-size:9px;letter-spacing:1.6px;font-weight:600;color:var(--muted);margin-bottom:2px}
+.flow-steps strong{display:block}
+.flow-steps span:last-child{color:var(--muted);font-size:13px}
+.post .flow-steps li.agent{background:#ececec;border-color:#ececec}
+.post .flow-steps li.host{border:1px dashed #8a8a8a}
+.post .flow-steps li.key{background:#111;color:#fff;border-radius:28px}
+.flow-steps .key .lane,.flow-steps .key span:last-child{color:#bdbdbd}
+.post .flow-steps li.live{border-width:2.5px;border-radius:28px}
 .post table{width:100%;border-collapse:collapse;margin:20px 0;font-size:14px}
 .post th,.post td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 .post th{font-size:10px;letter-spacing:1.4px;font-weight:600;color:var(--muted)}
@@ -81,7 +90,7 @@
 .post .placeholder p{font-size:14px;line-height:1.7}
 .placeholder.image{aspect-ratio:1.6;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
 @media(max-width:1000px){.post figure.wide{margin-left:0;margin-right:0}}
-@media(max-width:650px){.post{padding-top:40px}.post p,.post li{font-size:15px}.post h2{font-size:26px}.post table{font-size:12.5px}.stats{grid-template-columns:1fr 1fr}.stats strong{font-size:32px}}
+@media(max-width:650px){.post figure.flow-chart{display:none}.flow-steps{display:block}.post{padding-top:40px}.post p,.post li{font-size:15px}.post h2{font-size:26px}.post table{font-size:12.5px}.stats{grid-template-columns:1fr 1fr}.stats strong{font-size:32px}}
 </style>
 <script type="module" src="../../assets/consent/dykm-consent.js"></script></head><body>
 <a class="skip" href="#main">Skip to content</a>
@@ -115,7 +124,7 @@
   <p>Then the snow came. Ten people had signed up; on the evening, the roads in the Waldviertel decided who made it.</p>
 
   <h2>The agent does the shopping</h2>
-  <div class="pipeline" aria-label="How a site went online"><span>sign-up form</span><i>→</i><span>start prompt</span><i>→</i><span>AI agent builds the site</span><i>→</i><span>Hostinger via MCP</span><i>→</i><span class="you">owner confirms payment</span><i>→</i><span>domain + hosting bought</span><i>→</i><span>site live</span></div>
+  <figure class="wide flow-chart"><img src="../../assets/media/jw-flow.svg" width="960" height="724" alt="Flowchart in three lanes. You fill in the sign-up form and paste your start prompt into Claude, ChatGPT or OpenCode. The AI agent builds the site. If you are not happy yet, you say what to change and it builds again. Once you are, the agent orders domain and hosting through Hostinger’s MCP server, you confirm the payment method, Hostinger buys domain and hosting in your name, and the site is live. Later changes go back to the agent as a request in the chat." loading="lazy" decoding="async"><figcaption>Who does what. The black step is the only one the agent can’t do for you.</figcaption></figure><ol class="flow-steps" aria-label="How a site went online"><li class="you"><span class="lane">YOU</span><strong>Fill in the sign-up form</strong><span>imprint, logo, wished-for domain</span></li><li class="you"><span class="lane">YOU</span><strong>Paste your start prompt</strong><span>into Claude, ChatGPT or OpenCode</span></li><li class="agent"><span class="lane">THE AI AGENT</span><strong>Builds the site</strong><span>HTML, texts, colours, imprint</span></li><li class="you"><span class="lane">YOU</span><strong>Happy with it?</strong><span>not yet: say what to change, and the agent builds again</span></li><li class="agent"><span class="lane">THE AI AGENT</span><strong>Orders domain and hosting</strong><span>through Hostinger’s MCP server</span></li><li class="key"><span class="lane">YOU</span><strong>Confirm the payment method</strong><span>the one step only you can do</span></li><li class="host"><span class="lane">HOSTINGER</span><strong>Domain and hosting bought</strong><span>in your name</span></li><li class="live"><span class="lane">HOSTINGER</span><strong>Your site is live</strong><span>later changes: a request in the chat</span></li></ol>
   <p>Writing the HTML is the easy part for an agent. What usually stops a business owner is everything around it: choosing a host, buying a domain, pointing it at the server, uploading files, setting up HTTPS.</p>
   <p>So the agent was connected to <a href="https://www.hostinger.com/de?REFERRALCODE=JSXDOYOUK71E" rel="sponsored">Hostinger</a> through MCP, the Model Context Protocol that lets an AI assistant use another service’s tools. With that connection, the agent could order the domain and web hosting, configure both and publish the finished site. The owner did one thing in between: confirm the payment method. Domain and hosting are in the owner’s name, not mine.</p>
   <p class="disclosure">Advertising: the Hostinger link is my referral link. Hostinger pays me a commission for bookings made through it.</p>
