@@ -15,7 +15,7 @@ A minimal black-and-white portfolio with real project imagery, talk and video pr
 - `assets/media/`: real supplied-video thumbnails, LinkedIn previews, the public Sensei screenshot and an existing screenshot of Marc’s Teleprompter app.
 - `media-sources.json`: media provenance. A generic LinkedIn logo preview was deliberately excluded.
 
-The Teleprompter repository is private, so the page includes its screenshot and description without linking to its repository. No confidential company materials, private event access details or referral information are included. Some OpenAI posts are explicitly identified as shared updates. The upcoming November 2026 workshop remains labelled planned with estimated attendance. Cutmap is first place; Sensei is second place.
+The Teleprompter repository is private, so the page includes its screenshot and description without linking to its repository. No confidential company materials, private event access details or referral information are included. Some OpenAI posts are explicitly identified as shared updates. The Junge Wirtschaft Horn workshop (2026) links to the MeinBezirk article, the event sign-up page and the four participant websites published that day; ten people signed up. Cutmap is first place; Sensei is second place.
 
 ## Local preview
 
