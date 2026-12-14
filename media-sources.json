@@ -357,5 +357,29 @@
     "source_page": "https://github.com/doyouknowmarc/mixsplit",
     "notes": "Screenshot of Marc’s local MixSplit tool (library and USB stick), 2880×2000, scaled to 1600 wide",
     "type": "screenshot"
+  },
+  {
+    "file": "assets/media/jw-schreiner.jpg",
+    "source_page": "https://schreiner.tax/",
+    "source_image": "Screenshot of the live home page, December 2026",
+    "type": "screenshot"
+  },
+  {
+    "file": "assets/media/jw-tanjahofbauer.jpg",
+    "source_page": "https://tanjahofbauer.online/",
+    "source_image": "Screenshot of the live home page, December 2026",
+    "type": "screenshot"
+  },
+  {
+    "file": "assets/media/jw-rieder.jpg",
+    "source_page": "https://www.rieder.co.at/",
+    "source_image": "Screenshot of the live home page, December 2026",
+    "type": "screenshot"
+  },
+  {
+    "file": "assets/media/jw-groetzl.jpg",
+    "source_page": "https://consulting-groetzl.at/",
+    "source_image": "Screenshot of the live home page, December 2026",
+    "type": "screenshot"
   }
 ]
