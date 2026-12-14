@@ -15,7 +15,7 @@ A minimal black-and-white portfolio with real project imagery, talk and video pr
 - `assets/media/`: real supplied-video thumbnails, LinkedIn previews, the public Sensei screenshot and an existing screenshot of Marc’s Teleprompter app.
 - `media-sources.json`: media provenance. A generic LinkedIn logo preview was deliberately excluded.
 
-The Teleprompter repository is private, so the page includes its screenshot and description without linking to its repository. No confidential company materials, private event access details or referral information are included. Some OpenAI posts are explicitly identified as shared updates. The Junge Wirtschaft Horn workshop (26 November 2026) has a teaser on the home page and notes in `blog/junge-wirtschaft-horn/`. The group photo is from the MeinBezirk article (photo: Sabina Müller) and is credited in the caption. Cutmap is first place; Sensei is second place.
+The Teleprompter repository is private, so the page includes its screenshot and description without linking to its repository. No confidential company materials or private event access details are included. The one referral link, to Hostinger in the Junge Wirtschaft Horn notes, is marked `rel="sponsored"` and disclosed as advertising next to it. Some OpenAI posts are explicitly identified as shared updates. The Junge Wirtschaft Horn workshop (26 November 2026) has a teaser on the home page and notes in `blog/junge-wirtschaft-horn/`. The group photo is from the MeinBezirk article (photo: Sabina Müller) and is credited in the caption. Sections still waiting for content are kept in the page as HTML comments marked `PLACEHOLDER`. Cutmap is first place; Sensei is second place.
 
 ## Local preview
 
