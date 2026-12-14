@@ -381,5 +381,31 @@
     "source_page": "https://consulting-groetzl.at/",
     "source_image": "Screenshot of the live home page, December 2026",
     "type": "screenshot"
+  },
+  {
+    "file": "assets/media/jw-horn-group.jpg",
+    "source_page": "https://www.meinbezirk.at/horn/c-wirtschaft/ki-workshop-der-jungen-wirtschaft-horn_a9065255",
+    "source_image": "https://media04.meinbezirk.at/article/2026/12/11/1/53869901_XXL.webp",
+    "credit": "Foto: Sabina Müller (MeinBezirk article by Christoph Fuchs, 11 December 2026)",
+    "type": "photo"
+  },
+  {
+    "file": "assets/media/jw-horn-social.jpg",
+    "source_page": "https://www.meinbezirk.at/horn/c-wirtschaft/ki-workshop-der-jungen-wirtschaft-horn_a9065255",
+    "source_image": "Crop of jw-horn-group.jpg, 1200x630",
+    "credit": "Foto: Sabina Müller",
+    "type": "photo"
+  },
+  {
+    "file": "assets/media/jw-signup.jpg",
+    "source_page": "https://jw-website.marmara.at/",
+    "source_image": "Screenshot of the live sign-up page, December 2026",
+    "type": "screenshot"
+  },
+  {
+    "file": "assets/media/jw-sites.jpg",
+    "source_page": "https://schreiner.tax/ https://tanjahofbauer.online/ https://www.rieder.co.at/ https://consulting-groetzl.at/",
+    "source_image": "Screenshots of the four live home pages, December 2026, combined",
+    "type": "screenshot"
   }
 ]

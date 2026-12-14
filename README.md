@@ -7,7 +7,7 @@ A minimal black-and-white portfolio with real project imagery, talk and video pr
 
 ## Content
 
-- `index.html`: a local-AI hero (“Private AI on your own machine”) with a swipeable deck of nine local-first tools, a strip of the local models used, a “What clients tell me” section, twenty project cards grouped by who they help (each private tool carries a label saying what happens to your data), workshops and talks, the filterable library and contact. The three Mac apps (Transkripta, PortWatch, SpaceScreens), the Voice Sales Interview and MixSplit link to their build notes in `blog/`. Voice Sales Interview uses cloud models (ElevenLabs, TypeSafe), and its card says so.
+- `index.html`: a local-AI hero (“Private AI on your own machine”) with a swipeable deck of nine local-first tools, a strip of the local models used, a “What clients tell me” section, twenty project cards grouped by who they help (each private tool carries a label saying what happens to your data), workshops and talks, the filterable library and contact. The three Mac apps (Transkripta, PortWatch, SpaceScreens), the Voice Sales Interview, MixSplit and the Junge Wirtschaft Horn workshop link to their notes in `blog/`. Voice Sales Interview uses cloud models (ElevenLabs, TypeSafe), and its card says so.
 - `deck.js`: the hero card deck. Swipe or drag the front card, use the arrow buttons or ←/→; a click without a drag opens the card. Hidden cards stay inside the page width; reduced motion turns the animation off.
 - `styles.css`: monochrome palette, serif headings, responsive layouts and grayscale image presentation. Original bundled image files retain their colour, which is revealed on card hover and keyboard focus.
 - `script.js`: accessible Everything / Videos / Posts filtering, and an optional hero introduction link.
@@ -15,7 +15,7 @@ A minimal black-and-white portfolio with real project imagery, talk and video pr
 - `assets/media/`: real supplied-video thumbnails, LinkedIn previews, the public Sensei screenshot and an existing screenshot of Marc’s Teleprompter app.
 - `media-sources.json`: media provenance. A generic LinkedIn logo preview was deliberately excluded.
 
-The Teleprompter repository is private, so the page includes its screenshot and description without linking to its repository. No confidential company materials, private event access details or referral information are included. Some OpenAI posts are explicitly identified as shared updates. The Junge Wirtschaft Horn workshop (2026) links to the MeinBezirk article, the event sign-up page and the four participant websites published that day, each with a home-page screenshot (`assets/media/jw-*.jpg`); ten people signed up. Cutmap is first place; Sensei is second place.
+The Teleprompter repository is private, so the page includes its screenshot and description without linking to its repository. No confidential company materials, private event access details or referral information are included. Some OpenAI posts are explicitly identified as shared updates. The Junge Wirtschaft Horn workshop (26 November 2026) has a teaser on the home page and notes in `blog/junge-wirtschaft-horn/`. The group photo is from the MeinBezirk article (photo: Sabina Müller) and is credited in the caption. Cutmap is first place; Sensei is second place.
 
 ## Local preview
 
