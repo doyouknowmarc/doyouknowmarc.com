@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1090" height="430" viewBox="0 0 1090 430" role="img" aria-labelledby="t d" style="background:#fff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
   <title id="t">How the browser text-to-speech tool works</title>
-  <desc id="d">Inside the browser tab, your text goes to eSpeak NG, which turns it into phonemes. The Chotu TTS model turns the phonemes into audio, 64 at a time, and the audio plays while the rest is generated. Both run in a web worker. Only the model, the voices and the runtime are downloaded, once, from Hugging Face and jsDelivr, then cached.</desc>
+  <desc id="d">Inside the browser tab, your text goes to eSpeak NG, which turns it into phonemes. The Chotu TTS model turns the phonemes into audio, 64 at a time, and the result becomes clips you can play, combine or download. Both run in a web worker. Only the model, the voices and the runtime are downloaded, once, from Hugging Face and jsDelivr, then cached.</desc>
   <defs>
     <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#111"/></marker>
     <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#777"/></marker>
@@ -34,8 +34,8 @@
 
     <rect x="818" y="200" width="220" height="130" rx="6" fill="#fff" stroke="#111"/>
     <text x="928" y="245" font-size="17" fill="#111">Audio, 24 kHz</text>
-    <text x="928" y="271">plays while the rest</text>
-    <text x="928" y="291">is generated · WAV</text>
+    <text x="928" y="271">clips to play, combine</text>
+    <text x="928" y="291">or download as WAV</text>
   </g>
 
   <g stroke="#111" stroke-width="1.5" fill="none" marker-end="url(#a)">

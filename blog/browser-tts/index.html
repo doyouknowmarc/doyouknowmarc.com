@@ -66,33 +66,34 @@
   <p class="dek">I added text to speech to my toolkit. The model is under one megabyte, speaks English many times faster than real time, and your text never leaves the browser tab.</p>
   <p class="byline"><time datetime="2026-12-16">16 December 2026</time> · Marc Kroll · Web tool</p>
 
-<p>Most of the time I don’t need the biggest, newest voice model. I want to hear how a sentence in a script sounds, have a paragraph read to me while I look at something else, or drop a quick voice line into a prototype. For that I don’t want to sign up anywhere, paste an API key or send my text to someone’s server. I want to type, press a button and hear it.</p>
+<p>Most of the time I don’t need the biggest, newest voice model. I want to hear how a sentence in a script sounds, have a paragraph read to me while I look at something else, or drop a quick voice line into a prototype. For that I don’t want to sign up anywhere, paste an API key or send my text to someone’s server. I want to type, press Generate and hear it.</p>
 <p>So when I came across <a href="https://huggingface.co/spaces/KingNish/Chotu-TTS">Chotu TTS</a> by KingNish, a neural text-to-speech model that runs entirely in the browser, I built it into my toolkit as a new tool. You can <a href="https://doyouknowmarc.github.io/tools/?tool=tts">try it right now</a>.</p>
 
   <figure class="figure-wide">
-    <a href="https://doyouknowmarc.github.io/tools/?tool=tts"><img src="tool.jpg" width="1800" height="1116" alt="The Text to Speech tool: a text box, a voice picker set to Heart, a Speak button, an audio player with playback speeds and a Download WAV button. The status line reads 9.7 s of audio in 0.5 s, first sound after 254 ms, 19.5× real time." decoding="async"></a>
-    <figcaption>The tool in my toolkit. Almost ten seconds of speech in half a second, and the first sound after a quarter of a second.</figcaption>
+    <a href="https://doyouknowmarc.github.io/tools/?tool=tts"><img src="tool.jpg" width="1800" height="1116" alt="The Text to Speech tool: a voice picker set to Heart, a speed slider and a Generate button above three clips, each with a play button, a waveform, its length and a download button. The second clip is playing. The status line reads 16.3 s of audio in 0.6 s, 27× faster than real time." decoding="async"></a>
+    <figcaption>The tool in my toolkit. Three clips, 16 seconds of speech, generated in just over half a second.</figcaption>
   </figure>
 
   <h2>Small, fast and good enough</h2>
-  <p>The model, Chotu TTS v0.3, is 0.97 MB, smaller than many photos you take with your phone. On my laptop it produces speech about 20 times faster than real time, and the first sound comes after roughly a quarter of a second, because the audio starts playing while the rest of the text is still being generated. The second time you press Speak it’s even quicker, since everything is already warm.</p>
+  <p>The model, Chotu TTS v0.3, is 0.97 MB, smaller than many photos you take with your phone. On my laptop it produces speech 20 to 30 times faster than real time: a few sentences are ready in well under a second, usually before I’ve moved the mouse to the play button.</p>
   <p>It is not perfect. It speaks English, and only English well. Names, abbreviations and unusual words can come out oddly, and you don’t get emotions or a voice that sounds like a studio narrator. When I need that, for example to <a href="../livestream-audio-rescue/">re-voice a 70-minute talk</a>, I use bigger models on my own machine. But for most everyday moments, a voice that is clear, instant and private beats one that is perfect and far away.</p>
 
   <h2>How it works</h2>
-  <p>Two pieces do the work, both compiled to WebAssembly and running in a background thread of the tab. eSpeak NG, a classic open-source speech engine, turns your text into phonemes, the sounds of each word. The Chotu model then turns those phonemes into audio, 64 at a time. The very first step only takes four phonemes, which is why you hear something almost immediately. Each step hands its audio straight to the speakers and keeps going.</p>
+  <p>Two pieces do the work, both compiled to WebAssembly and running in a background thread of the tab. eSpeak NG, a classic open-source speech engine, turns your text into phonemes, the sounds of each word. The Chotu model then turns those phonemes into audio, 64 at a time. Each step carries over a little memory from the one before, so the voice flows across the whole sentence instead of sounding stitched together.</p>
 
   <figure class="figure-wide">
-    <a href="pipeline.svg"><img src="pipeline.svg" width="1090" height="430" alt="Diagram: inside the browser tab, your text goes to eSpeak NG, which turns it into phonemes, then to the Chotu TTS v0.3 model, which produces 24 kHz audio that plays while the rest is generated. Only the model, voices and runtime are downloaded, once, from Hugging Face and jsDelivr." decoding="async"></a>
+    <a href="pipeline.svg"><img src="pipeline.svg" width="1090" height="430" alt="Diagram: inside the browser tab, your text goes to eSpeak NG, which turns it into phonemes, then to the Chotu TTS v0.3 model, which produces 24 kHz audio clips you can play, combine or download. Only the model, voices and runtime are downloaded, once, from Hugging Face and jsDelivr." decoding="async"></a>
     <figcaption>Everything after the download happens in your tab. The model, the voices and the ONNX Runtime are fetched once and then come from the browser cache.</figcaption>
   </figure>
 
-  <p>Before the phonemes, a small step tidies up the text so numbers sound right: “$12.50” becomes “twelve dollars and fifty cents”, “3:30” becomes “three thirty” and “Dr. Brown” becomes “Doctor Brown”. Long texts are spoken sentence by sentence. You can pick from eight voices, six American and two British, play the result back at a different speed and download it as a WAV file.</p>
+  <p>Before the phonemes, a small step tidies up the text so numbers sound right: “$12.50” becomes “twelve dollars and fifty cents”, “3:30” becomes “three thirty” and “Dr. Brown” becomes “Doctor Brown”. Long texts are spoken sentence by sentence.</p>
+  <p>I also brought over a few things from an older text-to-speech app of mine that used the larger Kokoro model. The tool counts your words, and a line with three dashes, <code>---</code>, splits the text into separate clips. Each clip gets its own player with a waveform you can click to jump around, and only one clip plays at a time: start another and the first one pauses. You can pick from eight voices, six American and two British, and set the speed. It’s applied after generation without changing the pitch, so what you hear is exactly what you download. Clips download one by one, as a ZIP, or joined into a single WAV with a pause of your choice in between.</p>
 
   <h2>Where your text goes: nowhere</h2>
   <p>The toolkit is a static website. There is no backend that could receive your text, and the tool doesn’t send it anywhere. The only things that travel over the network are the model, its vocabulary and the voice you choose, from Hugging Face, and the ONNX Runtime from jsDelivr. They download once, about a megabyte for the model and a few kilobytes per voice, and after that they load from your browser’s cache. You could type something confidential and it would stay on your device.</p>
 
   <h2>Credits</h2>
-  <p>Chotu TTS is made by KingNish and published under the Apache 2.0 license. The tool also uses <a href="https://github.com/espeak-ng/espeak-ng">eSpeak NG</a> through Xenova’s <a href="https://github.com/xenova/phonemizer.js">phonemizer.js</a>, and Microsoft’s ONNX Runtime Web. I rebuilt the inference loop from the official demo so it fits my toolkit, and added sentence splitting, playback speeds and the WAV download.</p>
+  <p>Chotu TTS is made by KingNish and published under the Apache 2.0 license. The tool also uses <a href="https://github.com/espeak-ng/espeak-ng">eSpeak NG</a> through Xenova’s <a href="https://github.com/xenova/phonemizer.js">phonemizer.js</a>, and Microsoft’s ONNX Runtime Web. I rebuilt the inference loop from the official demo so it fits my toolkit, and added clips, speed control without pitch changes and the downloads.</p>
   <p>The tool is free, needs no account and works in any current browser. <a href="https://doyouknowmarc.github.io/tools/?tool=tts">Give it a sentence</a>.</p>
 </article>
 </main>
