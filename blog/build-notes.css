@@ -75,3 +75,15 @@
   .build-note { padding-block: 38px 55px; }
   .build-note h2 { font-size: 26px; }
 }
+
+/* Call to action under the byline or at the end of a post */
+.build-note .post-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  margin: 28px 0 32px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.build-note .post-actions .button { color: #fff; text-decoration: none; }
