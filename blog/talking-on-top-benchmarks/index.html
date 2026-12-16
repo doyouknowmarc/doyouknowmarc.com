@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Live captions now, a better transcript later: 11 speech models measured on a Mac — Marc Kroll</title>
+  <meta name="description" content="For Talking on Top I measured on-device speech models for German, English and Chinese, mixed-language meetings and speaker labels. The fastest model is not the most accurate one, and the most accurate one drops half of a mixed sentence.">
+  <meta name="author" content="Marc Kroll">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <link rel="canonical" href="https://doyouknowmarc.com/blog/talking-on-top-benchmarks/">
+  <meta name="keywords" content="Talking on Top, speech recognition benchmark, on-device transcription, Parakeet, Nemotron, Cohere Transcribe, Whisper, SpeechAnalyzer, speaker diarization, macOS">
+  <meta property="og:site_name" content="Marc Kroll"><meta property="og:locale" content="en_US"><meta property="og:type" content="article">
+  <meta property="og:url" content="https://doyouknowmarc.com/blog/talking-on-top-benchmarks/"><meta property="og:title" content="Live captions now, a better transcript later: 11 speech models measured on a Mac"><meta property="og:description" content="On-device speech models for German, English and Chinese, mixed-language meetings and speaker labels, measured on one MacBook Pro.">
+  <meta property="og:image" content="https://doyouknowmarc.com/assets/media/talking-on-top.jpg">
+  <meta property="article:published_time" content="2026-12-16"><meta property="article:author" content="https://www.linkedin.com/in/doyouknowmarc/"><meta property="article:tag" content="Speech recognition"><meta property="article:tag" content="Benchmarks"><meta property="article:tag" content="macOS"><meta property="article:tag" content="Offline AI">
+  <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Live captions now, a better transcript later: 11 speech models measured on a Mac"><meta name="twitter:description" content="On-device speech models for German, English and Chinese, mixed-language meetings and speaker labels, measured on one MacBook Pro."><meta name="twitter:image" content="https://doyouknowmarc.com/assets/media/talking-on-top.jpg">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "@id": "https://doyouknowmarc.com/blog/talking-on-top-benchmarks/#post",
+  "url": "https://doyouknowmarc.com/blog/talking-on-top-benchmarks/",
+  "mainEntityOfPage": "https://doyouknowmarc.com/blog/talking-on-top-benchmarks/",
+  "headline": "Live captions now, a better transcript later: 11 speech models measured on a Mac",
+  "description": "On-device speech models for German, English and Chinese, mixed-language meetings and speaker labels, measured on one MacBook Pro.",
+  "image": ["https://doyouknowmarc.com/assets/media/talking-on-top.jpg"],
+  "datePublished": "2026-12-16",
+  "dateModified": "2026-12-16",
+  "inLanguage": "en",
+  "author": {"@id": "https://doyouknowmarc.com/#person"},
+  "publisher": {"@id": "https://doyouknowmarc.com/#person"},
+  "isPartOf": {"@id": "https://doyouknowmarc.com/#website"}
+}
+  </script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="../../favicon.ico" sizes="48x48">
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+  <link rel="stylesheet" href="../../styles.css">
+  <link rel="stylesheet" href="../build-notes.css">
+  <style>
+  .build-note > ul, .build-note > ol { padding-left: 20px; margin: 16px 0; }
+  .build-note > ul li, .build-note > ol li { font-size: 16px; line-height: 1.75; }
+  .build-note li + li { margin-top: 6px; }
+  .build-note a { text-decoration: underline; text-underline-offset: 4px; }
+  .build-note table { width: 100%; border-collapse: collapse; margin: 22px 0 6px; font-size: 14px; }
+  .build-note th, .build-note td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .build-note th { font-size: 10px; letter-spacing: 1.4px; font-weight: 600; color: var(--muted); }
+  .build-note .num { font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+  .build-note th.num { text-align: right; }
+  .build-note .table-note { color: var(--muted); font-size: 12px; line-height: 1.6; }
+  .build-note .table-wrap { overflow-x: auto; }
+  .pipeline { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 22px 0; font-size: 12px; }
+  .pipeline span { border: 1px solid var(--line); padding: 6px 10px; }
+  .pipeline i { font-style: normal; color: var(--muted); }
+  .callout { border-top: 1px solid #111; border-bottom: 1px solid var(--line); padding: 20px 0; margin: 34px 0; }
+  .callout .eyebrow { color: var(--muted); margin-bottom: 8px; }
+  .callout p { font-size: 16px; line-height: 1.7; }
+  .example { font-size: 14px; line-height: 1.7; border-left: 2px solid #111; padding: 4px 0 4px 16px; margin: 20px 0; }
+  .example b { font-size: 10px; letter-spacing: 1.2px; color: var(--muted); font-weight: 600; display: block; margin-top: 8px; }
+  .example b:first-child { margin-top: 0; }
+  </style>
+  <script type="module" src="../../assets/consent/dykm-consent.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="header wrap"><a href="../../" class="wordmark" aria-label="Marc Kroll home">marc<span>.</span></a><nav aria-label="Main navigation"><a href="../../about/">About</a><a href="../../#work">Projects</a><a href="../../#watch">Watch &amp; read</a><a href="../../#community">Speaking &amp; workshops</a></nav><a class="button button-small" href="https://www.linkedin.com/in/doyouknowmarc/">Let’s connect ↗</a></header>
+<main id="main" class="wrap">
+<article class="build-note">
+  <p class="eyebrow">BUILDING IN PUBLIC · BENCHMARKS</p>
+  <h1>Live captions now, a better transcript later</h1>
+  <p class="dek">For Talking on Top I measured 11 on-device speech models in German, English, Chinese and mixed German-English speech, plus speaker labelling. The fastest model is not the most accurate one, and the most accurate one silently drops half of a mixed sentence.</p>
+  <p class="byline"><time datetime="2026-12-16">16 December 2026</time> · Marc Kroll · Mac app · <a href="results/">All results, sentence by sentence</a></p>
+
+  <p><a href="https://talkingontop.doyouknowmarc.com/">Talking on Top</a> puts live captions under the MacBook notch for everything I say and everything the Mac plays. My meetings are in German and English, often both in the same sentence, and I want a usable transcript with speaker names afterwards. All of it has to run on the Mac.</p>
+  <p>This year brought a wave of new speech models for Apple silicon: Parakeet Ultra, Nemotron Unified, Cohere Transcribe 2.0, and Apple’s own SpeechAnalyzer in macOS. Every model card says it is the best. So I set one rule for the app: nothing gets switched without a benchmark on my own Mac. This post covers what I measured, what surprised me and what the app will do next.</p>
+
+  <h2>How I measured</h2>
+  <ul>
+    <li><strong>Machine:</strong> MacBook Pro, M3 Pro, 18&nbsp;GB, macOS&nbsp;27.2. Nothing else heavy running, one model at a time.</li>
+    <li><strong>Speech:</strong> 100 read sentences each in German, English and Mandarin from Google’s public FLEURS test set. For language switching, 50 passages that join a German sentence and an English sentence with a 0.4&nbsp;s pause.</li>
+    <li><strong>Score:</strong> word error rate (WER), the share of words that are wrong, missing or extra, after lowercasing and removing punctuation. For Chinese, the character error rate (CER). Lower is better.</li>
+    <li><strong>Speed:</strong> how many times faster than real time a model works through the audio. 100× means one hour of audio takes 36&nbsp;seconds. One warm-up sentence runs first, so model loading isn’t counted.</li>
+    <li><strong>Runtimes:</strong> FluidAudio 0.18.7 (CoreML on the Neural Engine) for Parakeet, Nemotron, Cohere, Paraformer and SenseVoice; Apple’s SpeechAnalyzer; whisper.cpp with Metal for Whisper. All the same way the app would call them.</li>
+  </ul>
+  <p>Every result keeps each sentence’s reference and the model’s output. The <a href="results/">results page</a> shows them with a word-by-word comparison, so any number here can be checked.</p>
+
+  <h2>German and English</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>MODEL</th><th>BEST FOR</th><th class="num">GERMAN</th><th class="num">ENGLISH</th><th class="num">SPEED</th></tr></thead>
+    <tbody>
+<tr><td>Cohere Transcribe 2.0</td><td>after</td><td class="num">2.9&nbsp;%</td><td class="num">3.2&nbsp;%</td><td class="num">13×</td></tr>
+<tr><td>Cohere Transcribe 2.0 Nano</td><td>after</td><td class="num">3.8&nbsp;%</td><td class="num">4.3&nbsp;%</td><td class="num">55×</td></tr>
+<tr><td>Whisper large-v3-turbo (whisper.cpp)</td><td>after</td><td class="num">4.1&nbsp;%</td><td class="num">4.3&nbsp;%</td><td class="num">20×</td></tr>
+<tr><td>Parakeet Ultra</td><td>after</td><td class="num">4.1&nbsp;%</td><td class="num">4.9&nbsp;%</td><td class="num">184×</td></tr>
+<tr><td>Phonon-2.5</td><td>after</td><td class="num">5.1&nbsp;%</td><td class="num">4.8&nbsp;%</td><td class="num">162×</td></tr>
+<tr><td>Nemotron Unified 0.6B, whole passage</td><td>after</td><td class="num">5.2&nbsp;%</td><td class="num">4.3&nbsp;%</td><td class="num">165×</td></tr>
+<tr><td>Parakeet TDT v3 <em>(the app today)</em></td><td>live&nbsp;+&nbsp;after</td><td class="num">5.4&nbsp;%</td><td class="num">5.2&nbsp;%</td><td class="num">183×</td></tr>
+<tr><td>Nemotron Unified, streaming 1.12&nbsp;s</td><td>live</td><td class="num">6.7&nbsp;%</td><td class="num">6.0&nbsp;%</td><td class="num">31×</td></tr>
+<tr><td>Nemotron Unified, streaming 0.56&nbsp;s</td><td>live</td><td class="num">8.2&nbsp;%</td><td class="num">6.7&nbsp;%</td><td class="num">10×</td></tr>
+<tr><td>Apple SpeechTranscriber (macOS&nbsp;27)</td><td>live</td><td class="num">6.8&nbsp;%</td><td class="num">7.5&nbsp;%</td><td class="num">64×</td></tr>
+<tr><td>Nemotron 3.5 streaming 0.56&nbsp;s</td><td>live</td><td class="num">11.0&nbsp;%</td><td class="num">9.9&nbsp;%</td><td class="num">33×</td></tr>
+    </tbody>
+  </table></div>
+  <p class="table-note">Word error rate, 100 FLEURS sentences per language; speed measured on the German sentences. “Live” models produce text while someone is still talking; “after” models read a finished recording.</p>
+
+  <p>Three things stand out:</p>
+  <ul>
+    <li><strong>Cohere Transcribe 2.0 is the most accurate model in every language I tried:</strong> 2.9&nbsp;% in German, 3.2&nbsp;% in English. Its Nano version, at a seventh of the size, still matches or beats everything else. The big model needs about 4&nbsp;GB of memory and works at around 9–13× real time, so a 30-minute meeting takes two to three minutes. Too heavy for live captions, fine for a second pass.</li>
+    <li><strong>The streaming models are the ones to beat for live captions.</strong> Nemotron Unified reaches 6.7&nbsp;% in German while it is still listening, with 1.12&nbsp;s of delay. The app today re-reads the running passage with Parakeet v3 every second. That works, but it costs more compute, and how its drafts compare is part of the real-time test that is still to come.</li>
+    <li><strong>Apple’s built-in recognizer is decent, but not the best.</strong> 6.8&nbsp;% in German, with nothing to download, is a good default for a first launch. It needs one fixed language, though, and it doesn’t tell speakers apart.</li>
+  </ul>
+
+  <h2>The surprise: two languages in one passage</h2>
+  <p>In my meetings, people switch from German to English mid-thought. So I glued a German sentence to an English one and let every model read the pair. Here the order flips completely:</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>MODEL</th><th class="num">MIXED DE→EN</th></tr></thead>
+    <tbody>
+<tr><td>Cohere 2.0 Nano, <strong>cut at pauses, pieces ≥ 2.5&nbsp;s</strong></td><td class="num">5.3&nbsp;%</td></tr>
+<tr><td>Cohere 2.0 Nano, cut at every pause</td><td class="num">6.7&nbsp;%</td></tr>
+<tr><td>Cohere 2.0, cut at every pause</td><td class="num">5.6&nbsp;%</td></tr>
+<tr><td>Parakeet Ultra, cut at every pause</td><td class="num">8.1&nbsp;%</td></tr>
+<tr><td>Parakeet TDT v3 (the app today)</td><td class="num">10.8&nbsp;%</td></tr>
+<tr><td>Nemotron Unified streaming, language detected</td><td class="num">13.1&nbsp;%</td></tr>
+<tr><td>Parakeet Ultra</td><td class="num">19.9&nbsp;%</td></tr>
+<tr><td>Phonon-2.5</td><td class="num">21.5&nbsp;%</td></tr>
+<tr><td>Apple SpeechTranscriber, set to German</td><td class="num">34.3&nbsp;%</td></tr>
+<tr><td>Cohere 2.0 Nano, language detected</td><td class="num">34.8&nbsp;%</td></tr>
+<tr><td>Cohere 2.0, language detected</td><td class="num">35.3&nbsp;%</td></tr>
+<tr><td>Whisper large-v3-turbo, language detected</td><td class="num">47.5&nbsp;%</td></tr>
+    </tbody>
+  </table></div>
+  <p class="table-note">Word error rate on 50 passages of one German and one English FLEURS sentence. “Cut at pauses” splits the passage wherever the audio stays quiet for at least 0.3&nbsp;s, then lets the model detect the language of each piece.</p>
+
+  <p>Cohere, Whisper, Parakeet Ultra and Phonon don’t garble the English part. They leave it out. The model decides on one language at the start of the passage and simply stops writing once the speaker switches. Nothing in the output tells you something is missing:</p>
+  <div class="example">
+    <b>SAID</b>“… zum gegenüberliegenden Ufer von Kowloon fahren. However, due to the slow communication channels, styles in the West could lag behind by 25 to 30 years …”
+    <b>WHISPER WROTE</b>“… zum gegenüberliegenden Ufer von Kowloon fahren.”
+  </div>
+  <p>Whisper ends up at 47.5&nbsp;%, Cohere Nano at 34.8&nbsp;%. Parakeet v3, the model the app uses today, is the most robust of the unmodified models at 10.8&nbsp;%.</p>
+  <p>The fix sounds simple: cut the audio wherever someone pauses, so that each piece is usually in a single language, and let the model detect the language per piece. On the mixed passages, that works very well. Cohere Nano drops from 34.8&nbsp;% to 6.7&nbsp;%, and to <strong>5.3&nbsp;%</strong> if no piece is shorter than 2.5&nbsp;seconds. Parakeet Ultra drops from 19.9&nbsp;% to 8.1&nbsp;%.</p>
+  <p>But cutting isn’t free. I checked it on passages in a single language too:</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>COHERE 2.0 NANO</th><th class="num">GERMAN</th><th class="num">ENGLISH</th><th class="num">MIXED</th></tr></thead>
+    <tbody>
+      <tr><td>Whole passage, language detected</td><td class="num">3.7&nbsp;%</td><td class="num">4.3&nbsp;%</td><td class="num">34.8&nbsp;%</td></tr>
+      <tr><td>Cut at every pause</td><td class="num">6.6&nbsp;%</td><td class="num">9.0&nbsp;%</td><td class="num">6.7&nbsp;%</td></tr>
+      <tr><td>Cut at pauses, pieces at least 2.5&nbsp;s</td><td class="num">4.9&nbsp;%</td><td class="num">5.6&nbsp;%</td><td class="num">5.3&nbsp;%</td></tr>
+    </tbody>
+  </table></div>
+  <p class="table-note">Word error rate; German and English on the same 100 FLEURS sentences as above, mixed on the 50 joined passages.</p>
+  <p>Detecting the language costs nothing. Short pieces do: a three-word fragment gets mistaken for English (“Idling get tested and chemically …”), and a fragment at the start of a sentence sometimes disappears entirely. With pieces of at least 2.5&nbsp;seconds, the damage shrinks to about one point. The lesson for the app is to cut only where it has to: at speaker changes and longer pauses, keeping the pieces as long as possible.</p>
+
+  <h2>Chinese as an optional download</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>MODEL</th><th class="num">MANDARIN (CER)</th><th class="num">SPEED</th></tr></thead>
+    <tbody>
+<tr><td>Cohere Transcribe 2.0</td><td class="num">2.9&nbsp;%</td><td class="num">10×</td></tr>
+<tr><td>Cohere Transcribe 2.0 Nano</td><td class="num">4.8&nbsp;%</td><td class="num">45×</td></tr>
+<tr><td>Whisper large-v3-turbo</td><td class="num">5.1&nbsp;%</td><td class="num">16×</td></tr>
+<tr><td>Apple SpeechTranscriber</td><td class="num">5.4&nbsp;%</td><td class="num">42×</td></tr>
+<tr><td>Paraformer (Mandarin only)</td><td class="num">5.9&nbsp;%</td><td class="num">301×</td></tr>
+<tr><td>SenseVoice Small</td><td class="num">6.3&nbsp;%</td><td class="num">281×</td></tr>
+<tr><td>Nemotron 3.5 streaming</td><td class="num">16.6&nbsp;%</td><td class="num">29×</td></tr>
+    </tbody>
+  </table></div>
+  <p class="table-note">Character error rate on 100 FLEURS sentences, after converting traditional to simplified characters. Latin letters are left out, because the FLEURS references contain English names in brackets that nobody speaks.</p>
+  <p>Cohere 2.0 again leads with 2.9&nbsp;%. Apple’s recognizer is a good free option. Paraformer is tiny and extremely fast, but it only knows Mandarin. A Chinese download would therefore be either the Cohere model that also serves German and English, or nothing extra at all.</p>
+
+  <h2>So: one model live, a better one afterwards</h2>
+  <p>The numbers support an idea I had been circling: don’t make one model do both jobs. While the meeting runs, a fast streaming model writes the captions I read along with. Once it ends, the app works out who spoke when, cuts the recording at those changes, and goes over each piece again with the accurate model:</p>
+  <div class="pipeline"><span>Recording</span><i>→</i><span>Speaker labels</span><i>→</i><span>Cut at speaker changes and longer pauses</span><i>→</i><span>Detect the language of each piece</span><i>→</i><span>Cohere 2.0 (Nano on smaller Macs)</span></div>
+  <p>Both versions stay. The transcript view gets a switch between “Live” and “Polished”, and the passages where the two disagree are marked. That way I can see what the second pass changed instead of having to trust it.</p>
+
+  <div class="callout">
+    <p class="eyebrow">SHOULD THE APP REMOVE SILENCE FIRST?</p>
+    <p>Mostly yes, carefully. Whisper in particular writes text into silence (“Thanks for watching!”), because it learned from YouTube subtitles; skipping silence removes most of that. The risk is cutting off quiet starts and ends of sentences, so the pieces keep a generous margin, and the audio itself isn’t cleaned up or denoised. These models were trained on natural audio, and noise reduction can make them worse. Whether it helps on real meetings is the next thing I’ll measure, because read FLEURS sentences have almost no silence and no echo.</p>
+  </div>
+
+  <h2>Who said what</h2>
+  <p>Speaker labelling (diarization) is the other half of a useful transcript. I ran the systems FluidAudio offers on four meetings from the public AMI corpus. These are real meetings with four people each, recorded on a headset mix:</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>SYSTEM</th><th>WHEN</th><th class="num">DER</th><th class="num">MISS / FA / CONF.</th><th class="num">SPEED</th></tr></thead>
+    <tbody>
+<tr><td>LS-EEND (AMI model)</td><td>live</td><td class="num"><strong>21.8&nbsp;%</strong></td><td class="num">11.7 / 4.0 / 6.1</td><td class="num">98×</td></tr>
+<tr><td>Pyannote + VBx clustering <em>(the app today)</em></td><td>after</td><td class="num"><strong>23.7&nbsp;%</strong></td><td class="num">15.7 / 3.1 / 5.0</td><td class="num">294×</td></tr>
+<tr><td>Nemotron 3 Diarization</td><td>after</td><td class="num"><strong>29.9&nbsp;%</strong></td><td class="num">26.2 / 1.4 / 2.3</td><td class="num">433×</td></tr>
+<tr><td>Nemotron 3 Diarization</td><td>live</td><td class="num"><strong>29.9&nbsp;%</strong></td><td class="num">26.4 / 1.5 / 2.1</td><td class="num">20×</td></tr>
+<tr><td>Sortformer v2.1, high context</td><td>live, 30&nbsp;s delay</td><td class="num"><strong>30.8&nbsp;%</strong></td><td class="num">27.3 / 1.6 / 1.9</td><td class="num">193×</td></tr>
+<tr><td>Sortformer v2.1, balanced</td><td>live, 1&nbsp;s delay</td><td class="num"><strong>31.3&nbsp;%</strong></td><td class="num">27.6 / 1.6 / 2.1</td><td class="num">9×</td></tr>
+    </tbody>
+  </table></div>
+  <p class="table-note">Diarization error rate, the share of meeting time attributed to the wrong speaker or to no speaker, split into missed speech, false alarms and confused speakers. No collar, averaged over EN2002a, ES2004a, IS1009a and TS3003a. Computed by FluidAudio’s benchmark tool against the standard AMI reference.</p>
+    <p>The best result comes from a model that works live. LS-EEND labels speakers while the meeting runs, about a second behind, and still edges out the method the app uses today after each meeting (pyannote segmentation with VBx clustering). That makes live speaker labels under the notch realistic, not just a second-pass feature. Sortformer and Nemotron 3 rarely confuse two people, but they miss more than a quarter of the speech: short replies and quiet speakers simply get no label. Published numbers for these models use other references and settings, which is exactly why I score every system against the same files. Four meetings are a small sample, and one of them (IS1009a) is where LS-EEND confuses speakers most, so the next step is the same test on my own recordings.</p>
+
+
+  <h2>What these numbers don’t show</h2>
+  <ul>
+    <li><strong>Read speech isn’t a meeting.</strong> FLEURS is clean and spoken carefully. My meetings have crosstalk, laptop microphones, echo from the speakers and half-finished sentences. Next I’ll score the models against a passage of one of my own meetings that I corrected by hand. That will stay private, but the ranking will go on the results page.</li>
+    <li><strong>Live delay and battery aren’t in here yet.</strong> Speed above means throughput. How quickly words appear under the notch, and what that costs in CPU and battery over an hour, needs its own real-time test.</li>
+    <li><strong>One machine.</strong> An M3 Pro with 18&nbsp;GB. On an 8&nbsp;GB MacBook Air, the 4&nbsp;GB Cohere model is not an option, which is why Nano is in the plan.</li>
+    <li><strong>A hundred sentences per language</strong> separate models by a percentage point or two, not by tenths. I wouldn’t pick between two models that are 0.3 points apart on this.</li>
+  </ul>
+
+  <h2>What changes in the app</h2>
+  <ol>
+    <li>Nemotron Unified becomes the live model, with Parakeet v3 as a fallback for mixed passages until the streaming model handles switching as well.</li>
+    <li>After each meeting: speaker labels first, then a second pass with Cohere 2.0 (Nano on Macs with less memory) over pieces cut at speaker changes and longer pauses, with the language detected per piece.</li>
+    <li>A Live/Polished switch in the transcript, with the differences marked.</li>
+    <li>Speaker labels during the meeting with LS-EEND, which in this test was also the most accurate system after the fact.</li>
+    <li>Every one of these steps gets measured again on my own meetings before it ships.</li>
+  </ol>
+  <p>The full tables, every sentence and every model’s output are on the <a href="results/">results page</a> (in German, like the app’s notes).</p>
+</article>
+</main>
+<footer class="footer wrap"><a class="wordmark" href="../../">marc.</a><p>Marc Kroll · Vienna · German &amp; English</p><div><a href="https://www.linkedin.com/in/doyouknowmarc/" rel="me">LinkedIn ↗</a><a href="https://github.com/doyouknowmarc" rel="me">GitHub ↗</a><a href="https://www.youtube.com/@doyouknowmarc" rel="me">YouTube ↗</a><button class="linklike" type="button" data-ck-footer-link>Privacy settings</button></div></footer>
+</body>
+</html>
