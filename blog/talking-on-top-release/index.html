@@ -75,6 +75,17 @@
   <p>I spend a lot of my day in calls, in German and English and often both in one sentence. I wanted to read along without a window covering the person I’m talking to, and to check afterwards what someone actually said before I quote them. The notch was the one place on the screen that nothing else uses. So that’s where the captions go.</p>
   <p>Version 1.6 is the first one I’m comfortable handing to other people. It’s free: no account, no subscription, no ads, and nothing about your meetings leaves your Mac.</p>
 
+  <section id="whats-new-1-7" class="callout">
+    <p class="eyebrow">UPDATE · 17 DECEMBER 2026 · VERSION 1.7</p>
+    <p><strong>New in 1.7</strong>, mostly from the first round of feedback on editing and reading back meetings:</p>
+    <ul>
+      <li><strong>A real audio editor.</strong> Drag across the waveform, pull the handles to fine-tune and zoom in to single words. Then keep or delete the selection. The seconds fields are gone.</li>
+      <li><strong>Search that stays put.</strong> Transcript search now lives in the title bar and stays visible while you scroll. ⌘F jumps in, ⌘G goes to the next hit.</li>
+      <li><strong>Side by side.</strong> A second transcript layout puts your microphone on the left and the call on the right, like a conversation.</li>
+      <li><strong>Enhance Voice, experimental.</strong> It cleans noise, room echo and the sound of your speakers out of a saved microphone track. It runs on your Mac, using the Mac output track as reference. On two real meetings the call’s voice in my microphone dropped by 11 to 15 dB while my own voice stayed within 1 dB. It writes a separate copy. The original stays.</li>
+    </ul>
+  </section>
+
   <h2>What it does</h2>
   <ul>
     <li><strong>Captions under the notch.</strong> Choose your microphone, everything the Mac plays, or both. Each source gets its own color, so you can tell your words from the call. On a Mac without a notch, the captions sit at the top of the screen.</li>
@@ -92,12 +103,12 @@
     <li><strong>Install.</strong> Unzip the download and move Talking on Top to Applications. You need an Apple Silicon Mac with macOS 14.2 or newer. This build is ad hoc signed and not yet notarized by Apple, so macOS may block the first start. If it does, open <strong>System Settings → Privacy &amp; Security</strong> and choose <strong>Open Anyway</strong>. If you only run notarized software, wait for a later build.</li>
     <li><strong>Choose what to hear.</strong> Pick the microphone, the Mac output or both in the menu bar. Grant the permissions macOS asks for and let the speech model download.</li>
     <li><strong>Record a sample.</strong> Turn on audio recording, with everyone’s permission. Say a few words, play a video, leave a short pause, then stop and open <strong>Meeting History</strong>.</li>
-    <li><strong>Go back to a sentence.</strong> Click a timestamp to listen. Switch the audio track to hear only the microphone or only the Mac. Drag across the waveform in <strong>Edit</strong> to trim or cut a clip, and use <strong>Export Audio</strong> to share it.</li>
+    <li><strong>Go back to a sentence.</strong> Click a timestamp to listen. Switch the audio track to hear only the microphone or only the Mac. In <strong>Edit Audio</strong>, drag across the waveform and pull the handles to keep or delete a part, and use <strong>Export Audio</strong> to share it.</li>
   </ol>
 
   <h2>What isn’t perfect yet</h2>
   <ul>
-    <li><strong>Echo without headphones.</strong> The call comes out of the speakers and back into the microphone. The app filters most of it, but sometimes a sentence shows up twice. Use headphones when the transcript matters.</li>
+    <li><strong>Echo without headphones.</strong> The call comes out of the speakers and back into the microphone. The app filters most of it, but sometimes a sentence shows up twice. Use headphones when the transcript matters. Since 1.7, the experimental Enhance Voice can remove the echo from a recording afterwards.</li>
     <li><strong>Speaker labels are suggestions.</strong> Even the best system I measured gets about one second in five wrong on real meetings.</li>
     <li><strong>Not notarized yet.</strong> See the install step above.</li>
   </ul>
