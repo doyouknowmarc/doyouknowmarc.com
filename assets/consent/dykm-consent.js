@@ -19,7 +19,7 @@ for (const file of ['consent-kit.css', 'site.css']) {
 }
 
 Consent.init({
-  version: 2,
+  version: 2,  // bump only when the optional services change, so visitors are asked again
   locale: 'en',
   storageKey: 'dykm-consent',
   cookieDomain: '.doyouknowmarc.com',
@@ -27,12 +27,12 @@ Consent.init({
   categories: { analytics: true, marketing: false, externalMedia: true },
   translations: {
     bannerTitle: 'Your privacy choice',
-    bannerDescription: 'No ads and no tracking cookies. Two optional services: cookieless visit statistics by Cloudflare, and YouTube for videos. Both receive your IP address. Your choice counts for all doyouknowmarc.com sites.',
+    bannerDescription: 'No ads and no tracking cookies. Two optional services: cookieless visit statistics by Cloudflare, and YouTube for videos. Both receive your IP address. Your choice counts for all doyouknowmarc.com sites. <a href="https://doyouknowmarc.com/privacy/">Privacy policy</a> · <a href="https://doyouknowmarc.com/imprint/">Imprint</a>',
     acceptAll: 'Allow both',
     reject: 'Only necessary',
     preferences: 'Choose',
     modalTitle: 'Privacy settings',
-    modalDescription: 'Choose what doyouknowmarc.com and its apps may load. You can change this any time with “Privacy settings”. Built with <a href="https://consentkit.doyouknowmarc.com/">ConsentKit</a>.',
+    modalDescription: 'Choose what doyouknowmarc.com and its apps may load. You can change this any time with “Privacy settings”. Details in the <a href="https://doyouknowmarc.com/privacy/">privacy policy</a>. Built with <a href="https://consentkit.doyouknowmarc.com/">ConsentKit</a>.',
     rejectAll: 'Only necessary',
     cookieSettings: 'Privacy settings',
     categories: {

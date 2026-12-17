@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Talking on Top is out: live captions in your MacBook notch — Marc Kroll</title>
+  <meta name="description" content="Talking on Top 1.6, free for Mac, puts live captions for your microphone and everything your Mac plays under the notch. On-device, hidden from screen sharing, with a history you can listen back to and correct.">
+  <meta name="author" content="Marc Kroll">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <link rel="canonical" href="https://doyouknowmarc.com/blog/talking-on-top-release/">
+  <meta name="keywords" content="Talking on Top, speech recognition benchmark, word error rate, on-device transcription, Parakeet, Nemotron, Cohere Transcribe, Whisper, SpeechAnalyzer, speaker diarization, LS-EEND, echo, macOS">
+  <meta property="og:site_name" content="Marc Kroll"><meta property="og:locale" content="en_US"><meta property="og:type" content="article">
+  <meta property="og:url" content="https://doyouknowmarc.com/blog/talking-on-top-release/"><meta property="og:title" content="Talking on Top is out: live captions in your MacBook notch"><meta property="og:description" content="Talking on Top 1.6, free for Mac, puts live captions for your microphone and everything your Mac plays under the notch. On-device, hidden from screen sharing, with a history you can listen back to and correct.">
+  <meta property="og:image" content="https://doyouknowmarc.com/assets/media/talking-on-top.jpg">
+  <meta property="article:published_time" content="2026-12-17"><meta property="article:modified_time" content="2026-12-17"><meta property="article:author" content="https://www.linkedin.com/in/doyouknowmarc/"><meta property="article:tag" content="Speech recognition"><meta property="article:tag" content="Benchmarks"><meta property="article:tag" content="macOS"><meta property="article:tag" content="Offline AI">
+  <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Talking on Top is out: live captions in your MacBook notch"><meta name="twitter:description" content="Talking on Top 1.6, free for Mac, puts live captions for your microphone and everything your Mac plays under the notch. On-device, hidden from screen sharing, with a history you can listen back to and correct."><meta name="twitter:image" content="https://doyouknowmarc.com/assets/media/talking-on-top.jpg">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "@id": "https://doyouknowmarc.com/blog/talking-on-top-release/#post",
+  "url": "https://doyouknowmarc.com/blog/talking-on-top-release/",
+  "mainEntityOfPage": "https://doyouknowmarc.com/blog/talking-on-top-release/",
+  "headline": "Talking on Top is out: live captions in your MacBook notch",
+  "description": "Talking on Top 1.6, free for Mac, puts live captions for your microphone and everything your Mac plays under the notch. On-device, hidden from screen sharing, with a history you can listen back to and correct.",
+  "image": ["https://doyouknowmarc.com/assets/media/talking-on-top.jpg"],
+  "datePublished": "2026-12-17",
+  "dateModified": "2026-12-17",
+  "inLanguage": "en",
+  "author": {"@id": "https://doyouknowmarc.com/#person"},
+  "publisher": {"@id": "https://doyouknowmarc.com/#person"},
+  "isPartOf": {"@id": "https://doyouknowmarc.com/#website"}
+}
+  </script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="../../favicon.ico" sizes="48x48">
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+  <link rel="stylesheet" href="../../styles.css">
+  <link rel="stylesheet" href="../build-notes.css">
+  <style>
+  .build-note > ul, .build-note > ol { padding-left: 20px; margin: 16px 0; }
+  .build-note > ul li, .build-note > ol li { font-size: 16px; line-height: 1.75; }
+  .build-note li + li { margin-top: 6px; }
+  .build-note a { text-decoration: underline; text-underline-offset: 4px; }
+  .build-note table { width: 100%; border-collapse: collapse; margin: 22px 0 6px; font-size: 14px; }
+  .build-note th, .build-note td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .build-note th { font-size: 10px; letter-spacing: 1.4px; font-weight: 600; color: var(--muted); }
+  .build-note .num { font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+  .build-note th.num { text-align: right; }
+  .build-note tr.pick td { font-weight: 600; }
+  .build-note .table-note { color: var(--muted); font-size: 12px; line-height: 1.6; }
+  .build-note .table-wrap { overflow-x: auto; }
+  .pipeline { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 22px 0; font-size: 12px; }
+  .pipeline span { border: 1px solid var(--line); padding: 6px 10px; }
+  .pipeline i { font-style: normal; color: var(--muted); }
+  .callout { border-top: 1px solid #111; border-bottom: 1px solid var(--line); padding: 20px 0; margin: 34px 0; }
+  .callout .eyebrow { color: var(--muted); margin-bottom: 8px; }
+  .callout p { font-size: 16px; line-height: 1.7; }
+  .example { font-size: 14px; line-height: 1.7; border-left: 2px solid #111; padding: 4px 0 4px 16px; margin: 20px 0; }
+  .example b { font-size: 10px; letter-spacing: 1.2px; color: var(--muted); font-weight: 600; display: block; margin-top: 8px; }
+  .example b:first-child { margin-top: 0; }
+  </style>
+  <script type="module" src="../../assets/consent/dykm-consent.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="header wrap"><a href="../../" class="wordmark" aria-label="Marc Kroll home">marc<span>.</span></a><nav aria-label="Main navigation"><a href="../../about/">About</a><a href="../../#work">Projects</a><a href="../../#watch">Watch &amp; read</a><a href="../../#community">Speaking &amp; workshops</a></nav><a class="button button-small" href="https://www.linkedin.com/in/doyouknowmarc/">Let’s connect ↗</a></header>
+<main id="main" class="wrap">
+<article class="build-note">
+  <p class="eyebrow">MAC APPS · RELEASE</p>
+  <h1>The notch, extended.</h1>
+  <p class="dek">Talking on Top is out, and it’s free. It turns the black notch on your MacBook into live captions for everything you say and everything your Mac plays. It runs on your Mac, it stays out of screen sharing, and afterwards you can listen to any sentence again.</p>
+  <p class="byline"><time datetime="2026-12-17">17 December 2026</time> · Marc Kroll · <a href="https://talkingontop.doyouknowmarc.com/">Download for Mac ↗</a></p>
+
+  <p>I spend a lot of my day in calls, in German and English and often both in one sentence. I wanted to read along without a window covering the person I’m talking to, and to check afterwards what someone actually said before I quote them. The notch was the one place on the screen that nothing else uses. So that’s where the captions go.</p>
+  <p>Version 1.6 is the first one I’m comfortable handing to other people. It’s free: no account, no subscription, no ads, and nothing about your meetings leaves your Mac.</p>
+
+  <h2>What it does</h2>
+  <ul>
+    <li><strong>Captions under the notch.</strong> Choose your microphone, everything the Mac plays, or both. Each source gets its own color, so you can tell your words from the call. On a Mac without a notch, the captions sit at the top of the screen.</li>
+    <li><strong>On your Mac only.</strong> The speech model downloads once. After that, recognition runs offline and no audio or text leaves the Mac.</li>
+    <li><strong>Hidden from screen sharing.</strong> On by default. The captions don’t show up when you share your screen, record it or take a screenshot.</li>
+    <li><strong>German and English, including the switch.</strong> I chose the live model for the moment someone changes language mid-sentence. Why and how I measured it is in <a href="../talking-on-top/">which models 1.6 uses, and why</a>.</li>
+    <li><strong>A history you can listen to.</strong> If you record audio, every meeting keeps the mix plus a separate microphone and Mac output track. Click a timestamp to hear the sentence, correct a word, copy a passage or delete a line the recognizer invented.</li>
+    <li><strong>A second, more careful pass.</strong> Optionally, a larger model goes over the recording after the meeting. The live version stays, and every word the second pass changed is marked.</li>
+    <li><strong>Who said what.</strong> Your microphone is always you. On the call side, speaker separation suggests labels you can rename or clear. It’s experimental.</li>
+    <li><strong>Questions to a local model.</strong> With Ollama running on your Mac, you can ask about a transcript or summarize it. Nothing goes to a cloud service.</li>
+  </ul>
+
+  <h2>Try it on a short call</h2>
+  <ol>
+    <li><strong>Install.</strong> Unzip the download and move Talking on Top to Applications. You need an Apple Silicon Mac with macOS 14.2 or newer. This build is ad hoc signed and not yet notarized by Apple, so macOS may block the first start. If it does, open <strong>System Settings → Privacy &amp; Security</strong> and choose <strong>Open Anyway</strong>. If you only run notarized software, wait for a later build.</li>
+    <li><strong>Choose what to hear.</strong> Pick the microphone, the Mac output or both in the menu bar. Grant the permissions macOS asks for and let the speech model download.</li>
+    <li><strong>Record a sample.</strong> Turn on audio recording, with everyone’s permission. Say a few words, play a video, leave a short pause, then stop and open <strong>Meeting History</strong>.</li>
+    <li><strong>Go back to a sentence.</strong> Click a timestamp to listen. Switch the audio track to hear only the microphone or only the Mac. Drag across the waveform in <strong>Edit</strong> to trim or cut a clip, and use <strong>Export Audio</strong> to share it.</li>
+  </ol>
+
+  <h2>What isn’t perfect yet</h2>
+  <ul>
+    <li><strong>Echo without headphones.</strong> The call comes out of the speakers and back into the microphone. The app filters most of it, but sometimes a sentence shows up twice. Use headphones when the transcript matters.</li>
+    <li><strong>Speaker labels are suggestions.</strong> Even the best system I measured gets about one second in five wrong on real meetings.</li>
+    <li><strong>Not notarized yet.</strong> See the install step above.</li>
+  </ul>
+  <p>I measured all of this instead of guessing. The <a href="../talking-on-top-benchmarks/">benchmark of 11 speech models</a> has the numbers, sentence by sentence.</p>
+
+  <h2>Tell me what breaks</h2>
+  <p>This is where I need you. If a caption goes wrong, a language switch gets lost or you miss a feature, use the <a href="https://talkingontop.doyouknowmarc.com/#feedback">feedback form</a> on the app’s page. A made-up example that reproduces the problem helps me most. Please keep private calls private.</p>
+  <p><a class="button" href="https://talkingontop.doyouknowmarc.com/">Download Talking on Top for Mac, free ↗</a></p>
+  <p><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fdoyouknowmarc.com%2Fblog%2Ftalking-on-top-release%2F" target="_blank" rel="noopener noreferrer">Share this article on LinkedIn ↗</a></p>
+</article>
+</main>
+<footer class="footer wrap"><a class="wordmark" href="../../">marc.</a><p>Marc Kroll · Vienna · German &amp; English</p><div><a href="https://www.linkedin.com/in/doyouknowmarc/" rel="me">LinkedIn ↗</a><a href="https://github.com/doyouknowmarc" rel="me">GitHub ↗</a><a href="https://www.youtube.com/@doyouknowmarc" rel="me">YouTube ↗</a><a href="../../imprint/">Imprint</a><a href="../../privacy/">Privacy</a><button class="linklike" type="button" data-ck-footer-link>Privacy settings</button></div></footer>
+</body>
+</html>
