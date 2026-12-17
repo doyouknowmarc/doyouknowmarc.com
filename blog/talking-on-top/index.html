@@ -3,17 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Talking on Top 1.6 brings the recording back to the transcript — Marc Kroll</title>
-  <meta name="description" content="How to use Talking on Top for local Mac captions, review three synchronized audio tracks and check speaker labels. With German and English speech evaluations.">
+  <title>Which speech models Talking on Top 1.6 uses, and why — Marc Kroll</title>
+  <meta name="description" content="Talking on Top 1.6 picks its speech models by benchmark. Word error rates for live captions, the polished transcript, Mandarin and speaker labels, why the most accurate model isn’t the default, and the echo problem that is still open.">
   <meta name="author" content="Marc Kroll">
   <meta name="robots" content="index,follow,max-image-preview:large">
   <link rel="canonical" href="https://doyouknowmarc.com/blog/talking-on-top/">
-  <meta name="keywords" content="Talking on Top, speech recognition benchmark, on-device transcription, Parakeet, Nemotron, Cohere Transcribe, Whisper, SpeechAnalyzer, speaker diarization, macOS">
+  <meta name="keywords" content="Talking on Top, speech recognition benchmark, word error rate, on-device transcription, Parakeet, Nemotron, Cohere Transcribe, Whisper, SpeechAnalyzer, speaker diarization, LS-EEND, echo, macOS">
   <meta property="og:site_name" content="Marc Kroll"><meta property="og:locale" content="en_US"><meta property="og:type" content="article">
-  <meta property="og:url" content="https://doyouknowmarc.com/blog/talking-on-top/"><meta property="og:title" content="Talking on Top 1.6 brings the recording back to the transcript"><meta property="og:description" content="Local Mac captions, three audio tracks and a way to check who said what. How to use Talking on Top and what the speech tests caught.">
+  <meta property="og:url" content="https://doyouknowmarc.com/blog/talking-on-top/"><meta property="og:title" content="Which speech models Talking on Top 1.6 uses, and why"><meta property="og:description" content="The most accurate model isn’t the default. Measured word error rates for every job in the app, the trade-offs behind each choice and the echo problem that is still open.">
   <meta property="og:image" content="https://doyouknowmarc.com/assets/media/talking-on-top.jpg">
-  <meta property="article:published_time" content="2026-12-17"><meta property="article:author" content="https://www.linkedin.com/in/doyouknowmarc/"><meta property="article:tag" content="Speech recognition"><meta property="article:tag" content="Benchmarks"><meta property="article:tag" content="macOS"><meta property="article:tag" content="Offline AI">
-  <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Talking on Top 1.6 brings the recording back to the transcript"><meta name="twitter:description" content="Local Mac captions, three audio tracks and a way to check who said what. How to use Talking on Top and what the speech tests caught."><meta name="twitter:image" content="https://doyouknowmarc.com/assets/media/talking-on-top.jpg">
+  <meta property="article:published_time" content="2026-12-17"><meta property="article:modified_time" content="2026-12-17"><meta property="article:author" content="https://www.linkedin.com/in/doyouknowmarc/"><meta property="article:tag" content="Speech recognition"><meta property="article:tag" content="Benchmarks"><meta property="article:tag" content="macOS"><meta property="article:tag" content="Offline AI">
+  <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Which speech models Talking on Top 1.6 uses, and why"><meta name="twitter:description" content="The most accurate model isn’t the default. Measured word error rates for every job in the app, the trade-offs behind each choice and the echo problem that is still open."><meta name="twitter:image" content="https://doyouknowmarc.com/assets/media/talking-on-top.jpg">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -21,8 +21,8 @@
   "@id": "https://doyouknowmarc.com/blog/talking-on-top/#post",
   "url": "https://doyouknowmarc.com/blog/talking-on-top/",
   "mainEntityOfPage": "https://doyouknowmarc.com/blog/talking-on-top/",
-  "headline": "Talking on Top 1.6 brings the recording back to the transcript",
-  "description": "Local Mac captions, three audio tracks and a way to check who said what. How to use Talking on Top and what the speech tests caught.",
+  "headline": "Which speech models Talking on Top 1.6 uses, and why",
+  "description": "The most accurate model isn’t the default. Measured word error rates for every job in the app, the trade-offs behind each choice and the echo problem that is still open.",
   "image": ["https://doyouknowmarc.com/assets/media/talking-on-top.jpg"],
   "datePublished": "2026-12-17",
   "dateModified": "2026-12-17",
@@ -47,6 +47,7 @@
   .build-note th { font-size: 10px; letter-spacing: 1.4px; font-weight: 600; color: var(--muted); }
   .build-note .num { font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
   .build-note th.num { text-align: right; }
+  .build-note tr.pick td { font-weight: 600; }
   .build-note .table-note { color: var(--muted); font-size: 12px; line-height: 1.6; }
   .build-note .table-wrap { overflow-x: auto; }
   .pipeline { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 22px 0; font-size: 12px; }
@@ -66,41 +67,135 @@
 <header class="header wrap"><a href="../../" class="wordmark" aria-label="Marc Kroll home">marc<span>.</span></a><nav aria-label="Main navigation"><a href="../../about/">About</a><a href="../../#work">Projects</a><a href="../../#watch">Watch &amp; read</a><a href="../../#community">Speaking &amp; workshops</a></nav><a class="button button-small" href="https://www.linkedin.com/in/doyouknowmarc/">Let’s connect ↗</a></header>
 <main id="main" class="wrap">
 <article class="build-note">
-  <p class="eyebrow">MAC APPS · RELEASE NOTES</p>
-  <h1>What did they actually say?</h1>
-  <p class="dek">I built Talking on Top to put live captions under my MacBook’s notch. Version 1.6 tackles the moment after a call when I need to check one sentence before I quote it.</p>
-  <p class="byline"><time datetime="2026-12-17">17 December 2026</time> · Marc Kroll · <a href="https://talkingontop.doyouknowmarc.com/">Download for Mac ↗</a></p>
-  <p>I took off my headphones halfway through a call. Suddenly the same voice had two ways into the recording. It came straight from the Mac’s output and back through my microphone from the speakers. Reading the transcript later, I wanted to know which channel I was hearing.</p>
-  <p>That’s a surprisingly good test for a meeting app. Add a switch from German to English in the middle of a sentence and a fluent transcript can get two important things wrong. It can miss the second half of a thought and attribute what’s left to the wrong person.</p>
-  <h2>Try it on a short call</h2>
-  <ol>
-    <li><strong>Start in the menu bar.</strong> Unzip Talking on Top and move it to Applications. Use an Apple Silicon Mac with macOS 14.2 or newer. The 1.6.0 download is ad hoc signed and hasn’t been notarized by Apple, so macOS may block it.</li>
-    <li><strong>Choose what to hear.</strong> Select your microphone, Mac output or both. Grant the relevant capture permissions and let the speech model download. Captions run locally. On a display without a notch they sit at the top.</li>
-    <li><strong>Record a sample.</strong> With everyone’s permission, enable audio recording and select both sources. Say a few words, play some sound from the Mac and leave a short pause. Stop and open Meeting History.</li>
-    <li><strong>Check the pause.</strong> Look for a quiet patch on the blue mix waveform. Compare it with the purple microphone and teal Mac output tracks at the same time. A peak shows sound, which could be a voice, a keyboard or a notification.</li>
-  </ol>
-  <h2>Go from a sentence to the recording</h2>
-  <p>Click a timestamp to listen and click it again to pause. The player stays at the top as you scroll. A highlight follows the estimated passage while you read ahead. If a number looks odd, listen to the original, hover over the line and correct it. You can also copy the passage or delete a line the recognizer invented.</p>
-  <p>Click a speaker name to change one turn or all turns with that label. If separation got the whole conversation wrong, use <strong>Transcript → Clear Speaker Labels</strong>. Corrections change the meeting record. They don’t train a voice model.</p>
-  <p>To send someone a clip, choose <strong>Edit</strong> and drag across the waveform. <strong>Trim</strong> keeps the selection. <strong>Cut</strong> removes it. Changes follow all three tracks and can be undone. Use <strong>Export Audio</strong> on the track you want. The original files and the written transcript still contain the full meeting, so check what you’re sharing.</p>
-  <h2>One question for a local model</h2>
-  <p>With Ollama running locally, enable meeting summaries in Settings and choose a model. In History, click <strong>AI</strong> and try this prompt.</p>
-  <blockquote>Which dates did we agree on? Quote the sentence for each date. Put tentative dates in a separate list and say when the speaker is unclear.</blockquote>
-  <p>I use the quotes as search terms and check the audio. The answer stays in the dialog until I copy it or choose Save as Summary.</p>
-  <h2>What the tests caught</h2>
-  <p>In my <a href="../talking-on-top-benchmarks/">comparison of 11 speech models</a>, Parakeet v3 had a 10.8% word error rate on the mixed German-English passages. Whisper reached 47.5% in that setup. A model could produce a perfectly readable first clause and simply stop at the language switch.</p>
-  <p>Then I put short public FLEURS clips through the app’s recognition path. These are small engineering checks. The samples and processing differ from the larger comparison above.</p>
+  <p class="eyebrow">MAC APPS · MODEL CHOICES</p>
+  <h1>Why the most accurate model isn’t the default</h1>
+  <p class="dek">Talking on Top 1.6 runs four kinds of speech models on your Mac. For each one I measured the error rate first and decided second. Here are the numbers, the model that got the job, and where the app still gets things wrong.</p>
+  <p class="byline"><time datetime="2026-12-17">17 December 2026</time> · Marc Kroll · <a href="https://talkingontop.doyouknowmarc.com/">Download for Mac ↗</a> · <a href="../talking-on-top-benchmarks/results/">All results, sentence by sentence</a></p>
+
+  <p>Talking on Top puts live captions under the MacBook notch for everything I say and everything the Mac plays. My calls are in German and English, often both in one sentence, and afterwards I want a transcript I can quote, with the right person next to each line. Everything runs on the Mac.</p>
+  <p>Every model card claims to be the best, so I gave the app one rule: no model ships without a benchmark on my own Mac. The <a href="../talking-on-top-benchmarks/">full comparison of 11 models</a> has the method and every table. This post is the other half. It covers what 1.6 actually uses, why, and what I accepted in return.</p>
+
+  <h2>Version 1.6 at a glance</h2>
   <div class="table-wrap"><table>
-    <thead><tr><th>Audio</th><th>Path</th><th>Word error rate</th></tr></thead>
+    <thead><tr><th>Job</th><th>Model in 1.6</th><th>Why this one</th><th>What it costs</th></tr></thead>
     <tbody>
-      <tr><td>5 German clips</td><td>Unified live</td><td>4.39%</td></tr>
-      <tr><td>5 English clips</td><td>Unified live</td><td>6.80%</td></tr>
-      <tr><td>5 German-English pairs</td><td>Nano post-meeting pass</td><td>17.97%</td></tr>
+      <tr><td>Live captions</td><td>Parakeet TDT v3</td><td>Holds up best when someone switches language mid-sentence: 10.8 %</td><td>2 to 2.5 points worse than Cohere on German or English alone</td></tr>
+      <tr><td>Polished transcript (opt-in)</td><td>Cohere Transcribe 2.0 on Macs with 16 GB or more, Nano below</td><td>Most accurate model I tested: 2.9 % German, 3.2 % English</td><td>Only works on mixed speech if the audio is cut first. The cuts cost about a point</td></tr>
+      <tr><td>Mandarin</td><td>Cohere 2.0 for recordings, Apple’s recognizer live</td><td>2.9 % character error rate. Apple’s needs no download</td><td>Live Mandarin needs macOS 26 and Apple’s speech data</td></tr>
+      <tr><td>Who spoke</td><td>Microphone kept as its own speaker. Mac Output: VBx or LS-EEND</td><td>Lowest diarization error in my test: 21.8 % and 23.7 %</td><td>About one second in five is still missed or attributed to the wrong speaker</td></tr>
+      <tr><td>Echo from the speakers</td><td>Level-based gate, no Apple voice processing</td><td>Doesn’t break the microphone for Zoom or Teams</td><td>Echo still gets through. Known and open</td></tr>
     </tbody>
   </table></div>
-  <p>Word error rate counts substitutions, insertions and deletions relative to the reference word count. An earlier English run came in at 64.08%. That was a reason to check the audio going into the recognizer and rerun the same clips. Five examples can expose a failure. They can’t predict how well your next meeting will go.</p>
-  <p>Speaker labels have their own failure modes. Across four public AMI meetings, LS-EEND reached 21.8% diarization error and the offline Pyannote and VBx pipeline reached 23.7%. Those numbers include missed speech, false alarms and time assigned to the wrong speaker. That’s why I want a reset button within reach.</p>
-  <p><a href="../talking-on-top-benchmarks/results/">Inspect the sentence-by-sentence results</a> or <a href="https://talkingontop.doyouknowmarc.com/">get Talking on Top for Mac</a>. If you try it, I’d love a made-up example of a language switch that trips it up. Please keep private calls private.</p>
+
+  <h2>How I measured</h2>
+  <ul>
+    <li><strong>Audio:</strong> 100 read sentences each in German, English and Mandarin from Google’s public FLEURS test set. 50 passages that join a German sentence to an English one, to imitate a language switch. Four real four-person meetings from the public AMI corpus for speaker labels.</li>
+    <li><strong>Score:</strong> word error rate (WER), the share of words that are wrong, missing or extra after lowercasing and removing punctuation. Character error rate for Mandarin. Diarization error rate for speakers. Lower is better.</li>
+    <li><strong>Machine:</strong> MacBook Pro M3 Pro, 18 GB, one model at a time, through the same runtimes the app calls (FluidAudio 0.18.7 on the Neural Engine, Apple’s SpeechAnalyzer, whisper.cpp with Metal).</li>
+  </ul>
+  <p>FLEURS sentences are clean read speech. They show which model is better, not what your meeting will score. No private recordings went into any number on this page.</p>
+
+  <h2>Live captions: Parakeet v3, not the best on paper</h2>
+  <p>This was the hardest call, because the most accurate model was right there.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Model</th><th class="num">German</th><th class="num">English</th><th class="num">DE→EN switch</th><th class="num">Speed</th><th>In 1.6</th></tr></thead>
+    <tbody>
+      <tr><td>Cohere Transcribe 2.0</td><td class="num">2.9 %</td><td class="num">3.2 %</td><td class="num">35.3 %</td><td class="num">13×</td><td>After the meeting</td></tr>
+      <tr><td>Whisper large-v3-turbo</td><td class="num">4.1 %</td><td class="num">4.3 %</td><td class="num">47.5 %</td><td class="num">20×</td><td>No</td></tr>
+      <tr class="pick"><td>Parakeet TDT v3</td><td class="num">5.4 %</td><td class="num">5.2 %</td><td class="num">10.8 %</td><td class="num">183×</td><td>Default</td></tr>
+      <tr><td>Nemotron Unified, streaming 1.12 s</td><td class="num">6.7 %</td><td class="num">6.0 %</td><td class="num">13.1 %</td><td class="num">31×</td><td>Experimental</td></tr>
+      <tr><td>Apple SpeechTranscriber</td><td class="num">6.8 %</td><td class="num">7.5 %</td><td class="num">34.3 %</td><td class="num">64×</td><td>Live Mandarin only</td></tr>
+      <tr><td>Nemotron 3.5, streaming 0.56 s</td><td class="num">11.0 %</td><td class="num">9.9 %</td><td class="num">34.3 %</td><td class="num">33×</td><td>Legacy option</td></tr>
+    </tbody>
+  </table></div>
+  <p class="table-note">Word error rate. 100 FLEURS sentences per language. DE→EN on 50 joined passages, each model with language detection or, for Apple, set to German. Speed is how many times faster than real time, measured on the German set.</p>
+  <p>On German or English alone, Cohere 2.0 makes roughly half as many mistakes as Parakeet. So why isn’t it the live model? Look at the switch column. When a speaker goes from German to English mid-thought, Cohere, Whisper and Apple’s recognizer don’t garble the English part. They leave it out. The model settles on one language at the start and then stops writing:</p>
+  <div class="example">
+    <b>SAID</b>“… zum gegenüberliegenden Ufer von Kowloon fahren. However, due to the slow communication channels, styles in the West could lag behind by 25 to 30 years …”
+    <b>WHISPER WROTE</b>“… zum gegenüberliegenden Ufer von Kowloon fahren.”
+  </div>
+  <p>The caption looks finished, and nothing tells you that half the sentence is gone. For live captions, that is worse than a slightly misspelled word. Parakeet v3 keeps both languages (10.8 %). It reads a passage at 183× real time with about a quarter of a gigabyte of memory, so it runs during a video call without the call noticing. Cohere 2.0 needs about 4 GB.</p>
+  <p>The price is plain in the table: on single-language speech Parakeet makes 2 to 2.5 more errors per 100 words than Cohere. Text appears about a second after it’s spoken, because the app reads the running passage again instead of streaming word by word.</p>
+
+  <h3>Why Nemotron Unified stays experimental</h3>
+  <p>Nemotron Unified is a true streaming model and the most promising replacement. In the model test it reached 6.7 % in German with 1.12 s of delay. Then I ran it through the app’s own pipeline, with its level adjustment and speech detection, and things looked different. On five German clips it reached 4.39 % and on five English clips 6.80 %. About 6.5 % of the English words were simply missing.</p>
+  <p>The first English run through that pipeline scored 64.08 %. The model was fine. My test harness skipped the app’s level adjustment, so quiet clips reached the recognizer nearly silent and came back empty. If I had only tested the model on its own, that bug would have gone unnoticed, and so would the missing words. Two lessons I now apply to every candidate: test through the app’s real audio path, and count an empty transcript as 100 % wrong, never as “no result”.</p>
+  <p>Five clips can expose a failure. They can’t prove a model is better. Unified becomes the default only after it beats Parakeet on the full sets. Until then you can pick it in Settings.</p>
+
+  <h2>The polished transcript: Cohere, with a cut rule</h2>
+  <p>After a meeting the app can run a second, slower model over the recording and keep both versions. This is where Cohere 2.0 belongs. Nobody waits for each word, and memory is free again once the call has ended. Language switches still break it, though, so the app first cuts the recording at pauses and lets the model detect the language of each piece.</p>
+  <div class="pipeline"><span>Recording</span><i>→</i><span>Cut at speaker changes and pauses</span><i>→</i><span>No piece under 2.5 s</span><i>→</i><span>Detect language per piece</span><i>→</i><span>Cohere 2.0 or Nano</span></div>
+  <p>The minimum length came from measuring, not from a guess:</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Cohere 2.0 Nano</th><th class="num">German</th><th class="num">English</th><th class="num">DE→EN switch</th><th class="num">Speed</th></tr></thead>
+    <tbody>
+      <tr><td>Whole passage, language detected</td><td class="num">3.7 %</td><td class="num">4.3 %</td><td class="num">34.8 %</td><td class="num">55×</td></tr>
+      <tr><td>Cut at every pause of 0.3 s</td><td class="num">6.6 %</td><td class="num">9.0 %</td><td class="num">6.7 %</td><td class="num">28×</td></tr>
+      <tr class="pick"><td>Cut at pauses, no piece under 2.5 s</td><td class="num">4.9 %</td><td class="num">5.6 %</td><td class="num">5.3 %</td><td class="num">39×</td></tr>
+    </tbody>
+  </table></div>
+  <p class="table-note">Word error rate on the same FLEURS sets as above.</p>
+  <p>Cutting everywhere fixes the language switch but ruins single-language speech: a three-word fragment gets mistaken for English, and the start of a sentence sometimes disappears. With a 2.5-second minimum, mixed speech drops from 34.8 % to 5.3 % and single-language speech loses about a point. I accepted that point. A missing half-sentence is far worse than an extra typo.</p>
+  <p>Which Cohere you get depends on memory. <strong>Auto</strong> picks the full 2.0 model (3.7 GB download, about 4 GB in use) on Macs with 16 GB or more, and Nano (0.5 GB) below that. The full model reads 9 to 13 times faster than real time, more slowly on recordings with many cuts. A 30-minute meeting takes a few minutes. Nano is three to four times faster. I haven’t yet run the full model with the 2.5-second rule on the complete sets. With cuts at every pause it reached 5.6 % on mixed speech.</p>
+  <p>Automatic polishing is off by default, and a polish never replaces the live transcript. Run through the app’s pipeline, Nano reached 1.75 % on five German clips but 17.97 % on five mixed pairs, with about 6 % of the words missing. That is why the app keeps both versions and marks every word the second pass changed. You can see what it did instead of having to trust it.</p>
+
+  <h2>Mandarin</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Model</th><th class="num">Character error</th><th class="num">Speed</th><th>In 1.6</th></tr></thead>
+    <tbody>
+      <tr class="pick"><td>Cohere Transcribe 2.0</td><td class="num">2.9 %</td><td class="num">10×</td><td>Saved recordings</td></tr>
+      <tr><td>Cohere 2.0 Nano</td><td class="num">4.8 %</td><td class="num">45×</td><td>No</td></tr>
+      <tr><td>Whisper large-v3-turbo</td><td class="num">5.1 %</td><td class="num">16×</td><td>No</td></tr>
+      <tr class="pick"><td>Apple SpeechTranscriber</td><td class="num">5.4 %</td><td class="num">42×</td><td>Live captions</td></tr>
+      <tr><td>Paraformer (Mandarin only)</td><td class="num">5.9 %</td><td class="num">301×</td><td>No</td></tr>
+      <tr><td>Nemotron 3.5 streaming</td><td class="num">16.6 %</td><td class="num">29×</td><td>No</td></tr>
+    </tbody>
+  </table></div>
+  <p class="table-note">Character error rate on 100 FLEURS sentences after converting traditional to simplified characters.</p>
+  <p>For saved recordings, Mandarin uses the same Cohere 2.0 model as German and English, so there is one download instead of two. Paraformer is tiny and very fast, but it would be a second model that only knows one language. Live Mandarin uses Apple’s recognizer. It isn’t the most accurate, but it streams and needs no extra download, as long as Apple’s Mandarin speech data is installed. It needs macOS 26.</p>
+
+  <h2>Who said what</h2>
+  <p>The easiest speaker problem doesn’t need a model. Your microphone and the Mac’s output are separate tracks, so “me” and “the call” are never confused. Models only have to separate the people on the call.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>System</th><th>When</th><th class="num">Error</th><th class="num">Missed speech</th><th class="num">Speed</th><th>In 1.6</th></tr></thead>
+    <tbody>
+      <tr class="pick"><td>LS-EEND (AMI model)</td><td>Live or after</td><td class="num">21.8 %</td><td class="num">11.7 %</td><td class="num">98×</td><td>Option, live labels</td></tr>
+      <tr class="pick"><td>Pyannote + VBx</td><td>After</td><td class="num">23.7 %</td><td class="num">15.7 %</td><td class="num">294×</td><td>Default</td></tr>
+      <tr><td>Nemotron 3 Diarization</td><td>Live or after</td><td class="num">29.9 %</td><td class="num">26.2 %</td><td class="num">433×</td><td>No</td></tr>
+      <tr><td>Sortformer, high context</td><td>Live</td><td class="num">30.8 %</td><td class="num">—</td><td class="num">—</td><td>No</td></tr>
+    </tbody>
+  </table></div>
+  <p class="table-note">Diarization error rate on four AMI meetings with four speakers each, no tolerance at speaker changes. The error adds up missed speech, false alarms and time given to the wrong person.</p>
+  <p>Nemotron and Sortformer look tidy on false alarms, but they miss about a quarter of all speech, and those turns get no speaker at all. LS-EEND and VBx are close. LS-EEND is a little better and can work live, so it powers the optional live labels. If it falls behind, the app drops the labels for that session rather than dropping audio. VBx is three times faster after the meeting.</p>
+  <p>Even the best system gets about one second in five wrong on real meetings. That’s why speaker names in 1.6 are suggestions. You can rename one turn or all turns with that label, and clear them completely if the split went wrong.</p>
+
+  <div class="callout">
+    <p class="eyebrow">KNOWN PROBLEM · ECHO</p>
+    <p>Without headphones, the other side of the call comes out of the MacBook speakers and goes straight back into the microphone. The same sentence then exists twice: cleanly on the Mac Output track, and a moment later, quieter and often garbled, on the microphone track, where it can end up as something you supposedly said.</p>
+  </div>
+  <p>macOS has a fix for this, Apple’s voice processing, and I deliberately don’t use it. It reconfigures the built-in microphone for every app at once, and Zoom or Teams then receive a nearly silent signal. A caption app that breaks your call isn’t an option.</p>
+  <p>Instead, 1.6 uses a gate that only looks at audio levels:</p>
+  <ul>
+    <li>While the Mac plays something, the app learns how much of it usually reaches the microphone.</li>
+    <li>Microphone audio that stays within about 6 dB of that prediction counts as echo. It can’t start a caption or keep one open.</li>
+    <li>When a recording is polished, a second check compares the two recorded tracks and looks for the same loudness pattern, arriving up to 0.3 s late on the microphone.</li>
+  </ul>
+  <p>This removes most echo when you’re silent and the other side talks. It doesn’t fix all of it, and I want to be upfront about where it fails:</p>
+  <ul>
+    <li><strong>Double talk.</strong> If you speak while the other side is talking, your voice has to get through. Echo then gets through with it.</li>
+    <li><strong>Loud speakers.</strong> I tuned the gate on meeting audio played back through simulated speakers. At 35 % coupling, a looser setting let whole echoed sentences through. The current setting is stricter, but the louder the speakers, the harder it is to separate echo from your own voice.</li>
+    <li><strong>Taking headphones off mid-call.</strong> The gate has to learn the new situation first, and the first sentences can slip through.</li>
+  </ul>
+  <p>I haven’t measured how often this happens in real meetings yet. FLEURS and AMI have no echo, so none of the numbers above include it. Until I can measure it, the honest advice is: <strong>wear headphones</strong> when the transcript matters. If you see a sentence twice, under Mac Output and under your name, it’s echo. Delete the microphone line in History.</p>
+
+  <h2>What I’d tell anyone choosing a speech model</h2>
+  <ol>
+    <li><strong>Test the language switch.</strong> Single-language benchmarks ranked the models in almost the opposite order to the one that mattered for my meetings.</li>
+    <li><strong>Measure through your own pipeline.</strong> The model alone looked fine. My pipeline turned it into empty transcripts until I tested the real path.</li>
+    <li><strong>Count silence as failure.</strong> An empty or truncated transcript is the most dangerous error, because it looks clean.</li>
+    <li><strong>Keep the first version.</strong> A better model afterwards is useful only if you can see what it changed.</li>
+  </ol>
+  <p>Next on my list: Nemotron Unified on the full sets, a hand-checked reference for a real meeting that stays private, and a real measurement of echo. Every number here can be checked sentence by sentence on the <a href="../talking-on-top-benchmarks/results/">results page</a>, and the <a href="../talking-on-top-benchmarks/">benchmark post</a> has the full tables. If you <a href="https://talkingontop.doyouknowmarc.com/">try Talking on Top</a> and find a language switch or an echo case that trips it up, I’d love a made-up example. Please keep private calls private.</p>
   <p><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fdoyouknowmarc.com%2Fblog%2Ftalking-on-top%2F" target="_blank" rel="noopener noreferrer">Share this article on LinkedIn ↗</a></p>
 </article>
 </main>
