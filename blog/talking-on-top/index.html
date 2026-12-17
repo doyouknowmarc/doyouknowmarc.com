@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Talking on Top 1.6 brings the recording back to the transcript — Marc Kroll</title>
+  <meta name="description" content="How to use Talking on Top for local Mac captions, review three synchronized audio tracks and check speaker labels. With German and English speech evaluations.">
+  <meta name="author" content="Marc Kroll">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <link rel="canonical" href="https://doyouknowmarc.com/blog/talking-on-top/">
+  <meta name="keywords" content="Talking on Top, speech recognition benchmark, on-device transcription, Parakeet, Nemotron, Cohere Transcribe, Whisper, SpeechAnalyzer, speaker diarization, macOS">
+  <meta property="og:site_name" content="Marc Kroll"><meta property="og:locale" content="en_US"><meta property="og:type" content="article">
+  <meta property="og:url" content="https://doyouknowmarc.com/blog/talking-on-top/"><meta property="og:title" content="Talking on Top 1.6 brings the recording back to the transcript"><meta property="og:description" content="Local Mac captions, three audio tracks and a way to check who said what. How to use Talking on Top and what the speech tests caught.">
+  <meta property="og:image" content="https://doyouknowmarc.com/assets/media/talking-on-top.jpg">
+  <meta property="article:published_time" content="2026-12-17"><meta property="article:author" content="https://www.linkedin.com/in/doyouknowmarc/"><meta property="article:tag" content="Speech recognition"><meta property="article:tag" content="Benchmarks"><meta property="article:tag" content="macOS"><meta property="article:tag" content="Offline AI">
+  <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Talking on Top 1.6 brings the recording back to the transcript"><meta name="twitter:description" content="Local Mac captions, three audio tracks and a way to check who said what. How to use Talking on Top and what the speech tests caught."><meta name="twitter:image" content="https://doyouknowmarc.com/assets/media/talking-on-top.jpg">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "@id": "https://doyouknowmarc.com/blog/talking-on-top/#post",
+  "url": "https://doyouknowmarc.com/blog/talking-on-top/",
+  "mainEntityOfPage": "https://doyouknowmarc.com/blog/talking-on-top/",
+  "headline": "Talking on Top 1.6 brings the recording back to the transcript",
+  "description": "Local Mac captions, three audio tracks and a way to check who said what. How to use Talking on Top and what the speech tests caught.",
+  "image": ["https://doyouknowmarc.com/assets/media/talking-on-top.jpg"],
+  "datePublished": "2026-12-17",
+  "dateModified": "2026-12-17",
+  "inLanguage": "en",
+  "author": {"@id": "https://doyouknowmarc.com/#person"},
+  "publisher": {"@id": "https://doyouknowmarc.com/#person"},
+  "isPartOf": {"@id": "https://doyouknowmarc.com/#website"}
+}
+  </script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="../../favicon.ico" sizes="48x48">
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+  <link rel="stylesheet" href="../../styles.css">
+  <link rel="stylesheet" href="../build-notes.css">
+  <style>
+  .build-note > ul, .build-note > ol { padding-left: 20px; margin: 16px 0; }
+  .build-note > ul li, .build-note > ol li { font-size: 16px; line-height: 1.75; }
+  .build-note li + li { margin-top: 6px; }
+  .build-note a { text-decoration: underline; text-underline-offset: 4px; }
+  .build-note table { width: 100%; border-collapse: collapse; margin: 22px 0 6px; font-size: 14px; }
+  .build-note th, .build-note td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .build-note th { font-size: 10px; letter-spacing: 1.4px; font-weight: 600; color: var(--muted); }
+  .build-note .num { font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+  .build-note th.num { text-align: right; }
+  .build-note .table-note { color: var(--muted); font-size: 12px; line-height: 1.6; }
+  .build-note .table-wrap { overflow-x: auto; }
+  .pipeline { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 22px 0; font-size: 12px; }
+  .pipeline span { border: 1px solid var(--line); padding: 6px 10px; }
+  .pipeline i { font-style: normal; color: var(--muted); }
+  .callout { border-top: 1px solid #111; border-bottom: 1px solid var(--line); padding: 20px 0; margin: 34px 0; }
+  .callout .eyebrow { color: var(--muted); margin-bottom: 8px; }
+  .callout p { font-size: 16px; line-height: 1.7; }
+  .example { font-size: 14px; line-height: 1.7; border-left: 2px solid #111; padding: 4px 0 4px 16px; margin: 20px 0; }
+  .example b { font-size: 10px; letter-spacing: 1.2px; color: var(--muted); font-weight: 600; display: block; margin-top: 8px; }
+  .example b:first-child { margin-top: 0; }
+  </style>
+  <script type="module" src="../../assets/consent/dykm-consent.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="header wrap"><a href="../../" class="wordmark" aria-label="Marc Kroll home">marc<span>.</span></a><nav aria-label="Main navigation"><a href="../../about/">About</a><a href="../../#work">Projects</a><a href="../../#watch">Watch &amp; read</a><a href="../../#community">Speaking &amp; workshops</a></nav><a class="button button-small" href="https://www.linkedin.com/in/doyouknowmarc/">Let’s connect ↗</a></header>
+<main id="main" class="wrap">
+<article class="build-note">
+  <p class="eyebrow">MAC APPS · RELEASE NOTES</p>
+  <h1>What did they actually say?</h1>
+  <p class="dek">I built Talking on Top to put live captions under my MacBook’s notch. Version 1.6 tackles the moment after a call when I need to check one sentence before I quote it.</p>
+  <p class="byline"><time datetime="2026-12-17">17 December 2026</time> · Marc Kroll · <a href="https://talkingontop.doyouknowmarc.com/">Download for Mac ↗</a></p>
+  <p>I took off my headphones halfway through a call. Suddenly the same voice had two ways into the recording. It came straight from the Mac’s output and back through my microphone from the speakers. Reading the transcript later, I wanted to know which channel I was hearing.</p>
+  <p>That’s a surprisingly good test for a meeting app. Add a switch from German to English in the middle of a sentence and a fluent transcript can get two important things wrong. It can miss the second half of a thought and attribute what’s left to the wrong person.</p>
+  <h2>Try it on a short call</h2>
+  <ol>
+    <li><strong>Start in the menu bar.</strong> Unzip Talking on Top and move it to Applications. Use an Apple Silicon Mac with macOS 14.2 or newer. The 1.6.0 download is ad hoc signed and hasn’t been notarized by Apple, so macOS may block it.</li>
+    <li><strong>Choose what to hear.</strong> Select your microphone, Mac output or both. Grant the relevant capture permissions and let the speech model download. Captions run locally. On a display without a notch they sit at the top.</li>
+    <li><strong>Record a sample.</strong> With everyone’s permission, enable audio recording and select both sources. Say a few words, play some sound from the Mac and leave a short pause. Stop and open Meeting History.</li>
+    <li><strong>Check the pause.</strong> Look for a quiet patch on the blue mix waveform. Compare it with the purple microphone and teal Mac output tracks at the same time. A peak shows sound, which could be a voice, a keyboard or a notification.</li>
+  </ol>
+  <h2>Go from a sentence to the recording</h2>
+  <p>Click a timestamp to listen and click it again to pause. The player stays at the top as you scroll. A highlight follows the estimated passage while you read ahead. If a number looks odd, listen to the original, hover over the line and correct it. You can also copy the passage or delete a line the recognizer invented.</p>
+  <p>Click a speaker name to change one turn or all turns with that label. If separation got the whole conversation wrong, use <strong>Transcript → Clear Speaker Labels</strong>. Corrections change the meeting record. They don’t train a voice model.</p>
+  <p>To send someone a clip, choose <strong>Edit</strong> and drag across the waveform. <strong>Trim</strong> keeps the selection. <strong>Cut</strong> removes it. Changes follow all three tracks and can be undone. Use <strong>Export Audio</strong> on the track you want. The original files and the written transcript still contain the full meeting, so check what you’re sharing.</p>
+  <h2>One question for a local model</h2>
+  <p>With Ollama running locally, enable meeting summaries in Settings and choose a model. In History, click <strong>AI</strong> and try this prompt.</p>
+  <blockquote>Which dates did we agree on? Quote the sentence for each date. Put tentative dates in a separate list and say when the speaker is unclear.</blockquote>
+  <p>I use the quotes as search terms and check the audio. The answer stays in the dialog until I copy it or choose Save as Summary.</p>
+  <h2>What the tests caught</h2>
+  <p>In my <a href="../talking-on-top-benchmarks/">comparison of 11 speech models</a>, Parakeet v3 had a 10.8% word error rate on the mixed German-English passages. Whisper reached 47.5% in that setup. A model could produce a perfectly readable first clause and simply stop at the language switch.</p>
+  <p>Then I put short public FLEURS clips through the app’s recognition path. These are small engineering checks. The samples and processing differ from the larger comparison above.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Audio</th><th>Path</th><th>Word error rate</th></tr></thead>
+    <tbody>
+      <tr><td>5 German clips</td><td>Unified live</td><td>4.39%</td></tr>
+      <tr><td>5 English clips</td><td>Unified live</td><td>6.80%</td></tr>
+      <tr><td>5 German-English pairs</td><td>Nano post-meeting pass</td><td>17.97%</td></tr>
+    </tbody>
+  </table></div>
+  <p>Word error rate counts substitutions, insertions and deletions relative to the reference word count. An earlier English run came in at 64.08%. That was a reason to check the audio going into the recognizer and rerun the same clips. Five examples can expose a failure. They can’t predict how well your next meeting will go.</p>
+  <p>Speaker labels have their own failure modes. Across four public AMI meetings, LS-EEND reached 21.8% diarization error and the offline Pyannote and VBx pipeline reached 23.7%. Those numbers include missed speech, false alarms and time assigned to the wrong speaker. That’s why I want a reset button within reach.</p>
+  <p><a href="../talking-on-top-benchmarks/results/">Inspect the sentence-by-sentence results</a> or <a href="https://talkingontop.doyouknowmarc.com/">get Talking on Top for Mac</a>. If you try it, I’d love a made-up example of a language switch that trips it up. Please keep private calls private.</p>
+  <p><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fdoyouknowmarc.com%2Fblog%2Ftalking-on-top%2F" target="_blank" rel="noopener noreferrer">Share this article on LinkedIn ↗</a></p>
+</article>
+</main>
+<footer class="footer wrap"><a class="wordmark" href="../../">marc.</a><p>Marc Kroll · Vienna · German &amp; English</p><div><a href="https://www.linkedin.com/in/doyouknowmarc/" rel="me">LinkedIn ↗</a><a href="https://github.com/doyouknowmarc" rel="me">GitHub ↗</a><a href="https://www.youtube.com/@doyouknowmarc" rel="me">YouTube ↗</a><button class="linklike" type="button" data-ck-footer-link>Privacy settings</button></div></footer>
+</body>
+</html>
