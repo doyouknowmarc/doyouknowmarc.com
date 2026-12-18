@@ -407,5 +407,17 @@
     "source_page": "https://schreiner.tax/ https://tanjahofbauer.online/ https://www.rieder.co.at/ https://consulting-groetzl.at/",
     "source_image": "Screenshots of the four live home pages, December 2026, combined",
     "type": "screenshot"
+  },
+  {
+    "file": "assets/media/crunchrank.jpg",
+    "source_page": "https://crunchrank.online/",
+    "notes": "Project card: screenshot of the crunchrank opening screen, 1280×720",
+    "type": "screenshot"
+  },
+  {
+    "file": "assets/media/crunchrank-launch.mp4",
+    "source_page": "https://crunchrank.online/",
+    "notes": "34-second tour made from a screen recording of the live site, 1280×720, no sound",
+    "type": "video"
   }
 ]
