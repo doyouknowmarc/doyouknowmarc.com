@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nocturne · Virtuelles Piano</title>
+<link rel="stylesheet" href="style.css">
+<header>
+ <h1><i data-i="logo"></i>Nocturne</h1>
+ <button id="mute" aria-label="Ton aus" data-i="volume"></button><input type="range" id="volume" aria-label="Lautstärke" value="72">
+ <b></b><button id="help" aria-label="Spielanleitung" data-i="help"></button>
+ <button id="full" aria-label="Vollbild" data-i="full"></button>
+</header>
+<main>
+ <section id="view"><canvas id="sky"></canvas><div id="effects"></div><output id="hint" hidden></output></section>
+ <div id="keys" aria-label="Klaviatur"></div>
+ <nav>
+  <button id="sound" data-i="piano">Konzertflügel<i data-i="down"></i></button>
+  <b></b><button id="sustain" aria-pressed="true" data-i="waves">Sustain</button>
+  <button id="metro" aria-pressed="false" data-i="metro">Metronom</button>
+  <button id="labels" data-i="keyboard">Tasten<i data-i="down"></i></button>
+  <div class="shift"><button id="lower" aria-label="Oktave tiefer">−</button><span id="oct">Oktave 0</span><button id="higher" aria-label="Oktave höher">+</button></div>
+ </nav>
+ <article>
+  <button id="songs"><canvas id="cover"></canvas><span><strong id="title"></strong><small id="composer"></small></span><i data-i="down"></i></button>
+  <div class="transport">
+   <button id="restart" aria-label="Zurück zum Anfang" data-i="restart"></button>
+   <button id="play" aria-label="Vorspielen" data-i="play"></button>
+   <button id="next" aria-label="Nächstes Lied" data-i="next"></button>
+  </div>
+  <div class="timeline"><span id="elapsed"></span><input type="range" id="seek" aria-label="Songposition" value="0"><span id="duration"></span></div>
+  <button id="tempo">96 BPM</button>
+  <button id="lesson" data-i="music">Mitspielen</button>
+ </article>
+</main>
+<dialog><div><strong id="heading"></strong><button aria-label="Schließen" data-i="close" onclick="this.closest('dialog').close()"></button></div><section id="options"></section></dialog>
+<script src="landscape.js"></script>
+<script src="piano.js"></script>
+</html>
