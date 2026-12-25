@@ -77,3 +77,53 @@ article{gap:12px;font-size:13px}#lesson{padding:9px 12px}.transport button{paddi
 @media(max-width:520px){#labels{order:2}.shift{order:3}#lesson{margin-left:auto}#songs{flex:1;justify-content:flex-start}#songs span{max-width:36vw;white-space:normal}#hint{font-size:12px}#keys .key{font-size:11px}}
 @media(max-height:520px) and (orientation:landscape){#view{min-height:105px;height:29vh}header{height:58px}#keys{height:44vh}nav{padding:6px 0}#sky{object-position:50% 57%}}
 [hidden]{display:none!important}
+#fall{background:linear-gradient(130deg,#243248,#1e2945);border:1px solid #84d9fb59;color:#a6eaff}
+#fall:hover{background:#324468}
+#songs span{white-space:normal;max-width:180px}
+article{gap:clamp(7px,1.3vw,26px)}
+#roll{position:absolute;inset:0 var(--pad) 6px;overflow:hidden;pointer-events:none}
+.training #roll{top:94px;background:linear-gradient(#0d122420,#0b10294a);border-bottom:3px solid #b1f8ff;box-shadow:0 6px 12px #80f7ff77}
+.training #sky{filter:brightness(.6)}
+.tile{position:absolute;bottom:0;display:flex;align-items:flex-end;justify-content:center;padding-bottom:3px;border-radius:8px;font-size:13px;font-weight:800;color:#052c37;background:linear-gradient(#68cde4,#a1f9ff);box-shadow:inset 0 0 0 1px #efffff88,0 0 13px #51dfff7a}
+.tile.sharp{color:#291150;background:linear-gradient(#ad86fc,#e8d1ff);box-shadow:inset 0 0 0 1px #efdfff99,0 0 14px #b38dff66}
+#stats{position:absolute;top:24px;left:50%;transform:translateX(-50%);display:flex;justify-content:space-between;align-items:center;width:min(34vw,420px);background:#10152bd9;border:1px solid #ffffff22;border-radius:28px;padding:10px 20px;font-variant-numeric:tabular-nums}
+#stats span{color:#c4c5ea}
+#verdict{color:#fff;font-size:14px}
+#verdict.good{color:#89fff0}
+.summary{text-align:center;padding:16px}
+.summary strong{font:56px SerifTitle;color:#b1f8ff}
+#melody{width:100%;resize:vertical;border-radius:9px;padding:12px;background:#0c1125;font-size:16px}
+#error{margin:8px 0}
+dialog{max-height:85svh}
+@media(max-width:1240px){article{flex-wrap:wrap;justify-content:space-between}.timeline{order:6;flex-basis:100%}}
+@media(max-width:950px){
+ .training header h1,.training header #volume,.training header b{display:none}
+ .training header{justify-content:flex-end;height:60px}
+ #stats{left:var(--pad);transform:none;top:10px;width:calc(94% - 155px);max-width:390px;padding:9px 13px}
+ .training #roll{top:61px}
+ #songs span{max-width:150px}
+}
+@media(max-width:760px){
+ article{gap:9px}
+ #songs{flex:1}
+ #tempo{order:3}#fall{order:4}#lesson{order:5}
+ #tempo,#fall,#lesson{font-size:12px;padding:10px 7px;gap:4px}
+ #fall svg,#lesson svg{width:16px}
+ .training header{gap:0}
+ .training header button{padding:7px}
+ #stats{width:calc(94% - 106px);padding:9px;font-size:11px}
+ #verdict{font-size:12px}
+ .tile{font-size:11px;border-radius:5px;padding-bottom:1px}
+}
+@media(max-width:550px){
+ #songs{flex-basis:50%}
+ #fall svg,#lesson svg{display:none}
+ .training #mute{display:none}
+ #stats{width:calc(94% - 74px)}
+}
+@media(max-width:370px){#stats #combo{display:none}#fall,#tempo,#lesson{font-size:11px}}
+@media(max-height:520px) and (orientation:landscape){
+ .training #view{height:48svh}
+ .training #roll{top:56px}
+ #stats{top:6px}
+}

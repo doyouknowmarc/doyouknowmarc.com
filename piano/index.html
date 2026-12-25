@@ -11,7 +11,9 @@
  <button id="full" aria-label="Vollbild" data-i="full"></button>
 </header>
 <main>
- <section id="view"><canvas id="sky"></canvas><div id="effects"></div><output id="hint" hidden></output></section>
+ <section id="view"><canvas id="sky"></canvas><div id="effects"></div><div id="roll"></div>
+ <div id="stats" hidden><span id="points"></span><strong id="verdict"></strong><span id="combo"></span></div>
+ <output id="hint" hidden></output></section>
  <div id="keys" aria-label="Klaviatur"></div>
  <nav>
   <button id="sound" data-i="piano">Konzertflügel<i data-i="down"></i></button>
@@ -29,10 +31,12 @@
   </div>
   <div class="timeline"><span id="elapsed"></span><input type="range" id="seek" aria-label="Songposition" value="0"><span id="duration"></span></div>
   <button id="tempo">96 BPM</button>
+  <button id="fall" data-i="rain">Fallende Noten</button>
   <button id="lesson" data-i="music">Mitspielen</button>
  </article>
 </main>
 <dialog><div><strong id="heading"></strong><button aria-label="Schließen" data-i="close" onclick="this.closest('dialog').close()"></button></div><section id="options"></section></dialog>
 <script src="landscape.js"></script>
+<script src="lessons.js"></script>
 <script src="piano.js"></script>
 </html>
