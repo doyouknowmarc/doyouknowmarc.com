@@ -95,25 +95,40 @@ let octave=0,label=0,keys={},bindings={},count
 const white=n=>!notes[n%12].includes('♯')
 const layouts=['Computertasten','Notennamen','Ohne Beschriftung','Alle 88 Tasten']
 $('labels').onclick=()=>choose('Tastenansicht',layouts,label,i=>{label=i;draw()})
+$('solo').onclick=()=>setHands(false)
+$('duet').onclick=()=>setHands(true)
+function keyName(n){
+ return Object.keys(bindings).find(key=>bindings[key]===n)?.toUpperCase()||note(n)
+}
 function draw(){
+ document.body.classList.toggle('both',both)
+ $('solo').setAttribute('aria-pressed',!both)
+ $('duet').setAttribute('aria-pressed',both)
+ document.querySelector('.shift').hidden=both
+ document.querySelector('.legend').hidden=!both
  if(run){run.tiles.clear();$('roll').replaceChildren()}
- if(mode)octave=0
+ if(mode||both)octave=0
  releaseAll();keys={};bindings={};$('keys').replaceChildren()
- count=label===3?52:innerWidth<600?8:innerWidth<950?15:22
+ count=label===3?52:both?(innerWidth<700?26:36):innerWidth<600?8:innerWidth<950?15:22
  if(count<22&&octave===0){
   const high=Math.max(...track.map(t=>t[0]))
   count=Math.max(count,Array.from({length:high-59},(_,j)=>60+j).filter(white).length+Number(!white(high)))
  }
  octave=Math.min(octave,count===22?1:count===15?2:3)
- let start=count===52?21:(count===22?48:60)+12*octave
+ let start=count===52?21:both?36:(count===22?48:60)+12*octave
  start=Math.max(21,Math.min(start,108-(count-1)/7*12))
  let pos=0
  const letters=navigator.language.startsWith('de')?'awsedftgzhujkolpöä,.':"awsedftgyhujkolp;',."
  for(let j=0;j<letters.length;j++)bindings[letters[j]]=60+12*octave+j
- if(count===22)Array.from(letters.includes('z')?'yxcvbnm':'zxcvbnm').forEach((k,i)=>bindings[k]=start+[0,2,4,5,7,9,11][i])
+ if(both){
+  const natural=[0,2,4,5,7,9,11]
+  natural.forEach((v,i)=>{bindings[i+1]=36+v})
+  bindings['8']=56
+ }
+ if(count===22||both)Array.from(letters.includes('z')?'yxcvbnm':'zxcvbnm').forEach((k,i)=>bindings[k]=(both?48:start)+[0,2,4,5,7,9,11][i])
  for(let n=start;pos<count;n++){
   let black=!white(n),k=document.createElement('button')
-  k.className='key'+(black?' dark':'');k.dataset.n=n;k.ariaLabel=note(n)
+  k.className='key'+(black?' dark':'')+(both&&n<60?' bass':'');k.dataset.n=n;k.ariaLabel=note(n)
   k.style.left=(pos-(black?.315:0))*100/count+'%'
   k.style.width='calc('+(black?.63:1)*100/count+'% - '+(black?0:2)+'px)'
   let letter=Object.keys(bindings).find(key=>bindings[key]===n)
@@ -148,22 +163,33 @@ function light(n){
 function release(id){
  const v=held.get(id);if(!v)return
  held.delete(id);v.off()
- if(sustain&&!sound&&id!=='song'){
+ if(held.has('pair-'+id))release('pair-'+id)
+ if(sustain&&!sound&&id!=='song'&&id!=='bass'){
   pedal.add(v.stop);setTimeout(()=>{if(pedal.delete(v.stop))v.stop()},3500)
  }else v.stop()
 }
 function releaseAll(){for(let id of held.keys())release(id);flush()}
+function strike(id,n){
+ held.set(id,{n,stop:voice(n),off:light(n)})
+}
 function press(id,n){
  if(run&&index>=track.length)return
- if(held.has(id)||n>108||n<21)return
- let target=track[index]?.[0]
- if(mode===2&&id!=='song')n=target
- held.set(id,{n,stop:voice(n),off:light(n)})
+ if(held.has(id)||!Number.isInteger(n)||n>108||n<21)return
+ if(mode===2){
+  const group=pitches(track[index])
+  strike(id,group[0])
+  if(group[1])strike('pair-'+id,group[1])
+ }else strike(id,n)
  if(run){judge(n);return}
- if(mode&&id!=='song'&&n===target){
-  if(++index===track.length){mode=0;finish()}
-  update()
+ if(!mode)return
+ if(mode===1){
+  if(!remaining().includes(n))return
+  collected.add(n)
+  if(remaining().length){update();return}
  }
+ collected.clear()
+ if(++index===track.length){mode=0;finish()}
+ update()
 }
 const pointers=new Map()
 function touch(e){
@@ -193,7 +219,7 @@ function loadSong(i){
  stop();exitRun();mode=0;index=0;current=i
  let [title,composer,speed,score]=songs[i]
  $('title').textContent=title;$('composer').textContent=composer;bpm=speed
- track=parseScore(score)
+ track=arrange(parseScore(score),i)
  total=track.at(-1)[1]+track.at(-1)[2]
  octave=0
  if(count)draw()
@@ -214,17 +240,19 @@ function update(){
  $('fall').hidden=!!mode
  $('labels').disabled=!!run
  $('lesson').innerHTML=icon('music')+(mode?'Beenden':'Mitspielen')
- document.querySelector('.target')?.classList.remove('target')
+ document.querySelectorAll('.target').forEach(k=>k.classList.remove('target'))
  $('hint').hidden=!mode||!!run
  if(mode&&!run){
-  const n=track[index][0]
-  keys[n]?.classList.add('target')
-  let nextKey=Object.keys(bindings).find(k=>bindings[k]===n)
-  $('hint').textContent=(mode===2?'Beliebige Taste drücken':'Spiele '+note(n)+(nextKey?'  ·  Taste '+nextKey.toUpperCase():''))+'   ·   '+(index+1)+' / '+track.length
+  for(const n of remaining())keys[n]?.classList.add('target')
+  const cue=remaining().map(n=>note(n)+' ('+keyName(n)+')').join(' + ')
+  $('hint').textContent=(mode===2?'Beliebige Taste drücken':'Spiele '+cue)+'  ·  '+(index+1)+' / '+track.length
  }
 }
+const partTimers={}
 function stop(){
- playing=false;clearTimeout(timer);release('song')
+ collected.clear()
+ playing=false;clearTimeout(timer)
+ for(const id of ['song','bass']){clearTimeout(partTimers[id]);release(id)}
 }
 function finish(){
  stop();update();$('hint').hidden=false;$('hint').textContent='Geschafft!  ♪'
@@ -232,10 +260,14 @@ function finish(){
 }
 function step(){
  if(index>=track.length)return finish()
- let [n,beats]=track[index]
- press('song',n);update()
- let delay=beats*60000/bpm
- timer=setTimeout(()=>{release('song');timer=setTimeout(()=>{index++;step()},delay*.12)},delay*.88)
+ const [right,beats,,left,rightBeats=beats,leftBeats=beats]=track[index]
+ for(const [id,n,length] of [['song',right,rightBeats],['bass',left,leftBeats]]){
+  if(!n)continue
+  clearTimeout(partTimers[id]);release(id);strike(id,n)
+  partTimers[id]=setTimeout(()=>release(id),length*60000/bpm*.88)
+ }
+ update()
+ timer=setTimeout(()=>{index++;step()},beats*60000/bpm)
 }
 $('play').onclick=()=>{
  if(run)return run.paused?resumeRun():pauseRun()
@@ -245,7 +277,7 @@ $('play').onclick=()=>{
  playing=true;step()
 }
 function seek(i){
- if(run)return startRun(i)
+ if(run)return startRun(i,run.wait)
  let resume=playing;stop();index=i
  if(resume){playing=true;step()}else update()
 }
@@ -259,23 +291,24 @@ $('songs').onclick=()=>choose('Lied auswählen',[
 $('fall').onclick=()=>{
  if(playing){stop();update()}
  choose('Fallende Noten',[
- 'Aktuelles Tempo · '+bpm+' BPM<small>Drücke die Taste, wenn der Balken die leuchtende Linie erreicht. ▶ setzt eine pausierte Übung fort.</small>',
+ 'Auf mich warten<small>Die Balken halten an der Linie. Spiele alle markierten Tasten, zusammen oder nacheinander. Ohne Zeitdruck.</small>',
+ 'Aktuelles Tempo · '+bpm+' BPM<small>Spiele alle Tasten, wenn die Balken die leuchtende Linie erreichen. ▶ setzt eine pausierte Übung fort.</small>',
  'Langsam starten · '+Math.max(40,Math.round(bpm*.65))+' BPM<small>Mehr Zeit für jeden Ton. Passe das Tempo später über BPM an.</small>'
  ],-1,i=>{
-  if(i){bpm=Math.max(40,Math.round(bpm*.65));if(metronome)tick()}
-  startRun(0)
+  if(i===2){bpm=Math.max(40,Math.round(bpm*.65));if(metronome)tick()}
+  startRun(0,i===0)
  })
 }
 $('lesson').onclick=()=>{
  if(mode){exitRun();mode=0;draw();return}
  if(playing){stop();update()}
  choose('Mitspielen',[
- 'Tasten folgen<small>Spiele die blau markierte Taste. Das Lied wartet auf dich.</small>',
+ 'Tasten folgen<small>Spiele die markierten Tasten. Das Lied wartet auf dich.</small>',
  'Eine Taste genügt<small>Tippe im Rhythmus auf eine beliebige Taste. Das Piano spielt die nächste Note.</small>',
- 'Fallende Noten<small>Triff die Noten im Takt und sieh dein Ergebnis.</small>'
+ 'Fallende Noten<small>Übe im eigenen Tempo oder spiele im Takt.</small>'
  ],-1,i=>{
   if(i===2)return $('fall').click()
-  stop();if(index===track.length)index=0;mode=i+1;octave=0;label=0;draw()
+  stop();if(index===track.length)index=0;mode=i+1;octave=0;if(label!==3)label=0;draw()
  })
 }
 function clickBeat(){
@@ -306,6 +339,7 @@ $('help').onclick=()=>panel('So spielst du',`
 <p>Tippe auf die Klaviatur, ziehe über die Tasten oder spiele mit mehreren Fingern. Am Computer kannst du auch die Buchstaben auf den Tasten drücken.</p>
 <p>Mit A bis K spielst du von C bis C. Die Leertaste schaltet Sustain ein oder aus. Mit Esc beendest du die Übung oder Wiedergabe.</p>
 <p>Wähle über den Liedtitel ein Stück. Mit ▶ hörst du es dir an. Unter „Mitspielen“ kannst du die Melodie üben oder nur den Rhythmus tippen. Das Tempo gilt auch für das Metronom.</p>
-<p>Bei „Fallende Noten“ zählt der Anschlag an der Linie. Türkis steht für weiße Tasten, Violett für schwarze. Mit ▶ geht es nach einer Pause weiter.</p>
+<p>„2 Hände“ erweitert die Klaviatur. Links spielst du die goldenen Basstöne mit den Ziffern und der unteren Buchstabenreihe, rechts die Melodie. Unter „Tasten“ kannst du alle 88 Tasten anzeigen.</p>
+<p>„Auf mich warten“ hält die Noten an, bis du alle richtigen Tasten gespielt hast. Bei „Fallende Noten“ zählt der Anschlag an der Linie. Türkis steht für weiße Tasten, Violett für schwarze. Mit ▶ geht es nach einer Pause weiter.</p>
 <small>Klavierklang · <a href="https://github.com/Tonejs/audio/tree/master/salamander">Salamander Grand Piano</a> von Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, MP3 via Tone.js, tonhöhenangepasst.</small>`)
 loadSong(0);draw()
