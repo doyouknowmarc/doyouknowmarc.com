@@ -74,8 +74,11 @@ function arrange(melody,song){
 function pitches(step){
  return [step[3],step[0]].filter(Boolean)
 }
+function assigned(step){
+ return pitches(step).filter(n=>!run?.hand||(run.hand==='left')===(n<60))
+}
 function remaining(){
- return pitches(track[index]).filter(n=>!collected.has(n))
+ return assigned(track[index]).filter(n=>!collected.has(n))
 }
 function targets(){
  return remaining().map(n=>note(n)).join(' + ')
@@ -125,7 +128,7 @@ function beatAt(now=performance.now()){
 function pauseRun(){
  if(!run||run.paused)return
  if(index===track.length)return scorePanel()
- run.beat=beatAt();run.paused=true;cancelAnimationFrame(run.frame)
+ silencePartner();run.beat=beatAt();run.paused=true;cancelAnimationFrame(run.frame)
  feedback('Pausiert · ▶',false);update()
 }
 function resumeRun(){
@@ -135,18 +138,36 @@ function resumeRun(){
 function exitRun(){
  if(!run)return
  cancelAnimationFrame(run.frame)
- run=null;mode=0
+ silencePartner();run=null;mode=0
+ document.body.removeAttribute("data-practice")
  if(metronome)tick()
  document.body.classList.remove('training')
  $('roll').replaceChildren()
  $('stats').hidden=true
 }
-function startRun(from=0,wait=false){
+function silencePartner(){
+ clearTimeout(partTimers.partner)
+ release('partner')
+}
+function accompany(){
+ if(!run.hand||run.played===index)return
+ const step=track[index],bass=run.hand==='right',n=step[bass?3:0]
+ if(!n)return
+ run.played=index
+ silencePartner()
+ strike('partner',n)
+ partTimers.partner=setTimeout(()=>release('partner'),(step[bass?5:4]??step[1])*52800/bpm)
+}
+function startRun(from=0,wait=false,hand=''){
  stop();exitRun();audio()
+ if(hand&&!both){mode=0;setHands(true)}
+ if(hand&&!track.slice(from).some(step=>step[hand==='left'?3:0]))from=0
+ document.body.dataset.practice=hand
  mode=3;index=from;octave=0;if(label!==3)label=0
  document.body.classList.add('training')
  $('stats').hidden=false
- run={wait,anchor:performance.now(),beat:track[from][2]-approach*bpm/60,from,paused:false,hits:0,perfect:0,misses:0,streak:0,best:0,wrong:0,tiles:new Map(),messageUntil:0}
+ run={wait,hand,anchor:performance.now(),beat:track[from][2]-approach*bpm/60,from,paused:false,hits:0,perfect:0,misses:0,streak:0,best:0,wrong:0,tiles:new Map(),messageUntil:0}
+ run.count=track.slice(from).filter(step=>assigned(step).length).length
  if(metronome)tick()
  draw()
  $('view').scrollIntoView({block:'start'})
@@ -162,9 +183,9 @@ function margin(i){
  return Math.min(215,gap*.47)
 }
 function advance(hit){
- if(hit){
+ if(hit===true){
   run.hits++;run.streak++;run.best=Math.max(run.best,run.streak)
- }else{
+ }else if(hit===false){
   run.misses++;run.streak=0;feedback('Verpasst',false)
  }
  for(const n of pitches(track[index]))removeTile(index,n)
@@ -179,23 +200,36 @@ function removeTile(i,n){
  keys[n]?.classList.remove('target')
 }
 function expire(beat){
- if(run.wait)return
- while(index<track.length&&(beat-track[index][2])*60000/bpm>margin(index))advance(false)
+ while(index<track.length){
+  const late=(beat-track[index][2])*60000/bpm
+  if(late<0)return
+  if(!assigned(track[index]).length){
+   accompany()
+   if(run.wait){run.beat=track[index][2];run.anchor=performance.now()}
+   advance(null)
+   continue
+  }
+  if(run.wait)return
+  accompany()
+  if(late<=margin(index))return
+  advance(false)
+ }
 }
 function judge(n){
  if(!run||run.paused)return
  const beat=beatAt()
  expire(beat)
- if(index===track.length)return
+ if(index===track.length||!assigned(track[index]).length)return
  const at=track[index][2]
  const delta=(beat-at)*60000/bpm
  if(collected.has(n))return
- const correct=pitches(track[index]).includes(n)
+ const correct=assigned(track[index]).includes(n)
  if(!correct||(!run.wait&&delta < -margin(index))){
   run.streak=0;run.wrong++
   feedback(!correct?'Spiele '+targets():'Zu früh',false)
   return
  }
+ accompany()
  collected.add(n)
  removeTile(index,n)
  if(remaining().length){
@@ -214,22 +248,36 @@ function judge(n){
  advance(true)
 }
 function scorePanel(){
- const {hits,perfect,misses,best,wrong,from,wait}=run
+ const {hits,perfect,misses,best,wrong,from,wait,hand}=run
  exitRun();update()
- const accuracy=Math.round(100*hits/(hits+misses+wrong))
+ const accuracy=hits+misses?Math.round(100*hits/(hits+misses+wrong)):0
  panel('Dein Ergebnis',`<div class="summary"><strong>${accuracy} %</strong>
- <p>${hits} von ${hits+misses} Schritte geschafft</p>
+ <p>${hits} von ${hits+misses} Schritten geschafft</p>
  <small>${wait?'':perfect+' perfekt · '+misses+' verpasst · '}${wrong} Fehlanschläge</small>
  <p>Beste Serie: ${best}</p></div>
  <button id="again" aria-pressed="true">Noch einmal · ${bpm} BPM</button>
  <button id="slower" ${bpm<=40?'disabled':''}>Langsamer üben · ${Math.max(40,Math.round(bpm*.8))} BPM</button>`)
- $('again').onclick=()=>{dialog.close();startRun(from,wait)}
+ $('again').onclick=()=>{dialog.close();startRun(from,wait,hand)}
+ if(hand){
+  for(const [next,title] of [[hand==='left'?'right':'left','Hand wechseln'],['','Beide Hände üben']]){
+   const b=document.createElement('button')
+   b.textContent=title
+   b.onclick=()=>{dialog.close();startRun(0,wait,next)}
+   $('options').append(b)
+  }
+ }
  $('slower').onclick=()=>{bpm=Math.max(40,Math.round(bpm*.8));if(metronome)tick();$('again').click()}
 }
 function fallFrame(){
  const now=performance.now(),beat=beatAt(now)
  expire(beat)
- if(index===track.length)return scorePanel()
+ if(index===track.length){
+  if(held.has('partner')){
+   run.frame=requestAnimationFrame(fallFrame)
+   return
+  }
+  return scorePanel()
+ }
  const pulse=Math.floor(beat-track[run.from][2])
  if(run.pulse!==pulse&&metronome)clickBeat()
  run.pulse=pulse
@@ -240,10 +288,10 @@ function fallFrame(){
  const speed=height/lead
  if(now>=run.messageUntil){
   $('verdict').classList.remove('good')
-  $('verdict').textContent=(run.wait&&beat===track[index][2]?'Spiele ':'')+targets()
+  $('verdict').textContent=remaining().length?(run.wait&&beat===track[index][2]?'Spiele ':'')+targets():'Piano spielt …'
  }
- $('points').textContent=run.hits+' / '+(track.length-run.from)
- $('combo').textContent=run.wait?(beat===track[index][2]?'Wartet':'Üben'):'Serie '+run.streak
+ $('points').textContent=run.hits+' / '+run.count
+ $('combo').textContent=run.hand?(run.hand==='left'?'Links':'Rechts'):run.wait?(beat===track[index][2]?'Wartet':'Üben'):'Serie '+run.streak
  const soon=(track[index][2]-beat)*rate<.18
  for(const n of remaining())keys[n].classList.toggle('target',soon)
  for(let i=index;i<track.length;i++){
@@ -258,7 +306,9 @@ function fallFrame(){
     const duration=event[left?5:4]??event[1]
     tile=document.createElement('span')
     tile.className='tile'+(left?' bass':!white(n)?' sharp':'')
-    tile.textContent=label===3?keyName(n):k.textContent||note(n)
+    const auto=!assigned(event).includes(n)
+    if(auto)tile.classList.add('auto')
+    tile.textContent=auto?'♪':label===3?keyName(n):k.textContent||note(n)
     tile.style.left=(k.offsetLeft+k.offsetWidth/2)+'px'
     tile.style.width=Math.max(11,Math.min(54,k.offsetWidth*.85))+'px'
     tile.style.height=Math.max(17,Math.min(height*.68,duration*rate*speed-6))+'px'

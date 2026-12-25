@@ -1,5 +1,6 @@
 const $=id=>document.getElementById(id)
 const paths={
+ palette:'M12 2a10 10 0 1 0 0 20c4 0 0-5 3-6s7 1 7-5c0-5-5-9-10-9zM6 12h.2M9 7h.2M14 6h.2M18 10h.2',
  rain:'M4 3v8m5-5v10m5-13v5m5 1v7M2 21h20',
  logo:'M2 10v4 M6 6v12 M10 3v18 M14 7v10 M18 5v14 M22 10v4',
  down:'M6 9l6 6 6-6',close:'M6 6l12 12M6 18 18 6',
@@ -147,11 +148,13 @@ window.onresize=()=>{octave=Math.min(octave,innerWidth>=950?1:innerWidth>=600?2:
 function light(n){
  let k=keys[n];if(!k)return ()=>{}
  k.classList.add('active')
+ const off=()=>{if(![...held.values()].some(v=>v.n===n))k.classList.remove('active')}
+ if(visuals.hit(k,n))return off
  let ray=document.createElement('div'),x=k.offsetLeft+k.offsetWidth/2
  $('effects').append(ray)
  ray.style.left=x-k.offsetWidth*.35+'px';ray.style.width=k.offsetWidth*.7+'px'
  let anim=ray.animate([{height:'0%'},{height:run?'12%':'100%'}],{duration:2100,fill:'forwards'})
- for(let i=0;i<12;i++){
+ for(let i=0;i<12*visuals.power;i++){
   let p=document.createElement('em');p.style.left=x+'px';$('effects').append(p)
   p.animate([{transform:'none'},{transform:'translate('+(Math.random()-.5)*110+'px,-'+(40+Math.random()*145)+'px)',opacity:0}],500+Math.random()*850).onfinish=()=>p.remove()
  }
@@ -164,7 +167,7 @@ function release(id){
  const v=held.get(id);if(!v)return
  held.delete(id);v.off()
  if(held.has('pair-'+id))release('pair-'+id)
- if(sustain&&!sound&&id!=='song'&&id!=='bass'){
+ if(sustain&&!sound&&id!=='song'&&id!=='bass'&&id!=='partner'){
   pedal.add(v.stop);setTimeout(()=>{if(pedal.delete(v.stop))v.stop()},3500)
  }else v.stop()
 }
@@ -277,7 +280,7 @@ $('play').onclick=()=>{
  playing=true;step()
 }
 function seek(i){
- if(run)return startRun(i,run.wait)
+ if(run)return startRun(i,run.wait,run.hand)
  let resume=playing;stop();index=i
  if(resume){playing=true;step()}else update()
 }
@@ -288,7 +291,8 @@ $('songs').onclick=()=>choose('Lied auswählen',[
  ...songs.map(([t,c,,score,level])=>t+'<small>'+c+' · '+level+'</small>'),
  '+ Eigene Melodie<small>Noten eingeben und üben</small>'
 ],current,i=>i===songs.length?customSong():loadSong(i))
-$('fall').onclick=()=>{
+$('fall').onclick=()=>fallOptions()
+function fallOptions(hand=''){
  if(playing){stop();update()}
  choose('Fallende Noten',[
  'Auf mich warten<small>Die Balken halten an der Linie. Spiele alle markierten Tasten, zusammen oder nacheinander. Ohne Zeitdruck.</small>',
@@ -296,8 +300,21 @@ $('fall').onclick=()=>{
  'Langsam starten · '+Math.max(40,Math.round(bpm*.65))+' BPM<small>Mehr Zeit für jeden Ton. Passe das Tempo später über BPM an.</small>'
  ],-1,i=>{
   if(i===2){bpm=Math.max(40,Math.round(bpm*.65));if(metronome)tick()}
-  startRun(0,i===0)
+  startRun(0,i===0,hand)
  })
+ const pick=document.createElement('div')
+ pick.className='practice'
+ pick.innerHTML='<small>Dein Part · Das Piano übernimmt die andere Hand</small>'
+ for(const [id,title] of [['',both?'Beide Hände':'Melodie'],['left','Links'],['right','Rechts']]){
+  const b=document.createElement('button')
+  b.textContent=title;b.setAttribute('aria-pressed',hand===id)
+  b.onclick=()=>{
+   hand=id
+   for(const option of pick.querySelectorAll('button'))option.setAttribute('aria-pressed',option===b)
+  }
+  pick.append(b)
+ }
+ $('options').prepend(pick)
 }
 $('lesson').onclick=()=>{
  if(mode){exitRun();mode=0;draw();return}
@@ -305,9 +322,11 @@ $('lesson').onclick=()=>{
  choose('Mitspielen',[
  'Tasten folgen<small>Spiele die markierten Tasten. Das Lied wartet auf dich.</small>',
  'Eine Taste genügt<small>Tippe im Rhythmus auf eine beliebige Taste. Das Piano spielt die nächste Note.</small>',
- 'Fallende Noten<small>Übe im eigenen Tempo oder spiele im Takt.</small>'
+ 'Fallende Noten<small>Übe im eigenen Tempo oder spiele im Takt.</small>',
+ 'Links üben<small>Du spielst den Bass, das Piano übernimmt die Melodie.</small>',
+ 'Rechts üben<small>Du spielst die Melodie, das Piano übernimmt den Bass.</small>'
  ],-1,i=>{
-  if(i===2)return $('fall').click()
+  if(i>=2)return fallOptions(['','','','left','right'][i])
   stop();if(index===track.length)index=0;mode=i+1;octave=0;if(label!==3)label=0;draw()
  })
 }
@@ -340,6 +359,7 @@ $('help').onclick=()=>panel('So spielst du',`
 <p>Mit A bis K spielst du von C bis C. Die Leertaste schaltet Sustain ein oder aus. Mit Esc beendest du die Übung oder Wiedergabe.</p>
 <p>Wähle über den Liedtitel ein Stück. Mit ▶ hörst du es dir an. Unter „Mitspielen“ kannst du die Melodie üben oder nur den Rhythmus tippen. Das Tempo gilt auch für das Metronom.</p>
 <p>„2 Hände“ erweitert die Klaviatur. Links spielst du die goldenen Basstöne mit den Ziffern und der unteren Buchstabenreihe, rechts die Melodie. Unter „Tasten“ kannst du alle 88 Tasten anzeigen.</p>
+<p>Wähle unter „Fallende Noten“ links oder rechts. Blasse Balken mit ♪ spielt das Piano. Über „Design“ änderst du die Szene und die Effekte.</p>
 <p>„Auf mich warten“ hält die Noten an, bis du alle richtigen Tasten gespielt hast. Bei „Fallende Noten“ zählt der Anschlag an der Linie. Türkis steht für weiße Tasten, Violett für schwarze. Mit ▶ geht es nach einer Pause weiter.</p>
 <small>Klavierklang · <a href="https://github.com/Tonejs/audio/tree/master/salamander">Salamander Grand Piano</a> von Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, MP3 via Tone.js, tonhöhenangepasst.</small>`)
 loadSong(0);draw()

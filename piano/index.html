@@ -6,12 +6,13 @@
 <link rel="stylesheet" href="style.css">
 <header>
  <h1><i data-i="logo"></i>Nocturne</h1>
+ <button id="theme" data-i="palette" aria-label="Design und Effekte"><span>Design</span></button>
  <button id="mute" aria-label="Ton aus" data-i="volume"></button><input type="range" id="volume" aria-label="Lautstärke" value="72">
  <b></b><button id="help" aria-label="Spielanleitung" data-i="help"></button>
  <button id="full" aria-label="Vollbild" data-i="full"></button>
 </header>
 <main>
- <section id="view"><canvas id="sky"></canvas><div id="effects"></div><div id="roll"></div>
+ <section id="view"><canvas id="sky"></canvas><canvas id="scene" hidden></canvas><canvas id="shader" hidden></canvas><canvas id="sparks"></canvas><div id="effects"></div><div id="roll"></div>
  <div id="stats" hidden><span id="points"></span><strong id="verdict"></strong><span id="combo"></span></div>
  <output id="hint" hidden></output></section>
  <div id="keys" aria-label="Klaviatur"></div>
@@ -41,4 +42,5 @@
 <script src="landscape.js"></script>
 <script src="lessons.js"></script>
 <script src="piano.js"></script>
+<script src="visuals.js"></script>
 </html>
