@@ -196,3 +196,32 @@ nav{flex-wrap:wrap}
 @media(max-width:760px){[data-theme=pixel] h1,[data-theme=ink] h1{font-size:22px;letter-spacing:0}header button{padding:7px}}
 @media(max-width:485px){header #volume{width:42px}header b{display:none}header h1{gap:6px}header{gap:1px}}
 @media(max-width:390px){header h1 i{display:none}header button{padding:6px}}
+#lang,#loop{font-size:13px;border:1px solid var(--line);padding:10px}
+.row{display:flex;gap:8px;margin:10px 0}
+#options .row button,#options #listen{background:#ffffff0d;text-align:center;border:1px solid var(--line)}
+#options .row button[aria-pressed=true]{border-color:var(--accent)}
+#options select{font:inherit;background:#100e26;color:white;border:1px solid #ffffff44;padding:11px;width:100%;border-radius:8px}
+#options #binding{margin-bottom:10px}
+#options output{float:right;color:var(--accent)}
+#snippet{font:15px/1.6 monospace;color:#c0f1ff}
+#looks{display:grid;grid-template-columns:repeat(2,1fr)}
+#looks [data-look=fun] i{background:radial-gradient(circle,#ffe34a 20%,transparent 21%),linear-gradient(145deg,#8b5fee,#51c4ec,#ffa198)}
+[data-theme=fun]{background:#352767;--accent:#ffe477;--line:#ffffff42}
+[data-theme=fun] h1{font:bold 30px Manrope;letter-spacing:-1px;text-shadow:0 4px #a6469b}
+[data-theme=fun] :is(#play,#fall,#lesson){background:#ffe168;color:#492572;box-shadow:0 4px #d57b4d;border-radius:28px}
+[data-theme=fun] article,[data-theme=fun] dialog{background:#523891;border:2px solid #8a71cc}
+[data-theme=fun] .key:not(.dark){border-radius:4px 4px 16px 16px}
+[data-theme=fun] .key.dark:not(.active,.target){background:#472765;box-shadow:inset 0 -7px #22143f,0 6px 6px #160c3344}
+[data-theme=fun] .key.active:not(.bass){background:#ff89bd;box-shadow:inset 0 -7px #db5b9e}
+[data-theme=fun] .tile{border-radius:20px}
+@media(min-width:1241px) and (max-width:1450px){article{gap:10px;padding:14px}#songs span{max-width:140px}}
+@media(max-width:1300px){nav{gap:5px}nav button{padding:9px 6px}nav b{display:none}}
+@media(max-width:1150px){.training #lang{display:none}}
+@media(max-width:780px){#loop{order:2}#lang{padding:7px}.hands{order:2}#chords{order:1}#theme span{display:none}}
+@media(max-width:550px){#volume,header b{display:none}header h1 i{display:none}#loop,#tempo,#fall,#lesson{font-size:11px;padding:8px 6px}#songs span{max-width:124px}#chords svg{display:none}#songs{flex-basis:54%}.row{flex-wrap:wrap}}
+@media(max-width:380px){header h1,[data-theme] header h1{font-size:19px}header button{padding:5px}}
+.training #lang{display:none}
+@media(max-width:1400px){.training #theme span{display:none}}
+@media(max-width:1250px){.training #theme{display:none}}
+@media(max-width:900px){.training #stats{max-width:330px}}
+@media(max-width:1100px){nav{justify-content:space-between}}

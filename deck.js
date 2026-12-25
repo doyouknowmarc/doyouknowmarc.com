@@ -8,6 +8,7 @@ document.querySelectorAll('[data-deck]').forEach((deck) => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let front = 0;
   let drag = null;
+  cards.forEach(card => { card.draggable = false; });
 
   const layout = (dx = 0) => {
     cards.forEach((card, i) => {
@@ -41,7 +42,8 @@ document.querySelectorAll('[data-deck]').forEach((deck) => {
 
   deck.addEventListener('pointerdown', (e) => {
     const card = e.target.closest('.deck-card.is-front');
-    if (!card) return;
+    if (!card || !e.isPrimary || e.button !== 0) return;
+    deck.dataset.justDragged = '';
     drag = { x: e.clientX, dx: 0, moved: false, id: e.pointerId };
     deck.classList.add('is-dragging');
   });
@@ -60,11 +62,27 @@ document.querySelectorAll('[data-deck]').forEach((deck) => {
     const { dx, moved } = drag;
     deck.dataset.justDragged = moved ? '1' : '';
     drag = null;
-    if (moved && Math.abs(dx) > 70) go(dx < 0 ? 1 : -1);
+    if (moved && Math.abs(dx) > Math.min(64, deck.clientWidth * .16)) go(dx < 0 ? 1 : -1);
     else layout();
   };
   deck.addEventListener('pointerup', end);
-  deck.addEventListener('pointercancel', end);
+  deck.addEventListener('pointercancel', () => {
+    drag = null;
+    deck.classList.remove('is-dragging');
+    layout();
+  });
+  let wheelReady = true;
+  let wheelIdle;
+  deck.addEventListener('wheel', (e) => {
+    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || e.ctrlKey) return;
+    e.preventDefault();
+    clearTimeout(wheelIdle);
+    wheelIdle = setTimeout(() => { wheelReady = true; }, 200);
+    if (wheelReady && Math.abs(e.deltaX) > 5) {
+      go(Math.sign(e.deltaX));
+      wheelReady = false;
+    }
+  }, { passive: false });
   deck.addEventListener('click', (e) => {
     if (deck.dataset.justDragged) { e.preventDefault(); deck.dataset.justDragged = ''; }
   }, true);

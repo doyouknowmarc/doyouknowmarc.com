@@ -1,0 +1,169 @@
+function pref(key,fallback){
+ try{return JSON.parse(localStorage.getItem('nocturne-'+key))??fallback}catch{return fallback}
+}
+function savePref(key,val){try{localStorage.setItem('nocturne-'+key,JSON.stringify(val))}catch{}}
+const german=pref('language','en')==='de'
+const L=(en,de)=>german?de:en
+document.documentElement.lang=L('en','de')
+function translatePage(){
+ const labels={
+ 'Virtuelles Piano':'Virtual Piano','Design und Effekte':'Themes and effects','Design':'Theme','Ton aus':'Mute','Ton an':'Unmute','Lautstärke':'Volume','Spielanleitung':'How to play','Vollbild':'Fullscreen','Klaviatur':'Piano keyboard','Konzertflügel':'Grand piano','Metronom':'Metronome','Tasten':'Keys','Spielweise':'Playing style','1 Hand':'1 hand','2 Hände':'2 hands','Links':'Left','Rechts':'Right','Oktave tiefer':'Octave down','Oktave höher':'Octave up','Zurück zum Anfang':'Restart','Vorspielen':'Play','Nächstes Lied':'Next song','Songposition':'Song position','Fallende Noten':'Falling notes','Mitspielen':'Practice','Schließen':'Close','Akkorde':'Chords','Sprache':'Language'
+ }
+ if(!german){
+  document.title='Nocturne · Virtual Piano'
+  for(const el of document.querySelectorAll('button,span,div,input')){
+   if(labels[el.ariaLabel])el.ariaLabel=labels[el.ariaLabel]
+   for(const node of el.childNodes)if(node.nodeType===3&&labels[node.data])node.data=labels[node.data]
+  }
+ }
+ $('lang').textContent=L('DE','EN')
+ $('lang').onclick=()=>{savePref('language',L('de','en'));location.reload()}
+}
+let layout=pref('layout','QWERTZ'),edits=pref('mapping',{}),capture=null
+function customize(){
+ for(const [pitch,key] of Object.entries(edits)){
+  for(const [letter,n] of Object.entries(bindings))if(n===+pitch+12*octave)delete bindings[letter]
+  if(key)bindings[key]=+pitch+12*octave
+ }
+}
+function editKeys(){
+ panel(L('Keyboard','Tastatur'),`
+  <div class="row"><button id="qz">QWERTZ</button><button id="qy">QWERTY</button></div>
+  <p>${L('Pick a note, then press the key you want to use. Backspace clears it.','Wähle eine Note und drücke die gewünschte Taste. Die Rücktaste löscht sie.')}</p>
+  <select id="binding" aria-label="Note"></select><button id="listen"></button>
+  <small id="bindStatus" aria-live="polite"></small>
+  <button id="resetMap">${L('Reset bindings','Belegung zurücksetzen')}</button>`)
+ const picker=$('binding')
+ function refresh(pitch=60){
+  capture=null;draw()
+  picker.replaceChildren()
+  for(let n=21;n<=108;n++){
+   const k=Object.keys(bindings).find(key=>bindings[key]===n+12*octave)
+   picker.add(new Option(note(n)+'   ·   '+(k?.toUpperCase()||'—'),n))
+  }
+  picker.value=pitch
+  $('qz').setAttribute('aria-pressed',layout==='QWERTZ')
+  $('qy').setAttribute('aria-pressed',layout==='QWERTY')
+  $('listen').textContent=L('Assign a key','Taste zuweisen')
+  savePref('layout',layout);savePref('mapping',edits)
+ }
+ $('qz').onclick=()=>{layout='QWERTZ';refresh()}
+ $('qy').onclick=()=>{layout='QWERTY';refresh()}
+ $('resetMap').onclick=()=>{edits={};refresh();$('bindStatus').textContent=''}
+ picker.onchange=$('listen').onclick=()=>{
+  capture=+picker.value
+  $('listen').focus()
+  $('listen').textContent=note(capture)+' · '+L('Press a key…','Taste drücken…')
+  $('bindStatus').textContent=''
+ }
+ dialog.onkeydown=e=>{
+  if(!$('binding')||!capture||e.key==='Escape'||e.key==='Tab'||e.ctrlKey||e.altKey||e.metaKey)return
+  e.preventDefault()
+  const key=e.key.toLowerCase(),n=capture
+  if((key.length!==1||key===' ')&&key!=='backspace')return
+  const old=bindings[key]-octave*12
+  if(old>=21&&old<=108&&old!==n)edits[old]=Object.keys(bindings).find(k=>bindings[k]===n+12*octave)||''
+  edits[n]=key==='backspace'?'':key
+  refresh(n)
+  $('bindStatus').textContent=note(n)+' → '+(edits[n].toUpperCase()||'—')+(old&&old!==n?' · '+note(old)+' → '+(edits[old].toUpperCase()||'—'):'')
+ }
+
+ refresh()
+}
+let segment=null,round=1
+function firstStep(){return segment?track.findIndex(t=>t[2]>=segment.a):0}
+function endStep(){return segment?track.findLastIndex(t=>t[2]<segment.b)+1:track.length}
+function inRange(i){return i>=firstStep()&&i<endStep()?i:firstStep()}
+function loopPanel(){
+ if(playing)stop()
+ update()
+ const melody=parseScore(songs[current][3])
+ const last=melody.length-1
+ let a=segment?melody.findIndex(t=>t[2]===segment.a):Math.max(0,melody.findLastIndex(t=>t[2]<=(track[index]?.[2]??0)))
+ let b=segment?melody.findLastIndex(t=>t[2]<segment.b):Math.min(last,a+7)
+ panel(L('Loop a passage','Abschnitt wiederholen'),`
+ <p>${L('Choose the first and last melody notes. The same bars repeat with either hand.','Wähle die erste und letzte Melodienote. Beide Hände üben denselben Abschnitt.')}</p>
+ <div class="row"><button id="opening">${L('Opening','Anfang')}</button><button id="phrase">${L('Next phrase','Nächste Phrase')}</button></div>
+ <label for="pointA">A <output id="textA"></output></label><input id="pointA" type="range" min="0" max="${last}">
+ <label for="pointB">B <output id="textB"></output></label><input id="pointB" type="range" min="0" max="${last}">
+ <p id="snippet"></p>
+ <button id="applyLoop" aria-pressed="true">${L('Loop this section','Abschnitt wiederholen')}</button>
+ <button id="removeLoop">${L('Play full song','Ganzes Lied')}</button>`)
+ function show(){
+  for(const [id,i] of [['A',a],['B',b]]){
+   $('point'+id).value=i;$('point'+id).style.setProperty('--v',100*i/last+'%')
+   $('text'+id).textContent='#'+(i+1)+' · '+note(melody[i][0])+' · '+time(melody[i][2])
+  }
+  $('snippet').textContent=melody.slice(a,Math.min(a+12,b+1)).map(t=>note(t[0])).join('  ')+(b-a>=12?' …':'')
+ }
+ $('pointA').oninput=e=>{a=+e.target.value;b=Math.max(a,b);show()}
+ $('pointB').oninput=e=>{b=+e.target.value;a=Math.min(a,b);show()}
+ $('opening').onclick=()=>{a=0;b=Math.min(last,7);show()}
+ $('phrase').onclick=()=>{a=b===last?0:b+1;b=Math.min(last,a+7);show()}
+ function apply(enabled){
+  segment=enabled?{a:melody[a][2],b:melody[b+1]?.[2]??total,description:(a+1)+'–'+(b+1)}:null
+  round=1;dialog.close();seek(firstStep())
+ }
+ $('applyLoop').onclick=()=>apply(true)
+ $('removeLoop').onclick=()=>apply(false)
+ show()
+}
+function loopBadge(){
+ $('loop').textContent=segment?'↻ '+segment.description:'↻ Loop'
+ $('loop').setAttribute('aria-pressed',!!segment)
+ $('seek').min=firstStep();$('seek').max=endStep()-1
+}
+function repeatPractice(){
+ round++
+ const next=firstStep()
+ collected.clear()
+ run.from=index=next
+ run.beat=track[next][2]-.95*bpm/60
+ run.anchor=performance.now()
+ run.played=-1
+ run.hits=run.misses=run.perfect=run.streak=run.wrong=run.messageUntil=0
+ run.count=track.slice(next,endStep()).filter(step=>assigned(step).length).length
+ update()
+ run.frame=requestAnimationFrame(fallFrame)
+}
+let chord=null
+function chordMenu(){
+ if(playing)stop()
+ panel(L('Learn chords','Akkorde lernen'),`
+ <p>${L('Hold all the highlighted keys together. Try C, G, Am and F in sequence.','Halte die markierten Tasten gleichzeitig. Probiere C, G, Am und F nacheinander.')}</p>
+ <div class="row"><select id="root" aria-label="${L('Root','Grundton')}"></select>
+ <select id="quality" aria-label="${L('Type','Typ')}"></select></div>
+ <button id="hear">${L('Hear chord','Akkord anhören')}</button><button id="train" aria-pressed="true">${L('Practice chord','Akkord üben')}</button>
+ <button id="progression">${L('Practice C → G → Am → F','C → G → Am → F üben')}</button>`)
+ notes.forEach((v,i)=>$('root').add(new Option(v,i)))
+ const types=[[L('Major','Dur'),[0,4,7]],[L('Minor','Moll'),[0,3,7]],['7',[0,4,7,10]],['maj7',[0,4,7,11]],['m7',[0,3,7,10]],['sus4',[0,5,7]]]
+ types.forEach(([s],i)=>$('quality').add(new Option(s,i)))
+ function build(root=+$('root').value,type=+$('quality').value){
+  const intervals=types[type][1]
+  return {name:notes[root]+' '+types[type][0],tones:intervals.map(i=>60+root+i).map(n=>n>79?n-12:n).sort((a,b)=>a-b)}
+ }
+ $('hear').onclick=()=>{for(const n of build().tones)setTimeout(voice(n),1100)}
+ function begin(list){
+  stop();exitRun();dialog.close();mode=4;octave=0;label=0;chord={list,pos:0};draw()
+ }
+ $('train').onclick=()=>begin([build()])
+ $('progression').onclick=()=>begin([build(0,0),build(7,0),build(9,1),build(5,0)])
+}
+function checkChord(){
+ if(!chord||!chord.list[chord.pos])return
+ const {name,tones}=chord.list[chord.pos]
+ const down=new Set(Array.from(held.values(),v=>v.n))
+ const ok=tones.every(n=>down.has(n))&&down.size===tones.length
+ document.querySelectorAll('.target').forEach(k=>k.classList.remove('target'))
+ for(const n of tones)keys[n]?.classList.add('target')
+ $('hint').textContent=(ok?'✓ ':'')+name+'  ·  '+tones.map(n=>note(n)+' ('+keyName(n)+')').join('  ')
+ if(ok&&chord.list.length>1&&!chord.timer){
+  const session=chord
+
+  chord.timer=setTimeout(()=>{
+   session.timer=null
+   if(mode!==4||chord!==session)return
+   if(++chord.pos===chord.list.length){mode=0;finish()}else checkChord()
+  },550)
+ }
+}

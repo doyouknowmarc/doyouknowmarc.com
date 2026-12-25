@@ -3,7 +3,7 @@ const visuals=(()=>{
  const art=$('scene'),gpu=$('shader'),fx=$('sparks'),ctx=art.getContext('2d'),pen=fx.getContext('2d')
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
  let theme='classic',power=reduced?0:1,gl,program,texture,frame=0,particles=[],origin=0,impact=-1e5
- const titles={classic:'Classic',pixel:'Pixel Drive',ink:'Dust & Ink'}
+ const titles={classic:'Classic',pixel:'Pixel Drive',ink:'Dust & Ink',fun:'Fun'}
  let seed
  const rand=()=> (seed=seed*16807%2147483647)/2147483647
  function box(x,y,w,h,color){
@@ -112,6 +112,32 @@ const visuals=(()=>{
    ctx.restore()
   }
  }
+ function party(){
+  art.width=1440;art.height=432
+  box(0,0,1440,432,ramp(0,420,'#514ac1','#4ebee9','#ffdeae'))
+  function oval(x,y,w,h,c){
+   ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,w,h,0,0,Math.PI*2);ctx.fill()
+  }
+  for(let i=0;i<60;i++)oval(rand()*1440,rand()*300,2,2,'#fff8df')
+  for(const [x,y] of [[150,240],[960,190],[1260,140],[525,165],[730,270]]){
+   for(let j=0;j<5;j++)oval(x+j*35,y,43,22+rand()*30,'#fff9ef')
+  }
+  for(const [i,c] of ['#ff647d','#ffac53','#fff593','#67f6cc','#8d80ef'].entries()){
+   ctx.beginPath();ctx.arc(720,455,343-21*i,Math.PI,2*Math.PI);ctx.strokeStyle=c;ctx.lineWidth=22;ctx.stroke()
+  }
+  for(let i=0;i<16;i++){
+   oval(i*112,455,130,74+rand()*52,i%2?'#9356c3':'#fc8bcc')
+  }
+  for(const [x,y,r,c] of [[233,142,42,'#ff8368'],[1156,230,65,'#ff507d'],[716,260,55,'#ffbd38'],[480,228,28,'#65f2cf']]){
+   ctx.save();ctx.translate(x,y);ctx.scale(r/50,r/50)
+   polygon([[-35,30],[35,30],[11,85],[-11,85]],'#ffe6cf')
+   box(-14,79,28,21,'#783978')
+   oval(0,0,50,56,c);oval(-21,-29,10,12,'#ffffffaa')
+   for(const a of [-15,15]){oval(a,3,4,7,'#40204d');oval(a*1.6,15,7,4,'#ff7889')}
+   ctx.beginPath();ctx.arc(0,10,9,0,Math.PI);ctx.lineWidth=4;ctx.strokeStyle='#40204d';ctx.stroke()
+   ctx.restore()
+  }
+ }
  function setup(){
   gl=gpu.getContext('webgl',{alpha:false,antialias:false,preserveDrawingBuffer:true})
   if(!gl)return
@@ -169,6 +195,7 @@ const visuals=(()=>{
   gpu.hidden=art.hidden=true
   if(theme==='classic')return
   seed=4873
+  if(theme==='fun'){party();art.hidden=false;return}
   if(theme==='pixel')arcade();else canyon()
   art.hidden=false
   try{
@@ -191,7 +218,9 @@ const visuals=(()=>{
    const x=v.x+v.dx*s,y=fx.height-s*v.dy+240*s*s
    pen.globalAlpha=Math.min(1,4*(1-s/v.life))
    pen.fillStyle=v.color
-   if(theme==='pixel'){
+   if(theme==='fun'){
+    pen.save();pen.translate(x,y);pen.rotate(s*9+v.dx);pen.fillRect(-4,-7,8,14);pen.restore()
+   }else if(theme==='pixel'){
     pen.fillRect(4*Math.round(x/4),4*Math.round(y/4),v.size,v.size)
    }else{
     pen.save();pen.translate(x,y);pen.rotate(Math.atan2(480*s-v.dy,v.dx))
@@ -209,7 +238,7 @@ const visuals=(()=>{
   const x=k.getBoundingClientRect().left+k.offsetWidth/2
   origin=.5+(x-fx.width/2)/Math.max(fx.width,fx.height*10/3)
   impact=performance.now()
-  const colors=theme==='pixel'?['#fe65eb','#ffeb52','#30fbff','#fff']:['#fff6b8','#ff6421','#ffe83d','#241729']
+  const colors=theme==='fun'?['#ffe349','#ff62a9','#8affdd','#fff']:theme==='pixel'?['#fe65eb','#ffeb52','#30fbff','#fff']:['#fff6b8','#ff6421','#ffe83d','#241729']
   for(let i=0;i<Math.round(26*power);i++){
    const angle=Math.random()*2.2-1.1,speed=(160+Math.random()*275)*(run ? .65 : 1)
    particles.push({x,time:impact,life:.36+Math.random()*.55,dx:Math.sin(angle)*speed,dy:Math.cos(angle)*speed,
@@ -228,10 +257,10 @@ const visuals=(()=>{
   if(prefs&&Number.isFinite(prefs.power))power=Math.min(1.5,Math.max(0,prefs.power))
  }catch{}
  $('theme').onclick=()=>{
-  panel('Design & Effekte',`<div id="looks"></div>
-   <label for="power">Effektstärke <output id="percent"></output></label>
+  panel(L("Themes & effects","Design & Effekte"),`<div id="looks"></div>
+   <label for="power">${L('Effect intensity','Effektstärke')} <output id="percent"></output></label>
    <input type="range" min="0" max="150" step="10" id="power" value="${power*100}">
-   <button id="demo">Effekt testen ♪</button><button id="done" aria-pressed="true">Fertig</button>`)
+   <button id="demo">${L('Test effect ♪','Effekt testen ♪')}</button><button id="done" aria-pressed="true">${L('Done','Fertig')}</button>`)
   function preview(){
    const n=Object.keys(keys).map(Number)[Math.floor(Object.keys(keys).length*.5)]
    const end=light(n)

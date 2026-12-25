@@ -2,17 +2,25 @@
 // Durations in beats: 2 = half, . = dotted, each dash adds a beat.
 const elise='E\' D#\' E\' D#\' E\' B D\' C\' A--- C E A B--- E G# B C\'--- E'
 const songs=[
- ['Ode an die Freude','Ludwig van Beethoven',96,'EEFGGFEDCCDEE.D2D- EEFGGFEDCCDED.C2C- DDECD2E2FECD2E2FEDCDG- EEFGGFEDCCDED.C2C-','Leicht'],
- ['Für Elise','Ludwig van Beethoven',132,elise+" E' D#' E' D#' E' B D' C' A--- C E A B--- E C' B A--- C' D' E'-- G F' E' D'-- F E' D' C'-- E D' C' B--- E "+elise+" E' D#' E' D#' E' B D' C' A--- C E A B--- E C' B A-----",'For Alice · Hauptthema'],
- ['Funkel, funkel, kleiner Stern','Traditionell',105,'CCGGAAG- FFEEDDC- GGFFEED- GGFFEED- CCGGAAG- FFEEDDC-','Leicht'],
- ['Bruder Jakob','Traditionell',110,'CDECCDEC EFG-EFG- G2A2G2F2ECG2A2G2F2EC CGC-CGC-','Leicht'],
- ['London Bridge','Traditionell',90,'G.F2GABC\'-A- B-G-A-F- G.F2GABC\'-A- D-GEC---','Leicht'],
- ['Amazing Grace','Traditionell',76,"C F-A2F2 A-G F-D C-- C F-A2F2 A-G C'-- A C'-A2F2 A2F2FD C-- C F-A2F2 A-G F---",'Leicht'],
- ['Morgenstimmung','Edvard Grieg',94,"GE DC DE GE DC DE GAGA E- G- E- DC DE G---",'Hauptthema'],
- ['Menuett in G','Christian Petzold',88,"D' G2 A2 B2 C'2 D' G G E' C'2 D'2 E'2 F#'2 G' G G C' D'2 C'2 B2 A2 B C'2 B2 A2 G2 F# G2 A2 B2 G2 A--",'Hauptthema'],
- ['Jingle Bells','James Lord Pierpont',120,'EEE-EEE-EGCD E--- FFFFFEEEEDDE D-G- EEE-EEE-EGCDE--- FFFFFEEEGGFDC---','Refrain'],
- ['Laternen am See','Nocturne',78,"E2 G2 A- G E D- C- E2 G2 A- C' A G--- G2 A2 D'- C' A G-E- D2 E2 G- E D C---",'Eigene Ballade']
+ [L("Ode to Joy","Ode an die Freude"),'Ludwig van Beethoven',96,'EEFGGFEDCCDEE.D2D- EEFGGFEDCCDED.C2C- DDECD2E2FECD2E2FEDCDG- EEFGGFEDCCDED.C2C-',L("Easy","Leicht")],
+ ['Für Elise','Ludwig van Beethoven',132,elise+" E' D#' E' D#' E' B D' C' A--- C E A B--- E C' B A--- C' D' E'-- G F' E' D'-- F E' D' C'-- E D' C' B--- E "+elise+" E' D#' E' D#' E' B D' C' A--- C E A B--- E C' B A-----",L("For Alice · Main theme","For Alice · Hauptthema")],
+ [L("Twinkle, Twinkle, Little Star","Funkel, funkel, kleiner Stern"),L("Traditional","Traditionell"),105,'CCGGAAG- FFEEDDC- GGFFEED- GGFFEED- CCGGAAG- FFEEDDC-',L("Easy","Leicht")],
+ [L("Frère Jacques","Bruder Jakob"),L("Traditional","Traditionell"),110,'CDECCDEC EFG-EFG- G2A2G2F2ECG2A2G2F2EC CGC-CGC-',L("Easy","Leicht")],
+ ['London Bridge',L("Traditional","Traditionell"),90,'G.F2GABC\'-A- B-G-A-F- G.F2GABC\'-A- D-GEC---',L("Easy","Leicht")],
+ ['Amazing Grace',L("Traditional","Traditionell"),76,"C F-A2F2 A-G F-D C-- C F-A2F2 A-G C'-- A C'-A2F2 A2F2FD C-- C F-A2F2 A-G F---",L("Easy","Leicht")],
+ [L("Morning Mood","Morgenstimmung"),'Edvard Grieg',94,"GE DC DE GE DC DE GAGA E- G- E- DC DE G---",L("Main theme","Hauptthema")],
+ [L("Minuet in G","Menuett in G"),'Christian Petzold',88,"D' G2 A2 B2 C'2 D' G G E' C'2 D'2 E'2 F#'2 G' G G C' D'2 C'2 B2 A2 B C'2 B2 A2 G2 F# G2 A2 B2 G2 A--",L("Main theme","Hauptthema")],
+ ['Jingle Bells','James Lord Pierpont',120,'EEE-EEE-EGCD E--- FFFFFEEEEDDE D-G- EEE-EEE-EGCDE--- FFFFFEEEGGFDC---',L("Chorus","Refrain")],
+ [L("Lake Lanterns","Laternen am See"),'Nocturne',78,"E2 G2 A- G E D- C- E2 G2 A- C' A G--- G2 A2 D'- C' A G-E- D2 E2 G- E D C---",L("Original ballad","Eigene Ballade")]
 ]
+songs.push(
+ ['Happy Birthday','Patty & Mildred Hill',94,"C2C2DCFE- C2C2DCGF- C2C2C'AFED A#2A#2AFGF--",L("Easy","Leicht")],
+ ['Mary Had a Little Lamb',L("Traditional","Traditionell"),96,'EDCDEEE-DDD-EGG- EDCDEEEEDDEDC---',L("Easy","Leicht")],
+ ['Hot Cross Buns',L("Traditional","Traditionell"),84,'EDC- EDC- C2C2C2C2D2D2D2D2 EDC-',L("Easy","Leicht")],
+ ['Auld Lang Syne',L("Traditional","Traditionell"),92,"C F.F2FA G.F2GA F.F2AC' D'--- D' C'.A2AF G.F2GA F.D2DC F---",L("Main theme","Hauptthema")],
+ ['When the Saints',L("Traditional","Traditionell"),98,'CEFG--- CEFG--- CEFG-E-C-E-D--- EEDC-C-EG-G-F--- EFG-E-C-D-C---',L("Easy","Leicht")],
+ ['Greensleeves',L("Traditional","Traditionell"),90,"A C'-D' E'.F'2E' D'-B G.A2B C'-A A.G#2A B-G# E--",L("Main theme","Hauptthema")]
+)
 function parseScore(score){
  let beats=0
  const events=[]
@@ -41,7 +49,13 @@ const bassLines=[
  '0C 3C 6C 9C 12G 15F 18C 20C 22G 23C 24G 26C',
  '0G 3B 6C 9B 12A 15G 18D 21D',
  '0C 4G 8C 12C 16F 20C 24G 28G 32C 36G 40C 44C 48F 52C 56G 60C',
- '0A 3C 5G 7C 9A 12F 14C 18G 21F 23C 27G 30C 31G 32C'
+ '0A 3C 5G 7C 9A 12F 14C 18G 21F 23C 27G 30C 31G 32C',
+ '1F 4C 7C 10F 13F 16D 19F 21C 22F',
+ '0C 4C 8G 12C 16C 20C 24G 28C',
+ '0C 2C 4C 6C 8C 10G 12C 13G 14C',
+ '1F 5C 9F 13D 18F 22C 26D 30F',
+ '0C 4C 7C 11C 14C 19C 23G 27C 31C 35F 39C 43G 47C',
+ '0A 1A 4C 7G 10G 13A 16A 19E 22E'
 ]
 let both=false
 const collected=new Set()
@@ -60,7 +74,7 @@ function arrange(melody,song){
  }
  // Use a simple octave doubling for user-entered melodies.
  if(!bass.size)melody.forEach(([n,,t],i)=>{if(i%2===0)bass.set(t,48+[0,0,2,2,4,5,5,7,7,9,9,11][n%12])})
- const times=[...bass.keys()]
+ const times=[...bass.keys()].filter(t=>t<end)
  times.forEach((t,i)=>{
   const event=events.get(t)||[null,0,t]
   event[3]=bass.get(t)
@@ -90,7 +104,7 @@ function setHands(value){
  stop();exitRun();collected.clear()
  both=value;octave=0
  track=arrange(parseScore(songs[current][3]),current)
- index=track.findLastIndex(step=>step[2]<=at)
+ index=inRange(track.findLastIndex(step=>step[2]<=at))
  $('seek').max=track.length-1
  if(wasMode===3)return startRun(index,wait)
  draw()
@@ -98,21 +112,21 @@ function setHands(value){
 }
 
 function customSong(){
- panel('Eigene Melodie',`<p>Gib 2 bis 256 Noten von C4 bis G5 ein. Ein Bindestrich verlängert eine Note um einen Schlag. Ein # erhöht sie um einen Halbton.</p>
- <textarea id="melody" aria-label="Noten" rows="4" placeholder="C4 E4 G4 C5- G4 E4 C4--" maxlength="1800"></textarea>
- <small id="error" role="alert">Deine Melodie bleibt in diesem Tab.</small>
- <button id="useMelody" aria-pressed="true">Melodie laden</button>`)
+ panel(L("Custom melody","Eigene Melodie"),`<p>${L('Enter 2 to 256 notes from C4 to G5. A dash adds a beat. Use # for sharps.','Gib 2 bis 256 Noten von C4 bis G5 ein. Ein Bindestrich verlängert eine Note um einen Schlag. Ein # erhöht sie um einen Halbton.')}</p>
+ <textarea id="melody" ${L('aria-label="Notes"','aria-label="Noten"')} rows="4" placeholder="C4 E4 G4 C5- G4 E4 C4--" maxlength="1800"></textarea>
+ <small id="error" role="alert">${L('Your melody stays in this tab.','Deine Melodie bleibt in diesem Tab.')}</small>
+ <button id="useMelody" aria-pressed="true">${L('Load melody','Melodie laden')}</button>`)
  $('melody').value=customSong.last||''
  $('useMelody').onclick=()=>{
   const text=$('melody').value.trim().toUpperCase()
   const tokens=text.split(/\s+/)
   if(tokens.length<2||tokens.length>256||tokens.some(t=>!/^([A-G]#?4|[A-F]#?5|G5)-{0,3}$/.test(t))){
-   $('error').textContent='Bitte 2 bis 256 Noten mit Leerzeichen eingeben, z. B. C4 D#4 G4-'
+   $('error').textContent=L("Enter 2 to 256 notes separated by spaces, e.g. C4 D#4 G4-","Bitte 2 bis 256 Noten mit Leerzeichen eingeben, z. B. C4 D#4 G4-")
    return
   }
   customSong.last=text
   const score=tokens.map(t=>t.replace('4','').replace('5',"'")).join(' ')
-  const entry=['Meine Melodie','Eigene Noten',80,score,'Zum Üben']
+  const entry=[L("My melody","Meine Melodie"),L("Custom notes","Eigene Noten"),80,score,L("Practice","Zum Üben")]
   if(songs.at(-1)[0]===entry[0])songs.pop()
   dialog.close();loadSong(songs.push(entry)-1)
  }
@@ -127,9 +141,9 @@ function beatAt(now=performance.now()){
 }
 function pauseRun(){
  if(!run||run.paused)return
- if(index===track.length)return scorePanel()
+ if(index>=endStep()&&!segment)return scorePanel()
  silencePartner();run.beat=beatAt();run.paused=true;cancelAnimationFrame(run.frame)
- feedback('Pausiert · ▶',false);update()
+ feedback(L("Paused · ▶","Pausiert · ▶"),false);update()
 }
 function resumeRun(){
  run.paused=false;run.anchor=performance.now();run.messageUntil=0
@@ -159,15 +173,23 @@ function accompany(){
  partTimers.partner=setTimeout(()=>release('partner'),(step[bass?5:4]??step[1])*52800/bpm)
 }
 function startRun(from=0,wait=false,hand=''){
+ round=1
  stop();exitRun();audio()
  if(hand&&!both){mode=0;setHands(true)}
- if(hand&&!track.slice(from).some(step=>step[hand==='left'?3:0]))from=0
+ from=inRange(from)
+ if(hand&&!track.slice(from,endStep()).some(step=>step[hand==='left'?3:0])){
+  from=firstStep()
+  if(!track.slice(from,endStep()).some(step=>step[hand==='left'?3:0])){
+   mode=0;draw()
+   return panel(L('No notes for this hand','Keine Noten für diese Hand'),L('Choose a longer loop or the other hand.','Wähle einen längeren Abschnitt oder die andere Hand.'))
+  }
+ }
  document.body.dataset.practice=hand
  mode=3;index=from;octave=0;if(label!==3)label=0
  document.body.classList.add('training')
  $('stats').hidden=false
  run={wait,hand,anchor:performance.now(),beat:track[from][2]-approach*bpm/60,from,paused:false,hits:0,perfect:0,misses:0,streak:0,best:0,wrong:0,tiles:new Map(),messageUntil:0}
- run.count=track.slice(from).filter(step=>assigned(step).length).length
+ run.count=track.slice(from,endStep()).filter(step=>assigned(step).length).length
  if(metronome)tick()
  draw()
  $('view').scrollIntoView({block:'start'})
@@ -186,7 +208,7 @@ function advance(hit){
  if(hit===true){
   run.hits++;run.streak++;run.best=Math.max(run.best,run.streak)
  }else if(hit===false){
-  run.misses++;run.streak=0;feedback('Verpasst',false)
+  run.misses++;run.streak=0;feedback(L("Missed","Verpasst"),false)
  }
  for(const n of pitches(track[index]))removeTile(index,n)
  collected.clear()
@@ -200,7 +222,7 @@ function removeTile(i,n){
  keys[n]?.classList.remove('target')
 }
 function expire(beat){
- while(index<track.length){
+ while(index<endStep()){
   const late=(beat-track[index][2])*60000/bpm
   if(late<0)return
   if(!assigned(track[index]).length){
@@ -219,47 +241,47 @@ function judge(n){
  if(!run||run.paused)return
  const beat=beatAt()
  expire(beat)
- if(index===track.length||!assigned(track[index]).length)return
+ if(index>=endStep()||!assigned(track[index]).length)return
  const at=track[index][2]
  const delta=(beat-at)*60000/bpm
  if(collected.has(n))return
  const correct=assigned(track[index]).includes(n)
  if(!correct||(!run.wait&&delta < -margin(index))){
   run.streak=0;run.wrong++
-  feedback(!correct?'Spiele '+targets():'Zu früh',false)
+  feedback(!correct?L("Play ","Spiele ")+targets():L("Too early","Zu früh"),false)
   return
  }
  accompany()
  collected.add(n)
  removeTile(index,n)
  if(remaining().length){
-  feedback('Noch '+targets(),true)
+  feedback(L("Next · ","Noch ")+targets(),true)
   return
  }
  if(run.wait){
   run.beat=at;run.anchor=performance.now()
-  feedback('Richtig!',true)
+  feedback(L("Correct!","Richtig!"),true)
   advance(true)
   return
  }
  const perfect=Math.abs(delta)<=Math.min(85,margin(index)*.6)
  if(perfect)run.perfect++
- feedback(perfect?'Perfekt!':delta<0?'Gut · etwas früh':'Gut · etwas spät',true)
+ feedback(perfect?L("Perfect!","Perfekt!"):delta<0?L("Good · early","Gut · etwas früh"):L("Good · late","Gut · etwas spät"),true)
  advance(true)
 }
 function scorePanel(){
  const {hits,perfect,misses,best,wrong,from,wait,hand}=run
  exitRun();update()
  const accuracy=hits+misses?Math.round(100*hits/(hits+misses+wrong)):0
- panel('Dein Ergebnis',`<div class="summary"><strong>${accuracy} %</strong>
- <p>${hits} von ${hits+misses} Schritten geschafft</p>
- <small>${wait?'':perfect+' perfekt · '+misses+' verpasst · '}${wrong} Fehlanschläge</small>
- <p>Beste Serie: ${best}</p></div>
- <button id="again" aria-pressed="true">Noch einmal · ${bpm} BPM</button>
- <button id="slower" ${bpm<=40?'disabled':''}>Langsamer üben · ${Math.max(40,Math.round(bpm*.8))} BPM</button>`)
+ panel(L("Your results","Dein Ergebnis"),`<div class="summary"><strong>${accuracy} %</strong>
+ <p>${hits}${L(' of ',' von ')}${hits+misses}${L(' steps complete',' Schritten geschafft')}</p>
+ <small>${wait?'':perfect+L(" perfect · "," perfekt · ")+misses+L(" missed · "," verpasst · ")}${wrong}${L(' wrong keys',' Fehlanschläge')}</small>
+ <p>${L('Best streak','Beste Serie:')} ${best}</p></div>
+ <button id="again" aria-pressed="true">${L('Try again ·','Noch einmal ·')} ${bpm} BPM</button>
+ <button id="slower" ${bpm<=40?'disabled':''}>${L('Retry slower ·','Langsamer üben ·')} ${Math.max(40,Math.round(bpm*.8))} BPM</button>`)
  $('again').onclick=()=>{dialog.close();startRun(from,wait,hand)}
  if(hand){
-  for(const [next,title] of [[hand==='left'?'right':'left','Hand wechseln'],['','Beide Hände üben']]){
+  for(const [next,title] of [[hand==='left'?'right':'left',L("Switch hands","Hand wechseln")],['',L("Practice both hands","Beide Hände üben")]]){
    const b=document.createElement('button')
    b.textContent=title
    b.onclick=()=>{dialog.close();startRun(0,wait,next)}
@@ -271,7 +293,8 @@ function scorePanel(){
 function fallFrame(){
  const now=performance.now(),beat=beatAt(now)
  expire(beat)
- if(index===track.length){
+ if(index>=endStep()){
+  if(segment)return repeatPractice()
   if(held.has('partner')){
    run.frame=requestAnimationFrame(fallFrame)
    return
@@ -288,13 +311,13 @@ function fallFrame(){
  const speed=height/lead
  if(now>=run.messageUntil){
   $('verdict').classList.remove('good')
-  $('verdict').textContent=remaining().length?(run.wait&&beat===track[index][2]?'Spiele ':'')+targets():'Piano spielt …'
+  $('verdict').textContent=remaining().length?(run.wait&&beat===track[index][2]?L("Play ","Spiele "):'')+targets():L("Piano playing …","Piano spielt …")
  }
- $('points').textContent=run.hits+' / '+run.count
- $('combo').textContent=run.hand?(run.hand==='left'?'Links':'Rechts'):run.wait?(beat===track[index][2]?'Wartet':'Üben'):'Serie '+run.streak
+ $('points').textContent=(segment?'↻ '+round+' · ':'')+run.hits+' / '+run.count
+ $('combo').textContent=run.hand?(run.hand==='left'?L("Left","Links"):L("Right","Rechts")):run.wait?(beat===track[index][2]?L("Waiting","Wartet"):L("Practice","Üben")):L("Streak ","Serie ")+run.streak
  const soon=(track[index][2]-beat)*rate<.18
  for(const n of remaining())keys[n].classList.toggle('target',soon)
- for(let i=index;i<track.length;i++){
+ for(let i=index;i<endStep();i++){
   const event=track[i],seconds=(event[2]-beat)*rate
   if(seconds>lead)break
   for(const n of pitches(event)){

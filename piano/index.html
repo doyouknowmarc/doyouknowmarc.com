@@ -6,6 +6,7 @@
 <link rel="stylesheet" href="style.css">
 <header>
  <h1><i data-i="logo"></i>Nocturne</h1>
+ <button id="lang" aria-label="Sprache">DE</button>
  <button id="theme" data-i="palette" aria-label="Design und Effekte"><span>Design</span></button>
  <button id="mute" aria-label="Ton aus" data-i="volume"></button><input type="range" id="volume" aria-label="Lautstärke" value="72">
  <b></b><button id="help" aria-label="Spielanleitung" data-i="help"></button>
@@ -21,6 +22,7 @@
   <b></b><button id="sustain" aria-pressed="true" data-i="waves">Sustain</button>
   <button id="metro" aria-pressed="false" data-i="metro">Metronom</button>
   <button id="labels" data-i="keyboard">Tasten<i data-i="down"></i></button>
+  <button id="chords" data-i="music">Akkorde</button>
   <div class="hands" role="group" aria-label="Spielweise"><button id="solo">1 Hand</button><button id="duet">2 Hände</button></div>
   <div class="legend" hidden><span>Links</span><span>Rechts</span></div>
   <div class="shift"><button id="lower" aria-label="Oktave tiefer">−</button><span id="oct">Oktave 0</span><button id="higher" aria-label="Oktave höher">+</button></div>
@@ -33,6 +35,7 @@
    <button id="next" aria-label="Nächstes Lied" data-i="next"></button>
   </div>
   <div class="timeline"><span id="elapsed"></span><input type="range" id="seek" aria-label="Songposition" value="0"><span id="duration"></span></div>
+  <button id="loop">↻ Loop</button>
   <button id="tempo">96 BPM</button>
   <button id="fall" data-i="rain">Fallende Noten</button>
   <button id="lesson" data-i="music">Mitspielen</button>
@@ -40,6 +43,7 @@
 </main>
 <dialog><div><strong id="heading"></strong><button aria-label="Schließen" data-i="close" onclick="this.closest('dialog').close()"></button></div><section id="options"></section></dialog>
 <script src="landscape.js"></script>
+<script src="practice.js"></script>
 <script src="lessons.js"></script>
 <script src="piano.js"></script>
 <script src="visuals.js"></script>
