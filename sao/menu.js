@@ -1,7 +1,8 @@
-import {openPost,arrange,cards,beginGrab,moveGrab,endGrab} from './reader.js'
+import {setupSpace,scanMarker,stopSpace} from './space.js'
+import {front,openPost,arrange,cards,beginGrab,moveGrab,endGrab} from './reader.js'
 import {handPose,swipeDetector} from './gesture.js'
 const $ = s=>document.querySelector(s)
-const video=$('video'), menu=$('#menu'), rows=$('#rows'), cursor=$('#cursor'), camera=$('#camera')
+const video=$('#feed'), menu=$('#menu'), rows=$('#rows'), cursor=$('#cursor'), camera=$('#camera')
 const paths={
   player:'M12 2a5 5 0 1 0 .01 0M3 22v-3q0-6 9-6t9 6v3',
   group:'M9 3a4 4 0 1 0 .01 0M1 21v-3q0-5 8-5t8 5v3M15 4q8 3 0 7 3-4 0-7M17 13q6 0 6 8h-4q1-5-2-8',
@@ -104,6 +105,7 @@ function render(){
   })
 }
 function help(show){
+  resetInteraction()
   $('aside').hidden=!show
   $('#world').inert=show||!menu.hidden
   $('main').inert=$('footer').inert=$('header').inert=show
@@ -113,9 +115,10 @@ function help(show){
 $('#help').onclick=()=>help(true)
 $('#ok').onclick=()=>help(false)
 function hint(){
-  $('#hint').textContent=menu.hidden && cards.size ? (stream?'Leiste greifen zum Verschieben · Text greifen zum Scrollen':'An der Leiste ziehen zum Verschieben') : stream ? (menu.hidden?'Mit dem Zeigefinger nach unten wischen':'Zum Auswählen kurz auf ein Feld zeigen') : ''
+  $('#hint').textContent=menu.hidden && cards.size ? (stream?'Auf Text zeigen zum Scrollen · Leiste fokussieren zum Greifen':'An der Leiste ziehen zum Verschieben') : stream ? (menu.hidden?'Mit dem Zeigefinger nach unten wischen':'Zum Auswählen kurz auf ein Feld zeigen') : ''
 }
 function display(show){
+  resetInteraction()
   menu.hidden=!show
   $('#open').hidden=show
   $('#world').inert=show
@@ -127,7 +130,7 @@ function display(show){
 $('#close').onclick=()=>display(false)
 $('#open').onclick=()=>display(true)
 document.addEventListener('keydown',e=>{
-  if(e.repeat) return
+  if(document.body.classList.contains('placing') || e.repeat || $('#space').open || e.target.closest('video')) return
   if(e.key==='Escape'){
     if(!$('aside').hidden) help(false)
     else display(false)
@@ -139,9 +142,9 @@ document.addEventListener('keydown',e=>{
 })
 document.addEventListener('pointercancel',()=>start=null)
 let start
-document.addEventListener('pointerdown',e=>{if(!e.target.closest('button,aside,.reader,a')) start=e})
+document.addEventListener('pointerdown',e=>{if(!document.body.classList.contains('xr') && !cards.size && !e.target.closest('button,aside,.reader,a,dialog')) start=e})
 document.addEventListener('pointerup',e=>{
-  if(start && Math.abs(start.clientY-e.clientY)>innerHeight*.15 && $('aside').hidden) display(e.clientY>start.clientY)
+  if(!cards.size && start && Math.abs(start.clientY-e.clientY)>innerHeight*.15 && $('aside').hidden) display(e.clientY>start.clientY)
   start=null
 })
 render()
@@ -159,45 +162,113 @@ async function loadTracker(){
   try{return await create('GPU')}catch{return create('CPU')}
 }
 const swipe=swipeDetector()
-let target, since=0, pos, blocked=0, lastFrame=-1, frame
+let target,since=0,pos,blocked=0,lastFrame=-1,frame
+let armed,armTimer,reading,originY,originScroll,baseline
+function disarm(){
+  clearTimeout(armTimer)
+  armed?.classList.remove('armed')
+  armed=null
+}
+function resetReading(){
+  reading?.closest('.reader')?.classList.remove('reading')
+  reading=null
+}
+function resetInteraction(){
+  disarm()
+  resetReading()
+  aim(null,performance.now())
+  endGrab()
+  dragging=pinched=false
+  cursor.classList.remove('holding')
+  swipe(null,performance.now(),innerHeight)
+}
+function arm(card){
+  disarm()
+  resetReading()
+  front(card)
+  armed=card
+  card.classList.add('armed')
+  armTimer=setTimeout(disarm,5500)
+  chime([830,1245])
+}
+document.addEventListener('arm',e=>arm(e.detail))
+document.addEventListener('focuschange',()=>{disarm();resetReading()})
+document.addEventListener('readerclose',()=>{resetInteraction();hint()})
 function aim(b,time){
   if(target!==b){
     target?.classList.remove('aim')
     target=b
     target?.classList.add('aim')
     since=time
+    baseline=pos
   }
-  const progress=b && since!==Infinity?Math.min(1,(time-since)/720):0
+  if(b && since!==Infinity && Math.hypot(pos.x-baseline.x,pos.y-baseline.y)>22){
+    baseline=pos
+    since=time
+  }
+  const duration=b?.matches('.paper')?340:b?.matches('.handle')?440:b?.matches('.handle button')?1050:710
+  const progress=b && since!==Infinity?Math.min(1,(time-since)/duration):0
   cursor.style.setProperty('--progress',progress*360+'deg')
-  if(progress===1){
-    since=Infinity
-    blocked=time+450
+  if(progress<1)return
+  since=Infinity
+  if(b.matches('.paper')){
+    const card=b.closest('.reader')
+    front(card)
+    reading=b
+    originY=pos.y
+    originScroll=b.scrollTop
+    card.classList.add('reading')
+    disarm()
+  }else if(b.matches('.handle')){
+    arm(b.closest('.reader'))
+  }else{
+    blocked=time+500
+    disarm()
     b.click()
   }
 }
 function track(point,time){
   cursor.hidden=!point
-  const direction=swipe(time<blocked ? null : point,time,innerHeight, !menu.hidden)
-  if(!point){pos=null;aim(null,time);return}
+  const allowSwipe=!cards.size && $('aside').hidden && time>=blocked
+  const direction=swipe(allowSwipe?point:null,time,innerHeight,!menu.hidden)
+  if(!point){pos=null;aim(null,time);resetReading();return}
   pos=pos?{x:pos.x*.55+point.x*.45,y:pos.y*.55+point.y*.45}:point
   cursor.style.left=pos.x+'px'
   cursor.style.top=pos.y+'px'
   if(time<blocked)return
-  if($('aside').hidden && direction===(menu.hidden?1:-1)){
-    aim(null,time)
+  if(direction===(menu.hidden?1:-1)){
     display(menu.hidden)
-    blocked=time+500
     return
   }
-  const b=document.elementFromPoint(pos.x,pos.y)?.closest('button:enabled')
-  // Opening always requires a swipe in hand mode.
-  aim(b?.id==='open'||b?.id==='camera'?null:b,time)
+  // Lock to the selected document during a stroke, even across a button or the edge.
+  if(reading){
+    const r=reading.getBoundingClientRect()
+    if(pos.x<r.left-24||pos.x>r.right+24||reading.closest('.away')){
+      resetReading()
+      aim(null,time)
+      return
+    }
+    const dy=originY-pos.y
+    const distance=Math.max(0,Math.abs(dy)-9)
+    reading.scrollTop=originScroll+Math.sign(dy)*distance*1.65
+    cursor.style.setProperty('--progress','360deg')
+    return
+  }
+  const el=document.elementFromPoint(pos.x,pos.y)
+  let b=el?.closest('button:enabled')
+  if(!b && !el?.closest('button,a,video')){
+    b=el?.closest('.paper,.handle')
+    if(b?.matches('.pinned .handle'))b=null
+  }
+  if(armed && b?.matches('.paper'))b=null
+  aim(b?.id==='camera'||b?.id==='room'?null:b,time)
 }
-let pinched=false, dragging=false, lostAt=0
+let pinched=false,dragging=false,lostAt=0
 function processHand(lm,time){
+  if($('#space').open){resetInteraction();cursor.hidden=true;return}
   if(!lm){
     if(!lostAt)lostAt=time
-    if(time-lostAt>140){endGrab();pinched=dragging=false;cursor.classList.remove('holding')}
+    if(time-lostAt>160){endGrab();pinched=dragging=false;cursor.classList.remove('holding')}
     track(null,time)
     return
   }
@@ -206,11 +277,14 @@ function processHand(lm,time){
   if(pose.closed && menu.hidden && $('aside').hidden){
     swipe(null,time,innerHeight)
     aim(null,time)
+    resetReading()
     const p=pose.center
     if(!pinched){
-      const el=document.elementFromPoint(p.x,p.y)
-      dragging=beginGrab(el,p)
-      if(dragging)chime([740])
+      if(armed?.isConnected && time>=blocked){
+        dragging=beginGrab(armed.querySelector('.handle'),p)
+        disarm()
+        if(dragging)chime([740])
+      }
       pinched=true
       pos=p
     }
@@ -240,6 +314,7 @@ function tick(){
     try {
       const lm=tracker.detectForVideo(video,time).landmarks[0]
       processHand(lm,time)
+      scanMarker(video,time)
     } catch(e){
       console.error(e)
       stopCamera()
@@ -255,7 +330,8 @@ function cameraLabel(){
   if(category===4)render()
 }
 function stopCamera(){
-  endGrab()
+  stopSpace()
+  resetInteraction()
   pinched=dragging=false
   cancelAnimationFrame(frame)
   stream?.getTracks().forEach(t=>t.stop())
@@ -296,3 +372,9 @@ async function toggleCamera(){
 camera.onclick=toggleCamera
 cameraLabel()
 window.addEventListener('pagehide',stopCamera)
+
+setupSpace({
+  stopCamera,
+  startCamera:async()=>{if(!stream)await toggleCamera();return !!stream},
+  hideMenu:()=>display(false)
+})

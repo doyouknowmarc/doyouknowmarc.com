@@ -5,9 +5,10 @@
 <link rel="icon" href="data:,">
 <title>Marc Kroll · Gestenleser</title>
 <link rel="stylesheet" href="style.css">
-<video muted playsinline autoplay></video>
+<video id="feed" muted playsinline autoplay></video>
 <header>
   <div id="player"><div><a href="https://doyouknowmarc.com/">marc.</a><i></i></div><small>DOYOUKNOWMARC.COM</small></div>
+  <button id="room">Raum</button>
   <button id="sound" aria-label="Ton ausschalten"></button>
   <button id="help" aria-label="Gestenhilfe">?</button>
 </header>
@@ -26,14 +27,26 @@
   <div id="hint" role="status"></div>
   <button id="camera" title="Lokale Verarbeitung · Handmodell von Google und jsDelivr laden"></button>
 </footer>
+<div id="placement"><button id="placeHere">Hier anheften</button><button id="cancelPlace">Abbrechen</button></div>
+<div id="tracking" role="status"></div><div id="reticle"></div>
+<dialog id="space">
+  <h2>Im Raum platzieren</h2>
+  <p>Öffne einen Beitrag und wähle einen Modus. „AR aus“ holt alle Fenster zurück.</p>
+  <b>Webcam mit Marker</b>
+  <p><a href="marker.svg" target="_blank" rel="noopener">Marker öffnen ↗</a> und ausdrucken oder auf einem zweiten Bildschirm zeigen. An der Wand befestigen. Fenster in der Nähe des Markers platzieren und „Anheften“ wählen. Der Marker muss sichtbar bleiben.</p>
+  <button id="marker">Marker-Modus starten</button>
+  <b>WebXR ohne Marker</b>
+  <p>„Ziel wählen“ antippen, mit der Rückkamera eine Fläche anvisieren und bestätigen. Im WebXR-Modus bedienst du die Beiträge per Touch.</p>
+  <button id="xr" disabled>WebXR hier nicht verfügbar</button>
+  <button id="cancelRoom">Zurück</button>
+</dialog>
 <div id="cursor" hidden></div>
 <aside hidden>
   <h2>Gestensteuerung</h2>
-  <p><b>Öffnen</b> · Zeigefinger ausstrecken und zügig nach unten wischen.</p>
-  <p><b>Auswählen</b> · Mit der Fingerspitze zielen und kurz stillhalten, bis sich der Kreis füllt.</p>
-  <p><b>Greifen</b> · Daumen und Zeigefinger zusammenführen. An der Titelleiste ziehst du den Beitrag, im Text scrollst du. Zum Ablegen Finger öffnen.</p>
-  <p><b>Weitere Beiträge</b> · Erneut nach unten wischen. Über das Taschen-Symbol kannst du die Fenster anordnen.</p>
-  <p><b>Schließen</b> · Auf das × zeigen oder vom unteren Bildrand nach oben wischen.</p>
+  <p><b>Öffnen</b> · Auf einen Beitrag zeigen und den Kreis füllen. Ist bereits ein Beitrag offen, über „Beiträge“ zurück ins Menü. Nur am leeren Lesetisch öffnet Wischen nach unten das Menü.</p>
+  <p><b>Lesen</b> · Kurz auf den Text zeigen. Zeigefinger nach oben oder unten bewegen, zum Umsetzen einklappen. Das Fenster mit Goldrand hat den Fokus.</p>
+  <p><b>Verschieben</b> · Auf die Titelleiste zeigen, bis sie blau ist. Dann Daumen und Zeigefinger zusammenführen, ziehen und loslassen. Angeheftete Fenster zuerst lösen.</p>
+  <p><b>Raum</b> · Mit Marker oder WebXR anheften. Fenster bleiben nur während der Sitzung verankert.</p>
   <p>Auch mit Maus, Touch oder Leertaste bedienbar. Kamerabilder bleiben lokal. Beim Start lädt der Browser MediaPipe von jsDelivr und Google.</p>
   <button id="ok">Verstanden</button>
 </aside>

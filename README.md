@@ -48,6 +48,10 @@ To update ConsentKit: `npm run build` in the CookieBanner repo, then copy `dist/
 
 ## Gesture reader
 
-`/sao/` is an optional German-language reading desk linked from Learn. The three topic lists in `sao/menu.js` map labels to blog slugs. Add new posts there. Text and illustrations are read from the published HTML on demand. The original link opens the full page with its links and interactive media. Positions are screen coordinates for this visit only.
+`/sao/` is an optional German-language reading desk linked from Learn. The three topic lists in `sao/menu.js` map labels to blog slugs. Add new posts there. Text and illustrations are read from the published HTML on demand. The original link opens the full page with its links and interactive media. The room menu offers session-only placement. WebXR needs immersive AR, hit testing and DOM overlay. It uses native anchors where available and local reference-space coordinates otherwise. Only the center is world-locked. The article remains an upright readable panel. Touch controls replace webcam tracking during immersive sessions.
+
+For webcam use, print `sao/marker.svg` and keep it fixed in view. Place windows near the marker and pin their centers to the marker plane. Tracking loss hides the pinned cards until reacquisition or exit. `sao/aruco.js` combines cv.js and aruco.js from js-aruco 0.1.0 with ES module exports (MIT license included). The camera and marker computations are local.
+
+With any article open, use Beiträge to return to the menu. Hold the index finger over text to focus, move vertically to scroll, then curl the finger to reset. Dwell on or click a title bar, then pinch within 5.5 seconds to drag. Native blog videos play in the reader.
 
 The camera is opt-in. MediaPipe Tasks Vision (jsDelivr) and the Google-hosted hand model load only on camera start. Video stays on device. No account or camera is required for mouse or touch use.
