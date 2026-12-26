@@ -75,7 +75,7 @@ const bassLines=[
 let both=false
 const collected=new Set()
 function arrange(melody,song){
- if(song===zanarkandIndex&&!both){
+ if(melody[0]?.[6]&&!both){
   const solo=melody.filter(s=>s[0])
   return solo.map((s,i)=>[s[0],(solo[i+1]?.[2]??s[2]+s[4])-s[2],s[2],null,s[4],null,s[6],[]])
  }
@@ -122,7 +122,7 @@ function setHands(value){
  const wasPlaying=playing,wasMode=mode,wait=run?.wait
  const at=track[index]?.[2]??0
  stop();exitRun();collected.clear()
- if(current===zanarkandIndex)segment=null
+ if(track[0]?.[6])segment=null
  both=value;octave=0
  track=arrange(parseScore(songs[current][3]),current)
  total=track.at(-1)[2]+track.at(-1)[1]

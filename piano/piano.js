@@ -1,4 +1,6 @@
 translatePage()
+$('films').textContent=L('Films','Filme')
+$('films').onclick=filmMenu
 $('anime').onclick=animeMenu
 $('chords').onclick=chordMenu
 $('loop').onclick=loopPanel
@@ -271,7 +273,7 @@ function loadSong(i){
  closeVideo()
  stop();exitRun();mode=0;index=0;current=i;segment=null;round=1
  let [title,composer,speed,score,,look]=songs[i]
- if(i===zanarkandIndex)both=true
+ if(i===zanarkandIndex||filmScores[i-filmStart])both=true
  if(look)visuals.select(look)
  $('title').textContent=title;$('composer').textContent=composer;bpm=speed
  track=arrange(parseScore(score),i)
@@ -284,7 +286,7 @@ function loadSong(i){
  const paint=cover.getContext('2d')
  if(look==='surge')paint.drawImage($('scene'),510,0,432,432,0,0,220,220)
  else if(look!=='castle'&&look!=='lagoon')paint.drawImage($('sky'),720,110,360,360,0,0,220,220)
- cover.style.filter=look?'none':'hue-rotate('+i*65+'deg)'
+ cover.style.filter=look?'':'hue-rotate('+i*65+'deg)'
  update();if(metronome)tick()
 }
 function time(beats){let s=Math.round(beats*60/bpm);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
@@ -408,8 +410,10 @@ $('songs').onclick=()=>{
  ],order.indexOf(current),i=>i===songs.length?customSong():loadSong(order[i]))
  const extras=document.createElement('div')
  extras.className='row'
- extras.innerHTML='<button id="openings">♫ Anime</button><button id="importMidi">+ MIDI · Audio</button>'
+ extras.id='songCategories'
+ extras.innerHTML='<button id="filmLibrary">'+L('Films','Filme')+'</button><button id="openings">♫ Anime</button><button id="importMidi">+ MIDI · Audio</button>'
  $('options').prepend(extras)
+ $('filmLibrary').onclick=filmMenu
  $('openings').onclick=animeMenu
  $('importMidi').onclick=()=>midiPanel()
 
@@ -501,8 +505,15 @@ $('help').onclick=()=>{
  }
 }
 function openFeatured(){
- if(location.hash!=='#zanarkand')return false
- dialog.close();loadSong(zanarkandIndex);return true
+ const slug=location.hash.slice(1)
+ if(slug==='films'){
+  if(!track)loadSong(filmStart)
+  filmMenu()
+  return true
+ }
+ const i=filmScores.findIndex(f=>f.slug===slug)
+ if(i<0&&slug!=='zanarkand')return false
+ dialog.close();loadSong(i<0?zanarkandIndex:filmStart+i);return true
 }
 window.addEventListener('hashchange',openFeatured)
 window.addEventListener('DOMContentLoaded',()=>{if(!openFeatured())loadSong(1);draw()})

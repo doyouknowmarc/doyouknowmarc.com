@@ -313,3 +313,27 @@ nav{flex-wrap:wrap}
 @keyframes absorb{to{background-position:center 12px}}
 .training #roll .holding.release{--glow:#81ff89}
 @media(prefers-reduced-motion:reduce){.training #roll .holding::after{animation:none}}
+
+#films{color:var(--accent);border:1px solid var(--line);background:#05142b88}
+#options .filmItem{position:relative;padding:11px 6px 11px 68px;margin:3px 0;white-space:normal;line-height:1.45}
+.filmTitle{font-weight:800}
+.filmItem::before{content:'';position:absolute;left:4px;top:50%;transform:translateY(-50%);width:52px;height:45px;border-radius:9px;background:linear-gradient(145deg,#321b39,#e27755 66%,#ffcd70);border:1px solid #ffffff25}
+.filmItem[data-art=castle]::before{background:url(skycastle.png) left 40%/cover}
+.filmItem[data-art=lagoon]::before{background:url(zanarkand.png) 7% center/cover}
+.filmItem[data-art=winter]::before,#looks [data-look=winter] i{content:'❄';display:grid;place-items:center;font-size:26px;color:white;background:linear-gradient(145deg,#12365b,#457ab4 58%,#a3efff)}
+#options .filmItem[aria-pressed=true]{background:#90caff16}
+#options details small a{color:var(--accent)}
+#options #songCategories button{padding:9px 5px}
+[data-theme=winter]{background:#06192c;--accent:#a0f4ff;--line:#7edcff55}
+[data-theme=winter] #sky,#cover[data-look=winter]{filter:hue-rotate(-34deg) saturate(1.35)}
+[data-theme=winter].training #sky{filter:hue-rotate(-34deg) brightness(.53)}
+[data-theme=winter] :is(article,dialog){background:linear-gradient(125deg,#113a59,#14233e)}
+[data-theme=winter] :is(#play,#lesson){background:#b4f6ff;color:#092341}
+#looks [data-look=lagoon]{grid-column:auto}
+.training #films{display:none}
+@media(max-width:760px){#films{font-size:12px;padding:5px}}
+@media(max-width:510px){#options #songCategories{font-size:12px;gap:4px}}
+@media(max-width:360px){#options #songCategories button{padding:8px 2px;font-size:11px}}
+
+@media(max-width:355px){#films{display:none}}
+#options .filmItem[data-art=ink]::before{content:'♫';display:grid;place-items:center;font-size:23px;color:#ffe4a0}

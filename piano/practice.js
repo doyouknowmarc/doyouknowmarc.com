@@ -109,7 +109,7 @@ function inRange(i){return i>=firstStep()&&i<endStep()?i:firstStep()}
 function loopPanel(){
  if(playing)stop()
  update()
- const melody=current===zanarkandIndex?track:parseScore(songs[current][3])
+ const melody=track[0]?.[6]?track:parseScore(songs[current][3])
  const last=melody.length-1
  let a=segment?melody.findIndex(t=>t[2]===segment.a):Math.max(0,melody.findLastIndex(t=>t[2]<=(track[index]?.[2]??0)))
  let b=segment?melody.findLastIndex(t=>t[2]<segment.b):Math.min(last,a+7)
