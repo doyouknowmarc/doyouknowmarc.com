@@ -40,7 +40,7 @@ function choose(title,items,selected,action){
 }
 const notes='C C♯ D D♯ E F F♯ G G♯ A A♯ B'.split(' ')
 const note=n=>notes[n%12]+(Math.floor(n/12)-1)
-let ctx,master,playbackBus,sound=0,spacePedal=false,sustain=false,previous=72
+let ctx,master,transport,playbackBus,sound=0,spacePedal=false,sustain=false,previous=72
 $('sustain').setAttribute('aria-pressed',false)
 const bank=new Map(),held=new Map(),pedal=new Set()
 function audio(){
@@ -56,6 +56,7 @@ function audio(){
 audio()
 function volume(){
  const v=+$('volume').value
+ if(playbackBus)playbackBus.gain.value=v*.004
  if(master)master.gain.setTargetAtTime(v*.004,ctx.currentTime,.01)
  $('mute').innerHTML=icon(v?'volume':'silent')
  $('mute').ariaLabel=v?L("Mute","Ton aus"):L("Unmute","Ton an")
@@ -64,37 +65,41 @@ function volume(){
 volume()
 $('volume').oninput=volume
 $('mute').onclick=()=>{let r=$('volume');if(+r.value){previous=r.value;r.value=0}else r.value=previous;volume()}
-// Include already released notes in the short pause fade, but leave live keys alone.
+// A separate clock freezes the actual sample position, oscillator phase and
+// release tails without suspending the live keyboard.
+function transportAudio(){
+ if(!transport)transport=new AudioContext({latencyHint:'interactive'})
+ if(!playbackBus){
+  playbackBus=transport.createGain()
+  playbackBus.gain.value=+$('volume').value*.004
+  playbackBus.connect(transport.destination)
+ }
+ return transport
+}
 function silencePlayback(){
  if(!playbackBus)return
- const bus=playbackBus
+ playbackBus.disconnect()
  playbackBus=null
- bus.gain.setTargetAtTime(0,ctx.currentTime,.003)
- setTimeout(()=>bus.disconnect(),40)
 }
 function voice(n,automatic){
  audio()
- let out=ctx.createGain(),t=ctx.currentTime,sources=[],base=Math.round(n/3)*3
- if(automatic&&!playbackBus){
-  playbackBus=ctx.createGain()
-  playbackBus.connect(master)
- }
+ const engine=automatic?transportAudio():ctx
+ let out=engine.createGain(),t=engine.currentTime,sources=[],base=Math.round(n/3)*3
  out.connect(automatic?playbackBus:master)
  if(!sound&&bank.has(base)){
-  let src=ctx.createBufferSource();src.buffer=bank.get(base)
+  let src=engine.createBufferSource();src.buffer=bank.get(base)
   src.playbackRate.value=2**((n-base)/12);src.connect(out);src.start();sources.push(src)
  }else{
   let spectrum=[[1,.45,.2,.09,.05,.04],[1,.18,.03,.14],[1,.5,.08,.3,.16,.04]][sound]
   spectrum.forEach((a,i)=>{
-   let src=ctx.createOscillator(),g=ctx.createGain()
+   let src=engine.createOscillator(),g=engine.createGain()
    src.frequency.value=440*2**((n-69)/12)*(i+1)
    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a*.44,t+.007)
    if(sound!==2)g.gain.setTargetAtTime(0,t+.01,1.6/(1+i))
    src.connect(g).connect(out);src.start();sources.push(src)
   })
  }
- return ()=>{
-  let now=ctx.currentTime
+ return (now=engine.currentTime)=>{
   out.gain.setTargetAtTime(0,now,.075)
   sources.forEach(src=>src.stop(now+.55))
  }
@@ -236,11 +241,13 @@ function liftPedal(){
 window.onkeyup=e=>{if(e.code==='Space')liftPedal();release(e.code)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseRun()})
 window.onblur=()=>{liftPedal();pauseRun();releaseAll();pointers.clear()}
-let current=0,index=0,mode=0,playing=false,track,bpm,total,timer,metronome
+let pausedSong=false
+let current=0,index=0,mode=0,playing=false,track,bpm,total,metronome
 function loadSong(i){
  closeVideo()
  stop();exitRun();mode=0;index=0;current=i;segment=null;round=1
  let [title,composer,speed,score,,look]=songs[i]
+ if(i===zanarkandIndex)both=true
  if(look)visuals.select(look)
  $('title').textContent=title;$('composer').textContent=composer;bpm=speed
  track=arrange(parseScore(score),i)
@@ -252,7 +259,7 @@ function loadSong(i){
  cover.dataset.look=look||''
  const paint=cover.getContext('2d')
  if(look==='surge')paint.drawImage($('scene'),510,0,432,432,0,0,220,220)
- else if(look!=='castle')paint.drawImage($('sky'),720,110,360,360,0,0,220,220)
+ else if(look!=='castle'&&look!=='lagoon')paint.drawImage($('sky'),720,110,360,360,0,0,220,220)
  cover.style.filter=look?'none':'hue-rotate('+i*65+'deg)'
  update();if(metronome)tick()
 }
@@ -263,7 +270,9 @@ function update(){
  $('seek').disabled=mode===4
  $('restart').disabled=mode===4
  $('tempo').textContent=bpm+' BPM'
- $('elapsed').textContent=time(track[index]?.[2]??total)
+ const remainingTime=deadlines.get('next')
+ const within=remainingTime&&track[index]?Math.max(0,track[index][1]-(remainingTime.at-transport.currentTime)*bpm/60):0
+ $('elapsed').textContent=time((track[index]?.[2]??total)+within)
  $('duration').textContent=time(total)
  $('seek').value=index;$('seek').style.setProperty('--v',100*Math.min((index-firstStep())/Math.max(1,endStep()-firstStep()-1),1)+'%')
  const active=playing||(run&&!run.paused)
@@ -272,7 +281,7 @@ function update(){
   button.dataset.state=state
   button.innerHTML=icon(state)
  }
- button.ariaLabel=active?'Pause':run?L("Resume","Weiter"):L("Play","Vorspielen")
+ button.ariaLabel=active?'Pause':(run||pausedSong)?L("Resume","Weiter"):L("Play","Vorspielen")
  $('fall').hidden=!!mode
  $('labels').disabled=!!run
  $('lesson').innerHTML=icon('music')+(mode?L("End practice","Beenden"):L("Practice","Mitspielen"))
@@ -286,29 +295,74 @@ function update(){
  }
 }
 const partTimers={}
+const deadlines=new Map(),parked=new Map()
+function schedule(id,seconds,action){
+ clearTimeout(partTimers[id])
+ const task={at:transport.currentTime+seconds,action}
+ deadlines.set(id,task)
+ arm(id,task)
+}
+function arm(id,task){
+ const remaining=()=>task.at-transport.currentTime
+ partTimers[id]=setTimeout(()=>{
+  if(deadlines.get(id)!==task||pausedSong||run?.paused)return
+  if(remaining()>.002)return arm(id,task)
+  deadlines.delete(id)
+  task.action()
+ },Math.max(1,remaining()*1000))
+}
+function freezeAudio(){
+ for(const id of deadlines.keys())clearTimeout(partTimers[id])
+ for(const id of ['song','bass','partner']){
+  const v=held.get(id)
+  if(v){held.delete(id);v.off();parked.set(id,v)}
+ }
+ transport?.suspend()
+}
+function thawAudio(){
+ for(const [id,v] of parked){v.off=light(v.n);held.set(id,v)}
+ parked.clear()
+ transport?.resume()
+ for(const [id,task] of deadlines)arm(id,task)
+}
 function stop(){
  collected.clear()
- playing=false;clearTimeout(timer)
- for(const id of ['song','bass']){clearTimeout(partTimers[id]);release(id)}
+ playing=pausedSong=false
+ for(const id of deadlines.keys())clearTimeout(partTimers[id])
+ deadlines.clear()
+ for(const v of parked.values())v.stop()
+ parked.clear()
+ for(const id of ['song','bass','partner'])release(id)
+ silencePlayback()
 }
 function finish(){
  stop();update();$('hint').hidden=false;$('hint').textContent=L("Well done!  ♪","Geschafft!  ♪")
  setTimeout(()=>{if(!mode)$('hint').hidden=true},2200)
 }
-function step(){
+function step(due){
  if(index>=endStep()){if(!segment)return finish();index=firstStep();round++}
- const [right,beats,,left,rightBeats=beats,leftBeats=beats]=track[index]
- for(const [id,n,length] of [['song',right,rightBeats],['bass',left,leftBeats]]){
+ const [right,beats,,left,rightBeats=beats,leftBeats=beats,treble,bass]=track[index]
+ if(transportAudio().state!=='running')transport.resume()
+ const start=transport.currentTime
+ const drift=due==null?0:Math.min(.04,Math.max(0,start-due))
+ for(const [id,n,length,voicing] of [['song',right,rightBeats,treble],['bass',left,leftBeats,bass]]){
   if(!n)continue
-  clearTimeout(partTimers[id]);release(id);strike(id,n)
-  partTimers[id]=setTimeout(()=>release(id),length*60000/bpm*.88)
+  release(id)
+  if(voicing){
+   // The lesson shows one playable key per hand. Listen with full chords.
+   for(const [pitch,duration] of voicing)voice(pitch,true)(start+duration*60/bpm)
+   held.set(id,{n,stop:()=>{},off:light(n)})
+  }else strike(id,n)
+  schedule(id,length*60/bpm*.88,()=>release(id))
  }
+ const delay=beats*60/bpm-drift
+ schedule('next',delay,()=>{index++;step(start+delay)})
  update()
- timer=setTimeout(()=>{index++;step()},beats*60000/bpm)
 }
 $('play').onclick=()=>{
  if(run)return run.paused?resumeRun():pauseRun()
- if(playing){stop();silencePlayback();update();return}
+ if(playing){playing=false;pausedSong=true;freezeAudio();update();return}
+ if(pausedSong){pausedSong=false;playing=true;thawAudio();update();return}
  closeVideo();mode=0;index=inRange(index)
  if(octave){octave=0;draw()}
  playing=true;step()
@@ -323,7 +377,7 @@ $('seek').oninput=e=>seek(+e.target.value)
 $('restart').onclick=()=>seek(firstStep())
 $('next').onclick=()=>loadSong((current+1)%songs.length)
 $('songs').onclick=()=>{
- const order=songs.map((_,i)=>i).sort((a,b)=>Number(!!songs[b][5])-Number(!!songs[a][5]))
+ const order=songs.map((_,i)=>i).sort((a,b)=>Number(b===zanarkandIndex)-Number(a===zanarkandIndex)||Number(!!songs[b][5])-Number(!!songs[a][5]))
  choose(L('Choose a song','Lied auswählen'),[
   ...order.map(i=>{const [title,composer,,,level]=songs[i];return title+'<small>'+composer+' · '+level+'</small>'}),
   L('+ Custom melody<small>Enter notes and practice</small>','+ Eigene Melodie<small>Noten eingeben und üben</small>')
@@ -405,4 +459,9 @@ $('help').onclick=()=>panel(L('How to play','So spielst du'),`
 <p>${L('Select a song and press ▶ to listen. Use Loop to repeat a section. Falling notes lets you play in time or wait for the right key. Pick Left or Right to practice with automatic accompaniment.','Wähle ein Lied und drücke ▶ zum Anhören. Mit Loop wiederholst du einen Abschnitt. Bei Fallende Noten übst du im Takt oder im eigenen Tempo. Wähle Links oder Rechts für automatische Begleitung.')}</p>
 <p>${L('Gold is the left hand. Blue and violet are the right hand. Faded notes marked ♪ play automatically. Choose Chords to practice holding several notes together.','Gold steht für links, Blau und Violett für rechts. Blasse Noten mit ♪ spielt das Piano. Unter Akkorde übst du mehrere Töne gleichzeitig.')}</p>
 <small>${L('Piano samples','Klavierklang')} · <a href="https://github.com/Tonejs/audio/tree/master/salamander">Salamander Grand Piano</a> ${L('by','von')} Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, MP3 via Tone.js, ${L('pitch adjusted','tonhöhenangepasst')}.</small>`)
-loadSong(1);draw()
+function openFeatured(){
+ if(location.hash!=='#zanarkand')return false
+ dialog.close();loadSong(zanarkandIndex);return true
+}
+window.addEventListener('hashchange',openFeatured)
+window.addEventListener('DOMContentLoaded',()=>{if(!openFeatured())loadSong(1);draw()})

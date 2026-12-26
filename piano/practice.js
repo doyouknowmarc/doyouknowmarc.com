@@ -109,7 +109,7 @@ function inRange(i){return i>=firstStep()&&i<endStep()?i:firstStep()}
 function loopPanel(){
  if(playing)stop()
  update()
- const melody=parseScore(songs[current][3])
+ const melody=current===zanarkandIndex?track:parseScore(songs[current][3])
  const last=melody.length-1
  let a=segment?melody.findIndex(t=>t[2]===segment.a):Math.max(0,melody.findLastIndex(t=>t[2]<=(track[index]?.[2]??0)))
  let b=segment?melody.findLastIndex(t=>t[2]<segment.b):Math.min(last,a+7)
@@ -124,9 +124,9 @@ function loopPanel(){
  function show(){
   for(const [id,i] of [['A',a],['B',b]]){
    $('point'+id).value=i;$('point'+id).style.setProperty('--v',100*i/last+'%')
-   $('text'+id).textContent='#'+(i+1)+' · '+note(melody[i][0])+' · '+time(melody[i][2])
+   $('text'+id).textContent='#'+(i+1)+' · '+note(melody[i][0]??melody[i][3])+' · '+time(melody[i][2])
   }
-  $('snippet').textContent=melody.slice(a,Math.min(a+12,b+1)).map(t=>note(t[0])).join('  ')+(b-a>=12?' …':'')
+  $('snippet').textContent=melody.slice(a,Math.min(a+12,b+1)).map(t=>note(t[0]??t[3])).join('  ')+(b-a>=12?' …':'')
  }
  $('pointA').oninput=e=>{a=+e.target.value;b=Math.max(a,b);show()}
  $('pointB').oninput=e=>{b=+e.target.value;a=Math.min(a,b);show()}

@@ -3,7 +3,7 @@ const visuals=(()=>{
  const art=$('scene'),gpu=$('shader'),fx=$('sparks'),ctx=art.getContext('2d'),pen=fx.getContext('2d')
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
  let theme='classic',power=reduced?0:1,gl,program,texture,frame=0,particles=[],origin=0,impact=-1e5
- const titles={classic:'Classic',pixel:'Pixel Drive',ink:'Dust & Ink',fun:'Fun',castle:'Skybound',surge:'Limit Break'}
+ const titles={classic:'Classic',pixel:'Pixel Drive',ink:'Dust & Ink',fun:'Fun',castle:'Skybound',surge:'Limit Break',lagoon:'Zanarkand'}
  let seed
  const rand=()=> (seed=seed*16807%2147483647)/2147483647
  function box(x,y,w,h,color){
@@ -253,7 +253,7 @@ const visuals=(()=>{
   cancelAnimationFrame(frame);frame=0;particles=[];impact=-1e5
   pen.clearRect(0,0,fx.width,fx.height)
   gpu.hidden=art.hidden=true
-  if(theme==='classic'||theme==='castle')return
+  if(theme==='classic'||theme==='castle'||theme==='lagoon')return
   seed=4873
   if(theme==='surge'){surge();art.hidden=false;return}
   if(theme==='fun'){party();art.hidden=false;return}
@@ -267,7 +267,7 @@ const visuals=(()=>{
    gpu.hidden=false;shade(2);art.hidden=true
   }catch{gpu.hidden=true}
  }
- gpu.onwebglcontextlost=e=>{e.preventDefault();gpu.hidden=true;art.hidden=['classic','castle'].includes(theme)}
+ gpu.onwebglcontextlost=e=>{e.preventDefault();gpu.hidden=true;art.hidden=['classic','castle','lagoon'].includes(theme)}
  gpu.onwebglcontextrestored=()=>{gl=null;stage()}
  function animate(now){
   const age=Math.max(0,now-impact)*.001
@@ -313,7 +313,7 @@ const visuals=(()=>{
   const x=k.getBoundingClientRect().left+k.offsetWidth/2
   origin=.5+(x-fx.width/2)/Math.max(fx.width,fx.height*10/3)
   impact=performance.now()
-  const colors=theme==='castle'?['#ffe798','#fafaff','#89edff','#ffd9bb']:theme==='surge'?['#ff9815','#ffeb30','#8cfcff','#fff']:theme==='fun'?['#ffe349','#ff62a9','#8affdd','#fff']:theme==='pixel'?['#fe65eb','#ffeb52','#30fbff','#fff']:['#fff6b8','#ff6421','#ffe83d','#241729']
+  const colors=theme==='lagoon'?['#adffff','#7fe5ff','#fff3bf','#c6bdff']:theme==='castle'?['#ffe798','#fafaff','#89edff','#ffd9bb']:theme==='surge'?['#ff9815','#ffeb30','#8cfcff','#fff']:theme==='fun'?['#ffe349','#ff62a9','#8affdd','#fff']:theme==='pixel'?['#fe65eb','#ffeb52','#30fbff','#fff']:['#fff6b8','#ff6421','#ffe83d','#241729']
   for(let i=0;i<Math.round(26*power);i++){
    const angle=Math.random()*2.2-1.1,speed=(160+Math.random()*275)*(run ? .65 : 1)
    particles.push({x,time:impact,life:.36+Math.random()*.55,dx:Math.sin(angle)*speed,dy:Math.cos(angle)*speed,

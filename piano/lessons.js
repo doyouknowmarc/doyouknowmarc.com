@@ -75,6 +75,10 @@ const bassLines=[
 let both=false
 const collected=new Set()
 function arrange(melody,song){
+ if(song===zanarkandIndex&&!both){
+  const solo=melody.filter(s=>s[0])
+  return solo.map((s,i)=>[s[0],(solo[i+1]?.[2]??s[2]+s[4])-s[2],s[2],null,s[4],null,s[6],[]])
+ }
  if(Array.isArray(songs[song][3]))return both?melody:melody.map(([n,d,t])=>[n,d,t])
  if(!both)return melody
  const end=melody.at(-1)[2]+melody.at(-1)[1]
@@ -118,8 +122,10 @@ function setHands(value){
  const wasPlaying=playing,wasMode=mode,wait=run?.wait
  const at=track[index]?.[2]??0
  stop();exitRun();collected.clear()
+ if(current===zanarkandIndex)segment=null
  both=value;octave=0
  track=arrange(parseScore(songs[current][3]),current)
+ total=track.at(-1)[2]+track.at(-1)[1]
  index=inRange(track.findLastIndex(step=>step[2]<=at))
  $('seek').max=track.length-1
  if(wasMode===3)return startRun(index,wait)
@@ -158,17 +164,17 @@ function beatAt(now=performance.now()){
 function pauseRun(){
  if(!run||run.paused)return
  if(index>=endStep()&&!segment)return scorePanel()
- silencePartner();silencePlayback();run.beat=beatAt();run.paused=true;cancelAnimationFrame(run.frame)
+ freezeAudio();run.beat=beatAt();run.paused=true;cancelAnimationFrame(run.frame)
  feedback(L("Paused · ▶","Pausiert · ▶"),false);update()
 }
 function resumeRun(){
- run.paused=false;run.anchor=performance.now();run.messageUntil=0
+ run.paused=false;thawAudio();run.anchor=performance.now();run.messageUntil=0
  update();fallFrame()
 }
 function exitRun(){
  if(!run)return
  cancelAnimationFrame(run.frame)
- silencePartner();run=null;mode=0
+ silencePartner();silencePlayback();run=null;mode=0
  document.body.removeAttribute("data-practice")
  if(metronome)tick()
  document.body.classList.remove('training')
@@ -176,6 +182,8 @@ function exitRun(){
  $('stats').hidden=true
 }
 function silencePartner(){
+ deadlines.delete('partner')
+ parked.get('partner')?.stop();parked.delete('partner')
  clearTimeout(partTimers.partner)
  release('partner')
 }
@@ -185,8 +193,9 @@ function accompany(){
  if(!n)return
  run.played=index
  silencePartner()
+ transportAudio().resume()
  strike('partner',n)
- partTimers.partner=setTimeout(()=>release('partner'),(step[bass?5:4]??step[1])*52800/bpm)
+ schedule('partner',(step[bass?5:4]??step[1])*52.8/bpm,()=>release('partner'))
 }
 function startRun(from=0,wait=false,hand=''){
  round=1

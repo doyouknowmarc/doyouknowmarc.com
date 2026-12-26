@@ -281,3 +281,11 @@ nav{flex-wrap:wrap}
 
 #play{touch-action:manipulation}
 #play svg{pointer-events:none}
+[data-theme=lagoon]{background:#071b30;--accent:#94f9ee;--line:#acede845}
+[data-theme=lagoon] #sky{visibility:hidden}
+[data-theme=lagoon] #view::before{content:'';position:absolute;inset:0;background:linear-gradient(#071c4166,transparent 42%,#04143344),url(zanarkand.png) 24% 54%/cover}
+[data-theme=lagoon].training #view::before{filter:brightness(.46)}
+[data-theme=lagoon] :is(article,dialog){background:linear-gradient(115deg,#113650,#112038);border:1px solid #8bc6dc55}
+[data-theme=lagoon] :is(#play,#lesson){background:#9df6eb;color:#092341}
+#cover[data-look=lagoon],#looks [data-look=lagoon] i{background:url(zanarkand.png) 7% center/cover}
+#looks [data-look=lagoon]{grid-column:1/-1}
