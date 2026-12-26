@@ -7,7 +7,7 @@ A minimal black-and-white portfolio with real project imagery, talk and video pr
 
 ## Content
 
-- `index.html`: a local-AI hero (“Private AI on your own machine”) with a swipeable deck of ten local-first tools, a strip of the local models used, a “What clients tell me” section, twenty-two project cards grouped by who they help (each private tool carries a label saying what happens to your data), workshops and talks, the filterable library and contact. The three Mac apps (Transkripta, PortWatch, SpaceScreens), the Voice Sales Interview, MixSplit, the in-browser Text to Speech tool and the Junge Wirtschaft Horn workshop link to their notes in `blog/`. Voice Sales Interview uses cloud models (ElevenLabs, TypeSafe), and its card says so.
+- `index.html`: a local-AI hero (“Private AI on your own machine”) with a swipeable deck of fourteen featured projects, a strip of the local models used, a “What clients tell me” section, twenty-two project cards grouped by who they help (each private tool carries a label saying what happens to your data), workshops and talks, the filterable library and contact. The three Mac apps (Transkripta, PortWatch, SpaceScreens), the Voice Sales Interview, MixSplit, the in-browser Text to Speech tool and the Junge Wirtschaft Horn workshop link to their notes in `blog/`. Voice Sales Interview uses cloud models (ElevenLabs, TypeSafe), and its card says so.
 - `deck.js`: the hero card deck. Swipe or drag the front card, use the arrow buttons or ←/→; a click without a drag opens the card. Hidden cards stay inside the page width; reduced motion turns the animation off.
 - `styles.css`: monochrome palette, serif headings, responsive layouts and grayscale image presentation. Original bundled image files retain their colour, which is revealed on card hover and keyboard focus.
 - `script.js`: accessible Everything / Videos / Posts filtering, and an optional hero introduction link.
@@ -52,6 +52,6 @@ To update ConsentKit: `npm run build` in the CookieBanner repo, then copy `dist/
 
 For webcam use, print `sao/marker.svg` and keep it fixed in view. Place windows near the marker and pin their centers to the marker plane. Tracking loss hides the pinned cards until reacquisition or exit. `sao/aruco.js` combines cv.js and aruco.js from js-aruco 0.1.0 with ES module exports (MIT license included). The camera and marker computations are local.
 
-With any article open, use Beiträge to return to the menu. Hold the index finger over text to focus, move vertically to scroll, then curl the finger to reset. Dwell on or click a title bar, then pinch within 5.5 seconds to drag. Native blog videos play in the reader.
+With any article open, use Beiträge to return to the menu. Hold one index finger over the text to focus. Move index and middle fingers together to scroll the focused article and fold the middle finger to stop. See `blog/gesture-reader/` for the walkthrough. Dwell on or click a title bar, then pinch within 5.5 seconds to drag. Native blog videos play in the reader.
 
 The camera is opt-in. MediaPipe Tasks Vision (jsDelivr) and the Google-hosted hand model load only on camera start. Video stays on device. No account or camera is required for mouse or touch use.

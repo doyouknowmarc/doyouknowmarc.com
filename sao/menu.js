@@ -59,6 +59,7 @@ const sections=[
     ['map','Live-Untertitel','talking-on-top-benchmarks'],
     ['player','KI im Verkauf','voice-sales-interview']]],
   ['map','Tools & Workshops',[
+    ['star','Lesen mit Gesten','gesture-reader'],
     ['chat','Transkripta','transkripta'],
     ['gear','PortWatch','portwatch'],
     ['map','SpaceScreens','spacescreens'],
@@ -115,7 +116,7 @@ function help(show){
 $('#help').onclick=()=>help(true)
 $('#ok').onclick=()=>help(false)
 function hint(){
-  $('#hint').textContent=menu.hidden && cards.size ? (stream?'Auf Text zeigen zum Scrollen · Leiste fokussieren zum Greifen':'An der Leiste ziehen zum Verschieben') : stream ? (menu.hidden?'Mit dem Zeigefinger nach unten wischen':'Zum Auswählen kurz auf ein Feld zeigen') : ''
+  $('#hint').textContent=menu.hidden && cards.size ? (stream?'1 Finger zum Auswählen · 2 zum Scrollen':'An der Leiste ziehen zum Verschieben') : stream ? (menu.hidden?'Mit dem Zeigefinger nach unten wischen':'Zum Auswählen kurz auf ein Feld zeigen') : ''
 }
 function display(show){
   resetInteraction()
@@ -163,7 +164,7 @@ async function loadTracker(){
 }
 const swipe=swipeDetector()
 let target,since=0,pos,blocked=0,lastFrame=-1,frame
-let armed,armTimer,reading,originY,originScroll,baseline
+let armed,armTimer,reading,originY,originScroll,baseline,twoSince=null
 function disarm(){
   clearTimeout(armTimer)
   armed?.classList.remove('armed')
@@ -171,6 +172,7 @@ function disarm(){
 }
 function resetReading(){
   reading?.closest('.reader')?.classList.remove('reading')
+  twoSince=null
   reading=null
 }
 function resetInteraction(){
@@ -214,10 +216,6 @@ function aim(b,time){
   if(b.matches('.paper')){
     const card=b.closest('.reader')
     front(card)
-    reading=b
-    originY=pos.y
-    originScroll=b.scrollTop
-    card.classList.add('reading')
     disarm()
   }else if(b.matches('.handle')){
     arm(b.closest('.reader'))
@@ -240,20 +238,6 @@ function track(point,time){
     display(menu.hidden)
     return
   }
-  // Lock to the selected document during a stroke, even across a button or the edge.
-  if(reading){
-    const r=reading.getBoundingClientRect()
-    if(pos.x<r.left-24||pos.x>r.right+24||reading.closest('.away')){
-      resetReading()
-      aim(null,time)
-      return
-    }
-    const dy=originY-pos.y
-    const distance=Math.max(0,Math.abs(dy)-9)
-    reading.scrollTop=originScroll+Math.sign(dy)*distance*1.65
-    cursor.style.setProperty('--progress','360deg')
-    return
-  }
   const el=document.elementFromPoint(pos.x,pos.y)
   let b=el?.closest('button:enabled')
   if(!b && !el?.closest('button,a,video')){
@@ -262,6 +246,32 @@ function track(point,time){
   }
   if(armed && b?.matches('.paper'))b=null
   aim(b?.id==='camera'||b?.id==='room'?null:b,time)
+}
+// Scroll the focused card even if the fingers cross another window.
+function scrollFocused(point,time){
+  swipe(null,time,innerHeight)
+  aim(null,time)
+  cursor.hidden=false
+  if(twoSince===null){
+    twoSince=time
+    pos=point
+  }
+  pos={x:pos.x*.55+point.x*.45,y:pos.y*.55+point.y*.45}
+  cursor.style.left=pos.x+'px'
+  cursor.style.top=pos.y+'px'
+  if(time<blocked || time-twoSince<90 || !menu.hidden || !$('aside').hidden)return
+  const body=$('.reader.front:not(.away) .paper')
+  if(!body)return
+  if(!reading){
+    disarm()
+    reading=body
+    originY=pos.y
+    originScroll=body.scrollTop
+    body.closest('.reader').classList.add('reading')
+  }
+  const dy=originY-pos.y
+  body.scrollTop=originScroll+Math.sign(dy)*Math.max(0,Math.abs(dy)-8)*1.65
+  cursor.style.setProperty('--progress','360deg')
 }
 let pinched=false,dragging=false,lostAt=0
 function processHand(lm,time){
@@ -304,6 +314,12 @@ function processHand(lm,time){
     pinched=dragging=false
   }
   cursor.classList.remove('holding')
+  if(pose.scrollPoint)return scrollFocused(pose.scrollPoint,time)
+  if(twoSince!==null){
+    resetReading()
+    pos=null
+    blocked=Math.max(blocked,time+220)
+  }
   track(pose.tip,time)
 }
 function tick(){

@@ -33,5 +33,13 @@ export function handPose(lm, vw, vh, w, h, wasClosed) {
   const scale = Math.max(w/vw,h/vh)
   const center = {x:w/2+(.5-(lm[4].x+lm[8].x)/2)*vw*scale,
                   y:h/2+((lm[4].y+lm[8].y)/2-.5)*vh*scale}
-  return {closed, center, tip:fingertip(lm,vw,vh,w,h)}
+  const tip=fingertip(lm,vw,vh,w,h)
+  const extended=i=>dist(i,0)>dist(i-2,0)*1.1 && dist(i,i-3)>dist(i-2,i-3)*1.4
+  // A relaxed thumb is fine. Exclude an open palm and any active pinch.
+  const two=tip && !closed && extended(12) && !extended(16) && !extended(20)
+  const scrollPoint=two ? {
+    x:w/2+(.5-(lm[8].x+lm[12].x)/2)*vw*scale,
+    y:h/2+((lm[8].y+lm[12].y)/2-.5)*vh*scale
+  } : null
+  return {closed,center,tip,scrollPoint}
 }

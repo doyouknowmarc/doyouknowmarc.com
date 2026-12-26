@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>I built a blog you can scroll with two fingers in the air — Marc Kroll</title>
+  <meta name="description" content="Point at a post, scroll with two fingers and pinch to move it. I turned the hand tracking from my browser game into a way to read this site.">
+  <meta name="author" content="Marc Kroll">
+  <link rel="canonical" href="https://doyouknowmarc.com/blog/gesture-reader/">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://doyouknowmarc.com/blog/gesture-reader/">
+  <meta property="og:title" content="I built a blog you can scroll with two fingers in the air">
+  <meta property="og:description" content="Point at a post, scroll with two fingers and pinch to move it. I turned the hand tracking from my browser game into a way to read this site.">
+  <meta property="og:image" content="https://doyouknowmarc.com/blog/gesture-reader/desk.jpg">
+  <meta property="og:image:alt" content="Two floating articles about Nocturne and MixSplit sit side by side above the clouds.">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "I built a blog you can scroll with two fingers in the air", "description": "Point at a post, scroll with two fingers and pinch to move it. I turned the hand tracking from my browser game into a way to read this site.", "url": "https://doyouknowmarc.com/blog/gesture-reader/", "image": "https://doyouknowmarc.com/blog/gesture-reader/desk.jpg", "datePublished": "2026-12-26", "author": {"@type": "Person", "name": "Marc Kroll", "url": "https://doyouknowmarc.com/"}}</script>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="../../favicon.ico" sizes="48x48">
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+  <link rel="stylesheet" href="../../styles.css">
+  <link rel="stylesheet" href="../build-notes.css">
+  <script type="module" src="../../assets/consent/dykm-consent.js"></script>
+  <style>.build-note h1{text-wrap:balance}</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="header wrap"><a href="../../" class="wordmark" aria-label="Marc Kroll home">marc<span>.</span></a><nav aria-label="Main navigation"><a href="../../about/">About</a><a href="../../#work">Projects</a><a href="../../#watch">Watch &amp; read</a><a href="../../#community">Speaking &amp; workshops</a></nav><a class="button button-small" href="https://www.linkedin.com/in/doyouknowmarc/">Let’s connect ↗</a></header>
+<main id="main" class="wrap">
+<article class="build-note">
+  <p class="eyebrow">BUILDING IN PUBLIC · NOTES</p>
+  <h1>I built a blog you can scroll with two fingers in the air</h1>
+  <p class="dek">Point at a post, scroll with two fingers and pinch to move it. I turned the hand tracking from my browser game into a way to read this site.</p>
+  <p class="byline"><time datetime="2026-12-26">26 December 2026</time> · Marc Kroll · Browser experiment</p>
+  <p class="post-actions"><a class="button" href="../../sao/">Open the reader ↗</a><span>German controls · Camera optional</span></p>
+  <p>The first version had a problem. I’d get halfway through a paragraph, move my index finger down to keep reading and open the menu right over the sentence.</p>
+  <p>I’d borrowed the hand tracking from <a href="https://runenklinge.doyouknowmarc.com/">Runenklinge</a>, a game I built where you slice glowing orbs with your finger. For the blog I wanted a menu like the one in <em>Sword Art Online</em>. Swipe down, pick an article and leave it floating in front of you. The trouble was that I’d given the same motion two jobs.</p>
+  <figure class="figure-wide">
+    <a href="../../sao/"><img src="desk.jpg" width="1440" height="860" alt="Two floating articles about Nocturne and MixSplit sit side by side above the clouds."></a>
+    <figcaption>Two posts open on the reading desk. The gold border tells you which one will scroll. This is the view with the camera off.</figcaption>
+  </figure>
+  <h2>Try it with this post</h2>
+  <p>Click <strong>Kamera starten</strong> and allow camera access. Swipe down with one index finger, point at the map icon and hold still until the circle fills. Choose <strong>Lesen mit Gesten</strong>. You’re now reading this page inside the experiment.</p>
+  <p>Raise your index and middle fingers together, keeping the others curled. Move both fingers up to pull the next paragraph into view. Fold your middle finger to stop, bring your hand back down and repeat.</p>
+  <p>To open a second post, point at <strong>Beiträge</strong>. Once a window is open, a downward swipe can’t summon the menu anymore. Hold one finger over either article to give it the gold border. Then two fingers scroll just that article, even if your hand crosses the other window.</p>
+  <h2>Why the title bar turns blue</h2>
+  <p>Try touching your thumb to your index finger. Watch how far your fingertip moves just to make the pinch. That’s enough to miss a narrow title bar. So I split the move in two. First point at the bar until it turns blue. Now you have a few seconds to pinch anywhere, drag the window and let go.</p>
+  <h2>Leave a post on the wall</h2>
+  <p>Open <strong>Raum</strong> to try the two ways of placing a window. With a webcam, put <a href="../../sao/marker.svg">this square marker</a> on the wall, keep it in view and choose <strong>Anheften</strong>. If you cover the square, the article disappears until the camera finds it again.</p>
+  <p>On a device with compatible WebXR support, use touch to aim at a surface and place the article without a marker. The center stays put while the text faces you. Both modes last for the current session.</p>
+  <p>Camera frames stay in your browser. Starting the camera downloads MediaPipe and its hand model from jsDelivr and Google. You can also leave the camera off, open two articles with a mouse and drag them by their title bars.</p>
+  <p class="post-actions"><a class="button" href="../../sao/">Try the reading desk ↗</a></p>
+</article>
+</main>
+<footer class="footer wrap"><a class="wordmark" href="../../">marc.</a><p>Marc Kroll · Vienna · German &amp; English</p><div><a href="https://www.linkedin.com/in/doyouknowmarc/" rel="me">LinkedIn ↗</a><a href="https://github.com/doyouknowmarc" rel="me">GitHub ↗</a><a href="https://www.youtube.com/@doyouknowmarc" rel="me">YouTube ↗</a><a href="../../imprint/">Imprint</a><a href="../../privacy/">Privacy</a><button class="linklike" type="button" data-ck-footer-link>Privacy settings</button></div></footer>
+</body>
+</html>
