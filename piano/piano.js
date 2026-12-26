@@ -180,6 +180,7 @@ function light(n){
 }
 function release(id){
  const v=held.get(id);if(!v)return
+ endHold(id)
  held.delete(id);v.off()
  if(mode===4&&!chord.timer)checkChord()
  if(held.has('pair-'+id))release('pair-'+id)
@@ -201,7 +202,7 @@ function press(id,n){
   if(group[1])strike('pair-'+id,group[1])
  }else strike(id,n)
  if(mode===4){checkChord();return}
- if(run){judge(n);return}
+ if(run){judge(n,id);return}
  if(!mode)return
  if(mode===1){
   if(!remaining().includes(n))return
@@ -394,7 +395,7 @@ $('fall').onclick=()=>fallOptions()
 function fallOptions(hand=''){
  if(playing){stop();update()}
  choose(L("Falling notes","Fallende Noten"),[
- L("Wait for me<small>The notes stop at the line. Play the highlighted keys together or one at a time.</small>","Auf mich warten<small>Die Balken halten an der Linie. Spiele alle markierten Tasten, zusammen oder nacheinander. Ohne Zeitdruck.</small>"),
+ L("Wait for me<small>The notes stop at the line. Hold long notes until the bar runs out.</small>","Auf mich warten<small>Die Balken halten an der Linie. Halte lange Töne, bis der Balken verschwindet.</small>"),
  L("Current tempo · ","Aktuelles Tempo · ")+bpm+L(" BPM<small>Play as the notes reach the line. Press ▶ to resume after a pause.</small>"," BPM<small>Spiele alle Tasten, wenn die Balken die leuchtende Linie erreichen. ▶ setzt eine pausierte Übung fort.</small>"),
  L("Start slowly · ","Langsam starten · ")+Math.max(40,Math.round(bpm*.65))+L(" BPM<small>Give yourself more time. Adjust the tempo using BPM.</small>"," BPM<small>Mehr Zeit für jeden Ton. Passe das Tempo später über BPM an.</small>")
  ],-1,i=>{
@@ -413,6 +414,7 @@ function fallOptions(hand=''){
   }
   pick.append(b)
  }
+ pick.insertAdjacentHTML('beforeend','<small>'+L('Hold notes ≥ 0.4 s until the bar runs out. 40% for the strike, 60% for duration.','Töne ab 0,4 s halten, bis der Balken aufgebraucht ist. 40 % für den Anschlag, 60 % für die Dauer.')+'</small>')
  $('options').prepend(pick)
 }
 $('lesson').onclick=()=>{

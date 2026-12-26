@@ -98,19 +98,25 @@ function reduceMidi(file,chosen){
   const at=Math.round(n.ticks*4/ppq)/4
   if(!Number.isFinite(at)||at<0||at>10000||n.midi<21||n.midi>108)continue
   const g=groups.get(at)||[]
-  g.push(n.midi);groups.set(at,g)
+  g.push(n);groups.set(at,g)
  }
  const beats=[...groups.keys()].sort((a,b)=>a-b)
  if(beats.length<2||beats.length>4096)throw Error()
  const events=beats.map((beat,i)=>{
-  const group=groups.get(beat).sort((a,b)=>a-b)
-  let high=group.at(-1),low=group[0]
+  const group=groups.get(beat).sort((a,b)=>a.midi-b.midi)
+  let high=group.at(-1).midi,low=group[0].midi
+  const chord=high!==low
+  const duration=n=>Math.max(1/16,Math.min(64,n.durationTicks/ppq))
+  const right=duration(group.at(-1)),left=chord?duration(group[0]):null
   while(high>79)high-=12
   while(high<60)high+=12
   low=48+low%12
-  const d=i+1<beats.length?beats[i+1]-beat:1
-  return [high,d,beat-beats[0],group.length>1&&group[0]!==group.at(-1)?low:null]
+  const d=i+1<beats.length?beats[i+1]-beat:Math.max(right,left)
+  return [high,d,beat-beats[0],chord?low:null,right,left]
  })
+ // Keep a sustained voice that outlasts the final attack in the other hand.
+ const last=events.at(-1)
+ for(const s of events)last[1]=Math.max(last[1],s[2]+Math.max(s[4],s[5])-last[2])
  return events
 }
 function lessonData(file,tracks=file.tracks.filter(t=>!t.instrument.percussion&&t.notes.length)){

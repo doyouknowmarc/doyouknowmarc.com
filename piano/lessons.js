@@ -79,7 +79,7 @@ function arrange(melody,song){
   const solo=melody.filter(s=>s[0])
   return solo.map((s,i)=>[s[0],(solo[i+1]?.[2]??s[2]+s[4])-s[2],s[2],null,s[4],null,s[6],[]])
  }
- if(Array.isArray(songs[song][3]))return both?melody:melody.map(([n,d,t])=>[n,d,t])
+ if(Array.isArray(songs[song][3]))return both?melody:melody.map(([n,d,t,,length])=>[n,d,t,null,length])
  if(!both)return melody
  const end=melody.at(-1)[2]+melody.at(-1)[1]
  const events=new Map(melody.map(([n,d,t])=>[t,[n,d,t,null,d]]))
@@ -163,11 +163,13 @@ function beatAt(now=performance.now()){
 }
 function pauseRun(){
  if(!run||run.paused)return
- if(index>=endStep()&&!segment)return scorePanel()
+ if(index>=endStep()&&!segment&&!run.holds.size)return scorePanel()
+ for(const h of run.holds.values())h.elapsed=holdTime(h)
  freezeAudio();run.beat=beatAt();run.paused=true;cancelAnimationFrame(run.frame)
  feedback(L("Paused · ▶","Pausiert · ▶"),false);update()
 }
 function resumeRun(){
+ for(const h of run.holds.values())h.start=performance.now()
  run.paused=false;thawAudio();run.anchor=performance.now();run.messageUntil=0
  update();fallFrame()
 }
@@ -213,7 +215,7 @@ function startRun(from=0,wait=false,hand=''){
  mode=3;index=from;octave=0;if(label!==3)label=0
  document.body.classList.add('training')
  $('stats').hidden=false
- run={wait,hand,anchor:performance.now(),beat:track[from][2]-approach*bpm/60,from,paused:false,hits:0,perfect:0,misses:0,streak:0,best:0,wrong:0,tiles:new Map(),messageUntil:0}
+ run={wait,hand,anchor:performance.now(),beat:track[from][2]-approach*bpm/60,from,paused:false,hits:0,perfect:0,misses:0,streak:0,best:0,wrong:0,tiles:new Map(),holds:new Map(),pending:null,credit:0,shortened:0,durationScore:0,durationCount:0,early:0,late:0,messageUntil:0}
  run.count=track.slice(from,endStep()).filter(step=>assigned(step).length).length
  if(metronome)tick()
  draw()
@@ -229,12 +231,105 @@ function margin(i){
  const gap=Math.min(track[i][1],track[i-1]?.[1]||1)*60000/bpm
  return Math.min(215,gap*.47)
 }
-function advance(hit){
- if(hit===true){
+// A physical key owns its hold even after the next step starts. In wait mode
+// the music can stop at the next onset, so holds need their own beat clock.
+function durationFor(i,n){
+ const s=track[i]
+ let length=s[n<60?5:4]??s[1]
+ const end=segment?.b??total
+ length=Math.min(length,end-s[2])
+ for(let j=i+1;j<endStep()&&track[j][2]<s[2]+length;j++){
+  if(track[j][0]===n||track[j][3]===n)return track[j][2]-s[2]
+ }
+ return length
+}
+function holdTime(h,now=performance.now()){
+ return h.elapsed+(run.paused?0:(now-h.start)*bpm/60000)
+}
+function registerNote(id,n,perfect){
+ const step=run.pending??={long:0,open:0,quality:0,perfect:true,done:false}
+ step.perfect&&=perfect
+ const length=durationFor(index,n)
+ if(length*60000/bpm<400)return
+ step.long++;step.open++
+ const tile=run.tiles.get(index+'-'+n)??document.createElement('span')
+ run.tiles.delete(index+'-'+n)
+ tile.className='tile holding'+(n<60?' bass':!white(n)?' sharp':'')
+ tile.style.transform='translateX(-50%)'
+ tile.textContent=keyName(n)
+ $('roll').append(tile)
+ const h={n,step,length,start:performance.now(),elapsed:0,tile}
+ run.holds.set(id,h)
+ renderHold(h,0)
+}
+function renderHold(h,t){
+ const {tile,n,length}=h,k=keys[n],area=$('roll')
+ if(!tile.isConnected)area.append(tile)
+ const left=Math.max(0,1-t/length)
+ const height=area.clientHeight
+ const speed=height/Math.min(approach,height*60/bpm/46)
+ tile.style.left=(k.offsetLeft+k.offsetWidth/2)+'px'
+ tile.style.width=Math.max(11,Math.min(54,k.offsetWidth*.85))+'px'
+ tile.style.height=Math.max(4,left*Math.min(height*.68,length*60/bpm*speed-6))+'px'
+ tile.style.setProperty('--filled',(1-left)*100+'%')
+ tile.classList.toggle('release',t>=length)
+}
+function finishStep(step){
+ if(!step.done||step.open||step.missed)return
+ const quality=step.long?step.quality/step.long:1
+ run.credit+=.4+.6*quality
+ if(quality>=.9999){
   run.hits++;run.streak++;run.best=Math.max(run.best,run.streak)
+  if(step.perfect&&!run.wait)run.perfect++
+ }else{run.shortened++;run.streak=0}
+}
+function endHold(id,now=performance.now()){
+ const h=run?.holds.get(id)
+ if(!h)return
+ const t=holdTime(h,now),error=t-h.length
+ const tolerance=Math.min(h.length*.16,.115*bpm/60)
+ const quality=Math.max(0,1-Math.max(0,Math.abs(error)-tolerance)/(h.length-tolerance))
+ h.step.open--;h.step.quality+=quality
+ run.durationScore+=quality;run.durationCount++
+ if(quality<1){
+  if(error<0)run.early++;else run.late++
+  run.streak=0
+ }
+ run.holds.delete(id);h.tile.remove()
+ finishStep(h.step)
+ feedback(quality===1?L('Held!','Gehalten!'):error<0?L('Too short','Zu kurz'):L('Too long','Zu lang'),quality===1)
+}
+function updateHolds(now){
+ for(const [id,h] of run.holds){
+  const t=holdTime(h,now)
+  if(t>=h.length){
+   // End the sounding note at the target, but still measure the key-up.
+   const v=held.get(id)
+   if(v&&!h.damped&&!sustain&&!spacePedal){
+    v.stop();v.stop=()=>{};h.damped=true
+   }
+   if(t-h.length>=Math.min(.55*bpm/60,h.length)){
+    endHold(id,now)
+    continue
+   }
+  }
+  renderHold(h,t)
+ }
+}
+function rating(){
+ const attempts=run.hits+run.shortened+run.misses+run.wrong
+ return attempts?Math.round(100*run.credit/attempts):0
+}
+function advance(hit){
+ const step=run.pending
+ if(hit===true){
+  step.done=true
+  finishStep(step)
  }else if(hit===false){
+  if(step)step.missed=true
   run.misses++;run.streak=0;feedback(L("Missed","Verpasst"),false)
  }
+ run.pending=null
  for(const n of pitches(track[index]))removeTile(index,n)
  collected.clear()
  index++
@@ -262,7 +357,7 @@ function expire(beat){
   advance(false)
  }
 }
-function judge(n){
+function judge(n,id){
  if(!run||run.paused)return
  const beat=beatAt()
  expire(beat)
@@ -277,6 +372,8 @@ function judge(n){
   return
  }
  accompany()
+ const perfect=Math.abs(delta)<=Math.min(85,margin(index)*.6)
+ registerNote(id,n,perfect)
  collected.add(n)
  removeTile(index,n)
  if(remaining().length){
@@ -285,22 +382,24 @@ function judge(n){
  }
  if(run.wait){
   run.beat=at;run.anchor=performance.now()
-  feedback(L("Correct!","Richtig!"),true)
+  if(!run.pending.open)feedback(L("Correct!","Richtig!"),true)
+  else run.messageUntil=0
   advance(true)
   return
  }
- const perfect=Math.abs(delta)<=Math.min(85,margin(index)*.6)
- if(perfect)run.perfect++
- feedback(perfect?L("Perfect!","Perfekt!"):delta<0?L("Good · early","Gut · etwas früh"):L("Good · late","Gut · etwas spät"),true)
+ if(run.pending.open)run.messageUntil=0
+ else feedback(perfect?L("Perfect!","Perfekt!"):delta<0?L("Good · early","Gut · etwas früh"):L("Good · late","Gut · etwas spät"),true)
  advance(true)
 }
 function scorePanel(){
- const {hits,perfect,misses,best,wrong,from,wait,hand}=run
+ const {hits,perfect,misses,best,wrong,from,wait,hand,shortened,durationCount,durationScore,early,late}=run
+ const accuracy=rating()
  exitRun();update()
- const accuracy=hits+misses?Math.round(100*hits/(hits+misses+wrong)):0
  panel(L("Your results","Dein Ergebnis"),`<div class="summary"><strong>${accuracy} %</strong>
- <p>${hits}${L(' of ',' von ')}${hits+misses}${L(' steps complete',' Schritten geschafft')}</p>
+ <p>${hits}${L(' of ',' von ')}${hits+misses+shortened}${L(' steps complete',' Schritten geschafft')}</p>
  <small>${wait?'':perfect+L(" perfect · "," perfekt · ")+misses+L(" missed · "," verpasst · ")}${wrong}${L(' wrong keys',' Fehlanschläge')}</small>
+ ${durationCount?`<p>${L('Hold accuracy','Haltedauer')} · ${Math.round(100*durationScore/durationCount)} %</p>
+ <small>${early}${L(' too short · ',' zu kurz · ')}${late}${L(' too long',' zu lang')}</small>`:''}
  <p>${L('Best streak','Beste Serie:')} ${best}</p></div>
  <button id="again" aria-pressed="true">${L('Try again ·','Noch einmal ·')} ${bpm} BPM</button>
  <button id="slower" ${bpm<=40?'disabled':''}>${L('Retry slower ·','Langsamer üben ·')} ${Math.max(40,Math.round(bpm*.8))} BPM</button>`)
@@ -318,8 +417,13 @@ function scorePanel(){
 function fallFrame(){
  const now=performance.now(),beat=beatAt(now)
  expire(beat)
- if(index>=endStep()){
-  if(segment)return repeatPractice()
+ updateHolds(now)
+ const finished=index>=endStep()
+ if(finished&&!run.holds.size){
+  if(segment){
+   feedback(L('Round ','Runde ')+round+' · '+rating()+' %',true)
+   return repeatPractice()
+  }
   if(held.has('partner')){
    run.frame=requestAnimationFrame(fallFrame)
    return
@@ -334,12 +438,25 @@ function fallFrame(){
  const height=area.clientHeight
  const lead=Math.min(approach,height*rate/46)
  const speed=height/lead
- if(now>=run.messageUntil){
+ const active=[...run.holds.values()]
+ const pending=active.filter(h=>holdTime(h,now)>=h.length)
+ if(pending.length){
+  feedback(L('Release ','Loslassen ')+pending.map(h=>keyName(h.n)).join('+'),true)
+  run.messageUntil=0
+ }else if(active.length&&(finished||now>=run.messageUntil)){
+  const next=!finished&&remaining().length&&(track[index][2]-beat)*rate<.18
+  $('verdict').textContent=next?L('Play ','Spiele ')+targets():L('Hold ','Halte ')+active.map(h=>keyName(h.n)).join('+')
+  $('verdict').classList.add('good')
+ }else if(!finished&&now>=run.messageUntil){
   $('verdict').classList.remove('good')
   $('verdict').textContent=remaining().length?(run.wait&&beat===track[index][2]?L("Play ","Spiele "):'')+targets():L("Piano playing …","Piano spielt …")
  }
  $('points').textContent=(segment?'↻ '+round+' · ':'')+run.hits+' / '+run.count
- $('combo').textContent=run.hand?(run.hand==='left'?L("Left","Links"):L("Right","Rechts")):run.wait?(beat===track[index][2]?L("Waiting","Wartet"):L("Practice","Üben")):L("Streak ","Serie ")+run.streak
+ if(active.length){
+  const h=active.reduce((a,b)=>a.length-holdTime(a,now)<b.length-holdTime(b,now)?a:b)
+  $('combo').textContent=Math.min(100,Math.floor(100*holdTime(h,now)/h.length))+' %'
+ }else $('combo').textContent=run.hand?(run.hand==='left'?L("Left","Links"):L("Right","Rechts")):run.wait?(beat===track[index][2]?L("Waiting","Wartet"):L("Practice","Üben")):L("Streak ","Serie ")+run.streak
+ if(finished){run.frame=requestAnimationFrame(fallFrame);return}
  const soon=(track[index][2]-beat)*rate<.18
  for(const n of remaining())keys[n].classList.toggle('target',soon)
  for(let i=index;i<endStep();i++){
@@ -351,7 +468,7 @@ function fallFrame(){
    let tile=run.tiles.get(id)
    if(!tile){
     const k=keys[n],left=n<60
-    const duration=event[left?5:4]??event[1]
+    const duration=durationFor(i,n)
     tile=document.createElement('span')
     tile.className='tile'+(left?' bass':!white(n)?' sharp':'')
     const auto=!assigned(event).includes(n)

@@ -289,3 +289,27 @@ nav{flex-wrap:wrap}
 [data-theme=lagoon] :is(#play,#lesson){background:#9df6eb;color:#092341}
 #cover[data-look=lagoon],#looks [data-look=lagoon] i{background:url(zanarkand.png) 7% center/cover}
 #looks [data-look=lagoon]{grid-column:1/-1}
+
+/* The remaining note drains into a bright point at the strike line. */
+.training #roll .tile.holding{
+ --glow:#68fff2;z-index:3;overflow:visible;padding:0;border:0;
+ background:repeating-linear-gradient(0deg,#fff3 0 2px,transparent 2px 13px),linear-gradient(#fff,var(--glow) 34%,#ffffff);
+ border-radius:8px 8px 2px 2px;box-shadow:0 0 16px var(--glow),inset 0 0 0 1px #fffd;
+ color:transparent;font-size:0
+}
+.training #roll .holding.bass{--glow:#ffc557}
+.training #roll .holding.sharp{--glow:#bc94ff}
+.training #roll .holding::before,.training #roll .holding::after{
+ content:'';position:absolute;bottom:0;left:50%;transform:translateX(-50%);pointer-events:none
+}
+.training #roll .holding::before{
+ width:calc(95% + var(--filled));height:5px;border-radius:100%;
+ background:white;box-shadow:0 0 9px 3px var(--glow),0 0 22px 6px var(--glow)
+}
+.training #roll .holding::after{
+ width:100%;height:min(100%,40px);background:radial-gradient(circle,#fff 1px,transparent 2px) center 0/9px 12px;
+ animation:absorb .36s linear infinite
+}
+@keyframes absorb{to{background-position:center 12px}}
+.training #roll .holding.release{--glow:#81ff89}
+@media(prefers-reduced-motion:reduce){.training #roll .holding::after{animation:none}}

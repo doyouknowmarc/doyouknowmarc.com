@@ -153,7 +153,8 @@ function repeatPractice(){
  run.beat=track[next][2]-.95*bpm/60
  run.anchor=performance.now()
  run.played=-1
- run.hits=run.misses=run.perfect=run.streak=run.wrong=run.messageUntil=0
+ run.hits=run.misses=run.perfect=run.streak=run.wrong=run.best=0
+ run.credit=run.shortened=run.durationScore=run.durationCount=run.early=run.late=0
  run.count=track.slice(next,endStep()).filter(step=>assigned(step).length).length
  update()
  run.frame=requestAnimationFrame(fallFrame)
