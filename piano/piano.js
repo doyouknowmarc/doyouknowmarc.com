@@ -1,5 +1,5 @@
-const $=id=>document.getElementById(id)
 translatePage()
+$('anime').onclick=animeMenu
 $('chords').onclick=chordMenu
 $('loop').onclick=loopPanel
 const paths={
@@ -99,7 +99,7 @@ $('sound').onclick=()=>choose('Instrument',instruments,sound,i=>{
 let octave=0,label=0,keys={},bindings={},count
 const white=n=>!notes[n%12].includes('♯')
 const layouts=[L("Computer keys","Computertasten"),L("Note names","Notennamen"),L("Hide labels","Ohne Beschriftung"),L("All 88 keys","Alle 88 Tasten")]
-$('labels').onclick=()=>choose(L("Keys","Tastenansicht"),[...layouts,L('Keyboard · ','Tastatur · ')+layout],label,i=>{if(i===4)return editKeys();label=i;draw()})
+$('labels').onclick=()=>choose(L("Keys","Tastenansicht"),[...layouts,L('Keyboard · ','Tastatur · ')+layoutName(layout)],label,i=>{if(i===4)return editKeys();label=i;draw()})
 $('solo').onclick=()=>setHands(false)
 $('duet').onclick=()=>setHands(true)
 function keyName(n){
@@ -114,7 +114,7 @@ function draw(){
  if(run){run.tiles.clear();$('roll').replaceChildren()}
  if(mode||both)octave=0
  releaseAll();keys={};bindings={};$('keys').replaceChildren()
- count=label===3?52:both?(innerWidth<700?26:36):innerWidth<600?8:innerWidth<950?15:22
+ count=label===3||(layout==='Free'&&Object.keys(mappings.Free||{}).some(n=>mappings.Free[n]&&(+n<48||+n>84)))?52:both?(innerWidth<700?26:36):innerWidth<600?8:innerWidth<950?15:22
  if(mode===4&&!both&&count<15)count=15
  if(count<22&&octave===0){
   const high=Math.max(...track.map(t=>t[0]))
@@ -124,15 +124,7 @@ function draw(){
  let start=count===52?21:both?36:(count===22?48:60)+12*octave
  start=Math.max(21,Math.min(start,108-(count-1)/7*12))
  let pos=0
- const letters=layout==='QWERTZ'?'awsedftgzhujkolpöä,.':"awsedftgyhujkolp;',."
- for(let j=0;j<letters.length;j++)bindings[letters[j]]=60+12*octave+j
- if(both){
-  const natural=[0,2,4,5,7,9,11]
-  natural.forEach((v,i)=>{bindings[i+1]=36+v})
-  bindings['8']=56
- }
- if(count===22||both)Array.from(letters.includes('z')?'yxcvbnm':'zxcvbnm').forEach((k,i)=>bindings[k]=(both?48:start)+[0,2,4,5,7,9,11][i])
- customize()
+ bindings=mapKeys()
  for(let n=start;pos<count;n++){
   let black=!white(n),k=document.createElement('button')
   k.className='key'+(black?' dark':'')+(both&&n<60?' bass':'');k.dataset.n=n;k.ariaLabel=note(n)
@@ -216,10 +208,11 @@ $('keys').onlostpointercapture=e=>{pointers.delete(e.pointerId);release(e.pointe
 $('keys').oncontextmenu=e=>e.preventDefault()
 window.onkeydown=e=>{
  if(dialog.open||e.altKey||e.ctrlKey||e.metaKey)return
- if(e.key==='Escape'){stop();exitRun();mode=0;draw();return}
+ if(e.key==='Escape'){closeVideo();stop();exitRun();mode=0;draw();return}
  if(e.code==='Space'){e.preventDefault();spacePedal=true;$('sustain').setAttribute('aria-pressed',true);return}
  let n=bindings[e.key.toLowerCase()]
- if(!keys[n]&&mode!==2)n=null
+ if(layout==='AZERTY'&&!n&&/^Digit[1-9]$/.test(e.code))n=bindings["&é\"'(-è_ç"[Number(e.code[5])-1]]
+ if(layout!=='Free'&&!keys[n]&&mode!==2)n=null
  if(mode===2&&e.key.length===1)n=60
  if(n){e.preventDefault();if(!e.repeat)press(e.code,n)}
 
@@ -233,6 +226,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseRun()}
 window.onblur=()=>{liftPedal();pauseRun();releaseAll();pointers.clear()}
 let current=0,index=0,mode=0,playing=false,track,bpm,total,timer,metronome
 function loadSong(i){
+ closeVideo()
  stop();exitRun();mode=0;index=0;current=i;segment=null;round=1
  let [title,composer,speed,score,,look]=songs[i]
  if(look)visuals.select(look)
@@ -298,7 +292,7 @@ function step(){
 $('play').onclick=()=>{
  if(run)return run.paused?resumeRun():pauseRun()
  if(playing){stop();update();return}
- mode=0;index=inRange(index)
+ closeVideo();mode=0;index=inRange(index)
  if(octave){octave=0;draw()}
  playing=true;step()
 }
@@ -317,6 +311,13 @@ $('songs').onclick=()=>{
   ...order.map(i=>{const [title,composer,,,level]=songs[i];return title+'<small>'+composer+' · '+level+'</small>'}),
   L('+ Custom melody<small>Enter notes and practice</small>','+ Eigene Melodie<small>Noten eingeben und üben</small>')
  ],order.indexOf(current),i=>i===songs.length?customSong():loadSong(order[i]))
+ const extras=document.createElement('div')
+ extras.className='row'
+ extras.innerHTML='<button id="openings">♫ Anime</button><button id="importMidi">+ MIDI</button>'
+ $('options').prepend(extras)
+ $('openings').onclick=animeMenu
+ $('importMidi').onclick=()=>midiPanel()
+
 }
 $('fall').onclick=()=>fallOptions()
 function fallOptions(hand=''){
@@ -354,7 +355,7 @@ $('lesson').onclick=()=>{
  L("Practice right hand<small>You play the melody. The piano plays the bass.</small>","Rechts üben<small>Du spielst die Melodie, das Piano übernimmt den Bass.</small>")
  ],-1,i=>{
   if(i>=2)return fallOptions(['','','','left','right'][i])
-  stop();index=inRange(index);mode=i+1;octave=0;if(label!==3)label=0;draw()
+  closeVideo();stop();index=inRange(index);mode=i+1;octave=0;if(label!==3)label=0;draw()
  })
 }
 function clickBeat(){
@@ -382,7 +383,7 @@ $('tempo').onclick=()=>{
 $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
 if(!document.fullscreenEnabled)$('full').hidden=true
 $('help').onclick=()=>panel(L('How to play','So spielst du'),`
-<p>${L('Play with a mouse, touch or your keyboard. Under Keys, choose QWERTZ or QWERTY and assign your own keys.','Spiele mit Maus, Touch oder Tastatur. Unter Tasten kannst du QWERTZ oder QWERTY wählen und Tasten neu belegen.')}</p>
+<p>${L('Play with a mouse, touch or your keyboard. Under Keys, open Keyboard to choose QWERTZ, QWERTY, AZERTY or Free bind.','Spiele mit Maus, Touch oder Tastatur. Unter Tasten → Tastatur findest du QWERTZ, QWERTY, AZERTY und Frei belegen.')}</p>
 <p>${L('Hold Space for the sustain pedal. Click Sustain to latch it. Esc stops practice or playback.','Halte die Leertaste für das Haltepedal. Klicke auf Sustain zum Einrasten. Esc beendet die Übung oder Wiedergabe.')}</p>
 <p>${L('Select a song and press ▶ to listen. Use Loop to repeat a section. Falling notes lets you play in time or wait for the right key. Pick Left or Right to practice with automatic accompaniment.','Wähle ein Lied und drücke ▶ zum Anhören. Mit Loop wiederholst du einen Abschnitt. Bei Fallende Noten übst du im Takt oder im eigenen Tempo. Wähle Links oder Rechts für automatische Begleitung.')}</p>
 <p>${L('Gold is the left hand. Blue and violet are the right hand. Faded notes marked ♪ play automatically. Choose Chords to practice holding several notes together.','Gold steht für links, Blau und Violett für rechts. Blasse Noten mit ♪ spielt das Piano. Unter Akkorde übst du mehrere Töne gleichzeitig.')}</p>

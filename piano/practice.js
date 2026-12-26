@@ -1,3 +1,4 @@
+const $=id=>document.getElementById(id)
 function pref(key,fallback){
  try{return JSON.parse(localStorage.getItem('nocturne-'+key))??fallback}catch{return fallback}
 }
@@ -19,37 +20,69 @@ function translatePage(){
  $('lang').textContent=L('DE','EN')
  $('lang').onclick=()=>{savePref('language',L('de','en'));location.reload()}
 }
-let layout=pref('layout','QWERTZ'),edits=pref('mapping',{}),capture=null
-function customize(){
- for(const [pitch,key] of Object.entries(edits)){
-  for(const [letter,n] of Object.entries(bindings))if(n===+pitch+12*octave)delete bindings[letter]
-  if(key)bindings[key]=+pitch+12*octave
+const profiles=['QWERTZ','QWERTY','AZERTY','Free']
+let layout=pref('layout','QWERTZ'),capture=null
+if(!profiles.includes(layout))layout='QWERTZ'
+const mappings=pref('profiles',{[layout]:pref('mapping',{})})
+function layoutName(id){return id==='Free'?L('Free bind','Frei belegen'):id}
+function mapKeys(){
+ const presets={
+  QWERTZ:['awsedftgzhujkolpöä,.','yxcvbnm','12345678'],
+  QWERTY:["awsedftgyhujkolp;',.",'zxcvbnm','12345678'],
+  AZERTY:['qzsedftgyhujkolpmù;:','wxcvbn,',"&é\"'(-è_"]
  }
+ const shift=layout==='Free'?0:12*octave
+ const keyMap={}
+ if(presets[layout]){
+  const [upper,lower,digits]=presets[layout]
+  Array.from(upper).forEach((k,i)=>keyMap[k]=60+shift+i)
+  const natural=[0,2,4,5,7,9,11]
+  Array.from(lower).forEach((k,i)=>keyMap[k]=48+shift+natural[i])
+  Array.from(layout==='AZERTY'?'riça':'ri90').forEach((k,i)=>keyMap[k]=[49,51,54,58][i]+shift)
+  Array.from(digits).forEach((k,i)=>keyMap[k]=i===7?56+shift:36+shift+natural[i])
+ }
+ const changes=mappings[layout]||{}
+ for(const [k,n] of Object.entries(keyMap))if(Object.hasOwn(changes,n-shift))delete keyMap[k]
+ for(const [n,k] of Object.entries(changes))if(k)keyMap[k]=Number(n)+shift
+ return keyMap
 }
 function editKeys(){
  panel(L('Keyboard','Tastatur'),`
-  <div class="row"><button id="qz">QWERTZ</button><button id="qy">QWERTY</button></div>
-  <p>${L('Pick a note, then press the key you want to use. Backspace clears it.','Wähle eine Note und drücke die gewünschte Taste. Die Rücktaste löscht sie.')}</p>
+  <div id="profiles"></div>
+  <p id="keyHelp"></p>
   <select id="binding" aria-label="Note"></select><button id="listen"></button>
   <small id="bindStatus" aria-live="polite"></small>
-  <button id="resetMap">${L('Reset bindings','Belegung zurücksetzen')}</button>`)
+  <details><summary>${L('Current bindings','Aktuelle Belegung')}</summary><div id="mapped"></div></details>
+  <div class="row"><button id="resetMap"></button><button id="keysDone" aria-pressed="true">${L('Done','Fertig')}</button></div>`)
  const picker=$('binding')
  function refresh(pitch=60){
-  capture=null;draw()
-  picker.replaceChildren()
+  capture=null;label=0;octave=0;draw()
+  picker.replaceChildren();$('mapped').replaceChildren()
   for(let n=21;n<=108;n++){
-   const k=Object.keys(bindings).find(key=>bindings[key]===n+12*octave)
+   const k=Object.keys(bindings).find(key=>bindings[key]===n)
    picker.add(new Option(note(n)+'   ·   '+(k?.toUpperCase()||'—'),n))
+   if(k){
+    const btn=document.createElement('button')
+    btn.textContent=note(n)+' · '+k.toUpperCase()
+    btn.onclick=()=>{picker.value=n;picker.onchange()}
+    $('mapped').append(btn)
+   }
   }
   picker.value=pitch
-  $('qz').setAttribute('aria-pressed',layout==='QWERTZ')
-  $('qy').setAttribute('aria-pressed',layout==='QWERTY')
+  for(const btn of $('profiles').children)btn.setAttribute('aria-pressed',btn.dataset.profile===layout)
+  $('keyHelp').textContent=(layout==='Free'?L('Start blank. All 88 notes are available. ','Starte leer. Alle 88 Töne sind verfügbar. '):'')+L('Select a note and press a character. Backspace clears it. Each layout is saved separately.','Wähle eine Note und drücke eine Zeichentaste. Die Rücktaste löscht sie. Jedes Layout wird separat gespeichert.')
   $('listen').textContent=L('Assign a key','Taste zuweisen')
-  savePref('layout',layout);savePref('mapping',edits)
+  $('resetMap').textContent=layout==='Free'?L('Clear all','Alle löschen'):L('Reset layout','Zurücksetzen')
+  savePref('layout',layout);savePref('profiles',mappings)
  }
- $('qz').onclick=()=>{layout='QWERTZ';refresh()}
- $('qy').onclick=()=>{layout='QWERTY';refresh()}
- $('resetMap').onclick=()=>{edits={};refresh();$('bindStatus').textContent=''}
+ for(const id of profiles){
+  const btn=document.createElement('button')
+  btn.dataset.profile=id;btn.textContent=layoutName(id)
+  btn.onclick=()=>{layout=id;$('bindStatus').textContent='';refresh()}
+  $('profiles').append(btn)
+ }
+ $('keysDone').onclick=()=>dialog.close()
+ $('resetMap').onclick=()=>{mappings[layout]={};refresh();$('bindStatus').textContent=''}
  picker.onchange=$('listen').onclick=()=>{
   capture=+picker.value
   $('listen').focus()
@@ -60,14 +93,13 @@ function editKeys(){
   if(!$('binding')||!capture||e.key==='Escape'||e.key==='Tab'||e.ctrlKey||e.altKey||e.metaKey)return
   e.preventDefault()
   const key=e.key.toLowerCase(),n=capture
-  if((key.length!==1||key===' ')&&key!=='backspace')return
-  const old=bindings[key]-octave*12
-  if(old>=21&&old<=108&&old!==n)edits[old]=Object.keys(bindings).find(k=>bindings[k]===n+12*octave)||''
+  if(e.repeat||(key.length!==1||key===' ')&&key!=='backspace')return
+  const old=bindings[key],edits=mappings[layout]??={}
+  if(old&&old!==n)edits[old]=Object.keys(bindings).find(k=>bindings[k]===n)||''
   edits[n]=key==='backspace'?'':key
   refresh(n)
   $('bindStatus').textContent=note(n)+' → '+(edits[n].toUpperCase()||'—')+(old&&old!==n?' · '+note(old)+' → '+(edits[old].toUpperCase()||'—'):'')
  }
-
  refresh()
 }
 let segment=null,round=1
@@ -144,6 +176,7 @@ function chordMenu(){
  }
  $('hear').onclick=()=>{for(const n of build().tones)setTimeout(voice(n),1100)}
  function begin(list){
+  closeVideo()
   stop();exitRun();dialog.close();mode=4;octave=0;label=0;chord={list,pos:0};draw()
  }
  $('train').onclick=()=>begin([build()])

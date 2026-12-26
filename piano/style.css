@@ -245,3 +245,32 @@ nav{flex-wrap:wrap}
 
 #cover[data-look=castle]{background:url(skycastle.png) left 40%/cover}
 @media(min-aspect-ratio:2/1){[data-theme=castle] #view::before{background-position:center 29%}}
+#profiles{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#profiles button,#mapped button,#anime,#watch button{border:1px solid var(--line);text-align:center}
+#profiles button[aria-pressed=true]{border-color:var(--accent)}
+#mapped{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;max-height:160px;overflow:auto}
+#options #mapped button{padding:7px;font-size:12px}
+#options details{margin:12px 0}
+#options summary{cursor:pointer;color:var(--accent)}
+#options hr{margin:16px 0;border:none;border-top:1px solid var(--line)}
+#options #midiFile{height:auto;appearance:auto;padding:12px 0}
+#tracks{margin-top:14px}
+#anime{color:#fff3dd;background:#171733ba}
+.watching #view{height:80px;min-height:80px}
+#watch{display:flex;align-items:center;justify-content:center;gap:24px;padding:12px var(--pad) 22px;background:#080b17}
+.movie{width:min(68vw,72vh);aspect-ratio:16/9;min-height:200px}
+#clip{width:100%;height:100%;border:0}
+.study{max-width:235px;line-height:1.55}
+.study a{display:inline-block;margin-top:8px}
+.study button{padding:8px}
+.study .row{flex-wrap:wrap}
+@media(max-width:1450px){.training #anime{display:none}}
+@media(max-width:760px){#watch{flex-direction:column;gap:8px}.movie{width:100%}.study{max-width:100%;width:100%}.study .row{display:inline-flex;margin:5px}.study button{padding:6px}.study small{display:inline;margin-left:6px}.study a{font-size:12px}.watching #view{height:62px;min-height:62px}#anime{font-size:12px;padding:6px}}
+@media(max-width:650px){header #volume,header b,header h1 i{display:none}header h1,[data-theme] header h1{font-size:20px;letter-spacing:0}header{gap:1px}}
+@media(max-width:420px){header button{padding:5px}header h1,[data-theme] header h1{font-size:17px}#anime{padding:5px;font-size:11px}}
+@media(max-width:355px){header #anime{display:none}}
+.watching article{display:none}
+.watching .study .row{gap:4px}
+.watching .study button{padding:8px 6px}
+.watching #sparks,.watching #effects{pointer-events:none}
+#profiles button{white-space:normal}

@@ -34,6 +34,7 @@ songs.push(
   L('Dragon Ball Z inspired · Original','Inspiriert von Dragon Ball Z · Eigenkomposition'),'surge']
 )
 function parseScore(score){
+ if(Array.isArray(score))return score
  let beats=0
  const events=[]
  const sequence=score.replaceAll(' ','')
@@ -74,6 +75,7 @@ const bassLines=[
 let both=false
 const collected=new Set()
 function arrange(melody,song){
+ if(Array.isArray(songs[song][3]))return both?melody:melody.map(([n,d,t])=>[n,d,t])
  if(!both)return melody
  const end=melody.at(-1)[2]+melody.at(-1)[1]
  const events=new Map(melody.map(([n,d,t])=>[t,[n,d,t,null,d]]))
@@ -141,7 +143,7 @@ function customSong(){
   customSong.last=text
   const score=tokens.map(t=>t.replace('4','').replace('5',"'")).join(' ')
   const entry=[L("My melody","Meine Melodie"),L("Custom notes","Eigene Noten"),80,score,L("Practice","Zum Üben")]
-  if(songs.at(-1)[0]===entry[0])songs.pop()
+  const previous=songs.findIndex(s=>s[0]===entry[0]);if(previous>=0){songs[previous]=entry;dialog.close();loadSong(previous);return}
   dialog.close();loadSong(songs.push(entry)-1)
  }
 }
@@ -188,7 +190,7 @@ function accompany(){
 }
 function startRun(from=0,wait=false,hand=''){
  round=1
- stop();exitRun();audio()
+ closeVideo();stop();exitRun();audio()
  if(hand&&!both){mode=0;setHands(true)}
  from=inRange(from)
  if(hand&&!track.slice(from,endStep()).some(step=>step[hand==='left'?3:0])){
