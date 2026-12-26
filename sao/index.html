@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Marc Kroll · Gestenleser</title>
+<link rel="stylesheet" href="style.css">
+<video muted playsinline autoplay></video>
+<header>
+  <div id="player"><div><a href="https://doyouknowmarc.com/">marc.</a><i></i></div><small>DOYOUKNOWMARC.COM</small></div>
+  <button id="sound" aria-label="Ton ausschalten"></button>
+  <button id="help" aria-label="Gestenhilfe">?</button>
+</header>
+<div id="world" inert></div>
+<main>
+  <section id="menu">
+    <div id="brand">Marc’s Library</div>
+    <div id="panels"><nav aria-label="Hauptmenü"></nav>
+      <article><h1></h1><div id="rows"></div></article>
+    </div>
+    <button id="close" aria-label="Menü schließen"></button>
+  </section>
+  <button id="open" hidden>Beiträge</button>
+</main>
+<footer>
+  <div id="hint" role="status"></div>
+  <button id="camera" title="Lokale Verarbeitung · Handmodell von Google und jsDelivr laden"></button>
+</footer>
+<div id="cursor" hidden></div>
+<aside hidden>
+  <h2>Gestensteuerung</h2>
+  <p><b>Öffnen</b> · Zeigefinger ausstrecken und zügig nach unten wischen.</p>
+  <p><b>Auswählen</b> · Mit der Fingerspitze zielen und kurz stillhalten, bis sich der Kreis füllt.</p>
+  <p><b>Greifen</b> · Daumen und Zeigefinger zusammenführen. An der Titelleiste ziehst du den Beitrag, im Text scrollst du. Zum Ablegen Finger öffnen.</p>
+  <p><b>Weitere Beiträge</b> · Erneut nach unten wischen. Über das Taschen-Symbol kannst du die Fenster anordnen.</p>
+  <p><b>Schließen</b> · Auf das × zeigen oder vom unteren Bildrand nach oben wischen.</p>
+  <p>Auch mit Maus, Touch oder Leertaste bedienbar. Kamerabilder bleiben lokal. Beim Start lädt der Browser MediaPipe von jsDelivr und Google.</p>
+  <button id="ok">Verstanden</button>
+</aside>
+<script type="module" src="menu.js"></script>
+</html>

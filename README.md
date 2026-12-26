@@ -45,3 +45,9 @@ One privacy choice covers doyouknowmarc.com and every subdomain. `assets/consent
 - GitHub Pages serves the files with `Access-Control-Allow-Origin: *`, so subdomains can import them.
 
 To update ConsentKit: `npm run build` in the CookieBanner repo, then copy `dist/consent-kit.js` and `dist/consent-kit.css` to `assets/consent/`.
+
+## Gesture reader
+
+`/sao/` is an optional German-language reading desk linked from Learn. The three topic lists in `sao/menu.js` map labels to blog slugs. Add new posts there. Text and illustrations are read from the published HTML on demand. The original link opens the full page with its links and interactive media. Positions are screen coordinates for this visit only.
+
+The camera is opt-in. MediaPipe Tasks Vision (jsDelivr) and the Google-hosted hand model load only on camera start. Video stays on device. No account or camera is required for mouse or touch use.
