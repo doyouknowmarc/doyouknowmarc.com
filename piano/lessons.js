@@ -19,7 +19,19 @@ songs.push(
  ['Hot Cross Buns',L("Traditional","Traditionell"),84,'EDC- EDC- C2C2C2C2D2D2D2D2 EDC-',L("Easy","Leicht")],
  ['Auld Lang Syne',L("Traditional","Traditionell"),92,"C F.F2FA G.F2GA F.F2AC' D'--- D' C'.A2AF G.F2GA F.D2DC F---",L("Main theme","Hauptthema")],
  ['When the Saints',L("Traditional","Traditionell"),98,'CEFG--- CEFG--- CEFG-E-C-E-D--- EEDC-C-EG-G-F--- EFG-E-C-D-C---',L("Easy","Leicht")],
- ['Greensleeves',L("Traditional","Traditionell"),90,"A C'-D' E'.F'2E' D'-B G.A2B C'-A A.G#2A B-G# E--",L("Main theme","Hauptthema")]
+ ['Greensleeves',L("Traditional","Traditionell"),90,"A C'-D' E'.F'2E' D'-B G.A2B C'-A A.G#2A B-G# E--",L("Main theme","Hauptthema")],
+ ['Skybound','Nocturne',144,
+  "E2A2BC'2B2A G2A2BE'D' C'.B2AG E2G2A2B2C'- "+
+  "A2B2C'E'2D'2C' B2A2GDB E'2D'2C'BA G#2A2BG#- "+
+  "A2C'2E'E'2D'2C' D'2E'2G'E'D' C'.B2A2G2E F2G2AC'D' "+
+  "E'2D'2E'G'E' D'2C'2BGD' C'2B2AEB A---",
+  L('Sword Art Online inspired · Original','Inspiriert von Sword Art Online · Eigenkomposition'),'castle'],
+ ['Limit Break','Nocturne',156,
+  "G2G2DB2A2G E2G2AEG D2D2A2B2D'A G2A2BG- "+
+  "E2E2GB2D'2E' D'2B2AGD C'2B2A2G2EA D2E2F#AD' "+
+  "G2B2D'G'2E'2D' E'2D'2BAG A2A2C'D'2C'2A F#2A2D'D'- "+
+  "E'2D'2B2G2E'B C'2B2AG2A2C' D'2D'2AF#D G---",
+  L('Dragon Ball Z inspired · Original','Inspiriert von Dragon Ball Z · Eigenkomposition'),'surge']
 )
 function parseScore(score){
  let beats=0
@@ -55,7 +67,9 @@ const bassLines=[
  '0C 2C 4C 6C 8C 10G 12C 13G 14C',
  '1F 5C 9F 13D 18F 22C 26D 30F',
  '0C 4C 7C 11C 14C 19C 23G 27C 31C 35F 39C 43G 47C',
- '0A 1A 4C 7G 10G 13A 16A 19E 22E'
+ '0A 1A 4C 7G 10G 13A 16A 19E 22E',
+ '0a 2E 4G 6D 8F 10C 12C 14G 16F 18C 20G 22D 24a 26E 28e 30B 32F 34C 36G 38D 40a 42E 44F 46C 48C 50G 52G 54D 56e 58B 60a 61E 62A',
+ '0g 2D 4E 6B 8D 10A 12g 14D 16E 18B 20G 22D 24C 26G 28D 30A 32G 34D 36E 38B 40A 42E 44D 46A 48E 50B 52C 54G 56D 58A 60g 61D 62G'
 ]
 let both=false
 const collected=new Set()

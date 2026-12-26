@@ -225,3 +225,23 @@ nav{flex-wrap:wrap}
 @media(max-width:1250px){.training #theme{display:none}}
 @media(max-width:900px){.training #stats{max-width:330px}}
 @media(max-width:1100px){nav{justify-content:space-between}}
+#looks [data-look=castle] i{background:url(skycastle.png) left 40%/cover}
+#looks [data-look=surge] i{background:conic-gradient(from 330deg at 50% 110%,#ffb631,#fffca1 9%,#ffa421 16%,transparent 17%),linear-gradient(#1265ce,#65eeff 65%,#8cdb46 66%,#954533)}
+[data-theme=castle]{background:#0b1936;--accent:#ffdc91;--line:#c1def54a}
+[data-theme=castle] #sky{visibility:hidden}
+[data-theme=castle] #view::before{content:'';position:absolute;inset:0;background:linear-gradient(#04163eaa,transparent 39%,transparent 85%,#12214577),url(skycastle.png) center 21%/cover}
+[data-theme=castle].training #view::before{filter:brightness(.5)}
+[data-theme=castle] :is(article,dialog){background:linear-gradient(120deg,#1d4167,#19264b);border:1px solid #90def080}
+[data-theme=castle] :is(#play,#lesson){background:#ffe5a7;color:#102448}
+[data-theme=castle] #keys{box-shadow:0 -4px #fff3cc,0 -10px 24px #87dbff}
+[data-theme=castle] .key.active:not(.bass){background:linear-gradient(#73cfff,#d7fbff);box-shadow:0 -5px 22px #8ceaff,inset 0 -6px #589ddf}
+[data-theme=surge]{background:#08183d;--accent:#ffd447;--line:#acceff55}
+[data-theme=surge] :is(h1,#lesson,#fall,#play){transform:skew(-7deg);font-weight:900}
+[data-theme=surge] h1{font-family:Manrope,sans-serif;letter-spacing:-1px;text-transform:uppercase;font-size:clamp(18px,3vw,34px);color:#ffdc42;text-shadow:2px 3px #c3330f,4px 5px #152342}
+[data-theme=surge] :is(article,dialog){background:linear-gradient(120deg,#173f91,#11245e);border:2px solid #378ee1;box-shadow:0 4px #061129}
+[data-theme=surge] :is(#play,#fall){color:#111c47;background:#ffc536;box-shadow:0 4px #f16f12}
+[data-theme=surge] .key.active:not(.bass){background:linear-gradient(#22c0ff,#ddfdff);box-shadow:0 -12px 35px #0be1ff,inset 0 -8px #2c91fd}
+@media(max-aspect-ratio: 6/5){[data-theme=castle] #view::before{background-position:left 42%}}
+
+#cover[data-look=castle]{background:url(skycastle.png) left 40%/cover}
+@media(min-aspect-ratio:2/1){[data-theme=castle] #view::before{background-position:center 29%}}

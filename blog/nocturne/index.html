@@ -21,6 +21,13 @@
   <link rel="stylesheet" href="../../styles.css">
   <link rel="stylesheet" href="../build-notes.css">
   <script type="module" src="../../assets/consent/dykm-consent.js"></script>
+  <style>
+    .build-note h1{text-wrap:balance}
+    .build-note .intro{margin:22px 0 0}
+    .intro video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#080b17;border-radius:12px}
+    .intro figcaption{font-size:12px;line-height:1.55;color:var(--muted);margin:10px 0}
+    .intro + .post-actions{margin-top:16px}
+  </style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -31,6 +38,14 @@
   <h1>Play Beethoven with one key</h1>
   <p class="dek">I built Nocturne, an ad-free piano for the browser. You can play the notes yourself or let the piano handle the melody while you tap out the rhythm.</p>
   <p class="byline"><time datetime="2026-12-25">25 December 2026</time> · Marc Kroll · Web tool</p>
+  <figure class="intro">
+    <video controls playsinline preload="none" width="1920" height="1080" poster="./intro.jpg" aria-label="Nocturne piano introduction">
+      <source src="./intro.mp4" type="video/mp4">
+      <track kind="captions" label="English" srclang="en" src="./intro.vtt">
+      <a href="./intro.mp4">Watch the 45-second introduction</a>
+    </video>
+    <figcaption>45 seconds · Watch me loop a passage from Für Elise and practice one hand at a time. Narrated with my AI voice clone.</figcaption>
+  </figure>
   <p class="post-actions"><a class="button" href="../../piano/">Play Nocturne ↗</a><span>Free · English and German · No account</span></p>
 
   <p>Try this on your computer. Open the piano and type <strong>D D F G &nbsp; G F D S</strong>. You’ve just played the first eight notes of Beethoven’s <em>Ode to Joy</em>. Now play them again, but leave a long pause after the fourth note. Same keys, very different tune.</p>

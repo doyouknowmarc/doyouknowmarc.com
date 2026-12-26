@@ -3,7 +3,7 @@ const visuals=(()=>{
  const art=$('scene'),gpu=$('shader'),fx=$('sparks'),ctx=art.getContext('2d'),pen=fx.getContext('2d')
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
  let theme='classic',power=reduced?0:1,gl,program,texture,frame=0,particles=[],origin=0,impact=-1e5
- const titles={classic:'Classic',pixel:'Pixel Drive',ink:'Dust & Ink',fun:'Fun'}
+ const titles={classic:'Classic',pixel:'Pixel Drive',ink:'Dust & Ink',fun:'Fun',castle:'Skybound',surge:'Limit Break'}
  let seed
  const rand=()=> (seed=seed*16807%2147483647)/2147483647
  function box(x,y,w,h,color){
@@ -138,6 +138,66 @@ const visuals=(()=>{
    ctx.restore()
   }
  }
+ function surge(){
+  art.width=1440;art.height=432
+  box(0,0,1440,432,ramp(0,350,'#091c6b','#0868d0','#31daf7','#fff8ba'))
+  function circle(x,y,r,c){
+   ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()
+  }
+  for(let i=0;i<80;i++){
+   let x=rand()*1440,y=rand()*245
+   circle(x,y,rand()*1.7,'#fff9')
+  }
+  for(const [x,y,r] of [[250,156,56],[1060,116,29]]){
+   circle(x,y,r,'#cfffff88');circle(x+6,y+5,r-3,'#488ada')
+  }
+  for(let i=0;i<22;i++){
+   const x=rand()*1440,y=160+rand()*128
+   const w=65+rand()*190
+   polygon([[x-w,y],[x,y-6],[x+w,y-4],[x+10,y+6]],'#c5fcff')
+   for(let j=0;j<7;j++){
+    const a=x+rand()*w*.65,b=rand()*24+3
+    circle(a,y-b*.65,b,'#c5fcff');circle(a,y-b,b*.87,'#fffdeb')
+   }
+  }
+  for(let i=0;i<3;i++){
+   const pts=[[0,432]]
+   for(let x=0;x<=1500;x+=30)pts.push([x,264+i*40+rand()*43-60*Math.abs(x-720)/720])
+   polygon([...pts,[1500,432]],['#3498b7','#18609a','#14426e'][i])
+  }
+  for(let side of [-1,1]){
+   ctx.save();ctx.translate(side===1?0:1440,0);ctx.scale(side,1)
+   for(let [x,y,w] of [[470,285,79],[280,216,139],[40,149,184],[-90,233,200]]){
+    y+=rand()*45
+    polygon([[x-40,432],[x,y],[x+w,y-20],[x+w+47,432]],'#362759',3)
+    polygon([[x+w*.57,432],[x+w*.73,y],[x+w,y-16],[x+w+47,432]],'#de6636')
+    for(let i=0;i<20;i++){
+     let a=x+w*rand()
+     polygon([[a,y-5],[a+rand()*20,y],[a+rand()*25,y+rand()*(432-y)]],i%2?'#94414a':'#ffb74f')
+    }
+    polygon([[x-6,y+9],[x-8,y-7],[x+w-6,y-30],[x+w+5,y-6],[x+w*.7,y-7]],'#72d64e',2)
+    polygon([[x-8,y-8],[x+w*.4,y-31],[x+w-5,y-31],[x+w,y-21]],'#edff85')
+   }
+   for(let i=0;i<33;i++){
+    const y=rand()*432
+    polygon([[0,y],[rand()*350,242+(y-242)*.54],[0,y+rand()*5]],'#ffffff66')
+   }
+   ctx.restore()
+  }
+  for(let j=0;j<3;j++){
+   const a=200-j*54
+   const pts=[[720-a,432]]
+   for(let i=0;i<=44;i++){
+    const k=(i-22)/22
+    pts.push([720+k*a,432-(1-Math.abs(k))*(i%2?175:286+rand()*116)*(1-j*.2)])
+   }
+   polygon([...pts,[720+a,432]],['#ff9623a8','#ffe748','#fffabe'][j])
+  }
+  for(let i=0;i<42;i++){
+   const x=510+rand()*420,y=rand()*250+155
+   polygon([[x,y],[x+(x-720)*.08,y-24],[x+4,y-6]],'#fffd98')
+  }
+ }
  function setup(){
   gl=gpu.getContext('webgl',{alpha:false,antialias:false,preserveDrawingBuffer:true})
   if(!gl)return
@@ -193,8 +253,9 @@ const visuals=(()=>{
   cancelAnimationFrame(frame);frame=0;particles=[];impact=-1e5
   pen.clearRect(0,0,fx.width,fx.height)
   gpu.hidden=art.hidden=true
-  if(theme==='classic')return
+  if(theme==='classic'||theme==='castle')return
   seed=4873
+  if(theme==='surge'){surge();art.hidden=false;return}
   if(theme==='fun'){party();art.hidden=false;return}
   if(theme==='pixel')arcade();else canyon()
   art.hidden=false
@@ -206,7 +267,7 @@ const visuals=(()=>{
    gpu.hidden=false;shade(2);art.hidden=true
   }catch{gpu.hidden=true}
  }
- gpu.onwebglcontextlost=e=>{e.preventDefault();gpu.hidden=true;art.hidden=theme==='classic'}
+ gpu.onwebglcontextlost=e=>{e.preventDefault();gpu.hidden=true;art.hidden=['classic','castle'].includes(theme)}
  gpu.onwebglcontextrestored=()=>{gl=null;stage()}
  function animate(now){
   const age=Math.max(0,now-impact)*.001
@@ -218,7 +279,21 @@ const visuals=(()=>{
    const x=v.x+v.dx*s,y=fx.height-s*v.dy+240*s*s
    pen.globalAlpha=Math.min(1,4*(1-s/v.life))
    pen.fillStyle=v.color
-   if(theme==='fun'){
+   if(theme==='castle'||theme==='surge'){
+    pen.save();pen.translate(x,y)
+    pen.shadowColor=v.color;pen.shadowBlur=9
+    if(theme==='castle'){
+     pen.rotate(s*4);pen.beginPath()
+     for(let j=0;j<8;j++){
+      const radius=v.size*(j%2 ? .28 : 1.55)
+      pen.lineTo(Math.cos(j*Math.PI/4)*radius,Math.sin(j*Math.PI/4)*radius)
+     }
+     pen.closePath();pen.fill()
+    }else{
+     pen.rotate(v.dx/430);pen.beginPath();pen.moveTo(-2,6);pen.lineTo(0,-v.size*5);pen.lineTo(3,8);pen.fill()
+    }
+    pen.restore()
+   }else if(theme==='fun'){
     pen.save();pen.translate(x,y);pen.rotate(s*9+v.dx);pen.fillRect(-4,-7,8,14);pen.restore()
    }else if(theme==='pixel'){
     pen.fillRect(4*Math.round(x/4),4*Math.round(y/4),v.size,v.size)
@@ -238,7 +313,7 @@ const visuals=(()=>{
   const x=k.getBoundingClientRect().left+k.offsetWidth/2
   origin=.5+(x-fx.width/2)/Math.max(fx.width,fx.height*10/3)
   impact=performance.now()
-  const colors=theme==='fun'?['#ffe349','#ff62a9','#8affdd','#fff']:theme==='pixel'?['#fe65eb','#ffeb52','#30fbff','#fff']:['#fff6b8','#ff6421','#ffe83d','#241729']
+  const colors=theme==='castle'?['#ffe798','#fafaff','#89edff','#ffd9bb']:theme==='surge'?['#ff9815','#ffeb30','#8cfcff','#fff']:theme==='fun'?['#ffe349','#ff62a9','#8affdd','#fff']:theme==='pixel'?['#fe65eb','#ffeb52','#30fbff','#fff']:['#fff6b8','#ff6421','#ffe83d','#241729']
   for(let i=0;i<Math.round(26*power);i++){
    const angle=Math.random()*2.2-1.1,speed=(160+Math.random()*275)*(run ? .65 : 1)
    particles.push({x,time:impact,life:.36+Math.random()*.55,dx:Math.sin(angle)*speed,dy:Math.cos(angle)*speed,
@@ -289,5 +364,5 @@ const visuals=(()=>{
   $('done').onclick=()=>dialog.close()
  }
  stage()
- return {hit,get power(){return power}}
+ return {hit,select(name){theme=name;stage();save()},get power(){return power}}
 })()

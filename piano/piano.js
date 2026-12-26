@@ -234,7 +234,8 @@ window.onblur=()=>{liftPedal();pauseRun();releaseAll();pointers.clear()}
 let current=0,index=0,mode=0,playing=false,track,bpm,total,timer,metronome
 function loadSong(i){
  stop();exitRun();mode=0;index=0;current=i;segment=null;round=1
- let [title,composer,speed,score]=songs[i]
+ let [title,composer,speed,score,,look]=songs[i]
+ if(look)visuals.select(look)
  $('title').textContent=title;$('composer').textContent=composer;bpm=speed
  track=arrange(parseScore(score),i)
  total=track.at(-1)[1]+track.at(-1)[2]
@@ -242,8 +243,11 @@ function loadSong(i){
  if(count)draw()
  $('seek').max=track.length-1
  let cover=$('cover');cover.width=cover.height=220
- cover.getContext('2d').drawImage($('sky'),720,110,360,360,0,0,220,220)
- cover.style.filter='hue-rotate('+i*65+'deg)'
+ cover.dataset.look=look||''
+ const paint=cover.getContext('2d')
+ if(look==='surge')paint.drawImage($('scene'),510,0,432,432,0,0,220,220)
+ else if(look!=='castle')paint.drawImage($('sky'),720,110,360,360,0,0,220,220)
+ cover.style.filter=look?'none':'hue-rotate('+i*65+'deg)'
  update();if(metronome)tick()
 }
 function time(beats){let s=Math.round(beats*60/bpm);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
@@ -307,10 +311,13 @@ function seek(i){
 $('seek').oninput=e=>seek(+e.target.value)
 $('restart').onclick=()=>seek(firstStep())
 $('next').onclick=()=>loadSong((current+1)%songs.length)
-$('songs').onclick=()=>choose(L("Choose a song","Lied auswählen"),[
- ...songs.map(([t,c,,score,level])=>t+'<small>'+c+' · '+level+'</small>'),
- L("+ Custom melody<small>Enter notes and practice</small>","+ Eigene Melodie<small>Noten eingeben und üben</small>")
-],current,i=>i===songs.length?customSong():loadSong(i))
+$('songs').onclick=()=>{
+ const order=songs.map((_,i)=>i).sort((a,b)=>Number(!!songs[b][5])-Number(!!songs[a][5]))
+ choose(L('Choose a song','Lied auswählen'),[
+  ...order.map(i=>{const [title,composer,,,level]=songs[i];return title+'<small>'+composer+' · '+level+'</small>'}),
+  L('+ Custom melody<small>Enter notes and practice</small>','+ Eigene Melodie<small>Noten eingeben und üben</small>')
+ ],order.indexOf(current),i=>i===songs.length?customSong():loadSong(order[i]))
+}
 $('fall').onclick=()=>fallOptions()
 function fallOptions(hand=''){
  if(playing){stop();update()}
