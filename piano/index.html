@@ -15,13 +15,14 @@
  <button id="full" aria-label="Vollbild" data-i="full"></button>
 </header>
 <main>
- <section id="view"><canvas id="sky"></canvas><canvas id="scene" hidden></canvas><canvas id="shader" hidden></canvas><canvas id="sparks"></canvas><div id="effects"></div><div id="roll"></div>
+ <section id="view"><canvas id="sky"></canvas><canvas id="scene" hidden></canvas><canvas id="shader" hidden></canvas><div id="snow" aria-hidden="true"></div><canvas id="sparks"></canvas><div id="effects"></div><div id="roll"></div>
  <div id="stats" hidden><span id="points"></span><strong id="verdict"></strong><span id="combo"></span></div>
  <output id="hint" hidden></output></section>
  <div id="keys" aria-label="Klaviatur"></div>
  <nav>
   <button id="sound" data-i="piano">Konzertflügel<i data-i="down"></i></button>
   <b></b><button id="sustain" aria-pressed="true" data-i="waves">Sustain</button>
+  <button id="midi" aria-pressed="false">MIDI</button>
   <button id="metro" aria-pressed="false" data-i="metro">Metronom</button>
   <button id="labels" data-i="keyboard">Tasten<i data-i="down"></i></button>
   <button id="chords" data-i="music">Akkorde</button>
@@ -55,4 +56,5 @@
 <script src="films.js"></script>
 <script src="piano.js"></script>
 <script src="visuals.js"></script>
+<script src="midi-input.js"></script>
 </html>

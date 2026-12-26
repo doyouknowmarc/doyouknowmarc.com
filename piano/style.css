@@ -318,15 +318,10 @@ nav{flex-wrap:wrap}
 #options .filmItem{position:relative;padding:11px 6px 11px 68px;margin:3px 0;white-space:normal;line-height:1.45}
 .filmTitle{font-weight:800}
 .filmItem::before{content:'';position:absolute;left:4px;top:50%;transform:translateY(-50%);width:52px;height:45px;border-radius:9px;background:linear-gradient(145deg,#321b39,#e27755 66%,#ffcd70);border:1px solid #ffffff25}
-.filmItem[data-art=castle]::before{background:url(skycastle.png) left 40%/cover}
-.filmItem[data-art=lagoon]::before{background:url(zanarkand.png) 7% center/cover}
-.filmItem[data-art=winter]::before,#looks [data-look=winter] i{content:'❄';display:grid;place-items:center;font-size:26px;color:white;background:linear-gradient(145deg,#12365b,#457ab4 58%,#a3efff)}
 #options .filmItem[aria-pressed=true]{background:#90caff16}
 #options details small a{color:var(--accent)}
 #options #songCategories button{padding:9px 5px}
 [data-theme=winter]{background:#06192c;--accent:#a0f4ff;--line:#7edcff55}
-[data-theme=winter] #sky,#cover[data-look=winter]{filter:hue-rotate(-34deg) saturate(1.35)}
-[data-theme=winter].training #sky{filter:hue-rotate(-34deg) brightness(.53)}
 [data-theme=winter] :is(article,dialog){background:linear-gradient(125deg,#113a59,#14233e)}
 [data-theme=winter] :is(#play,#lesson){background:#b4f6ff;color:#092341}
 #looks [data-look=lagoon]{grid-column:auto}
@@ -336,4 +331,32 @@ nav{flex-wrap:wrap}
 @media(max-width:360px){#options #songCategories button{padding:8px 2px;font-size:11px}}
 
 @media(max-width:355px){#films{display:none}}
-#options .filmItem[data-art=ink]::before{content:'♫';display:grid;place-items:center;font-size:23px;color:#ffe4a0}
+body[data-theme=winter],#cover[data-look=winter],#looks [data-look=winter],.filmItem[data-art=winter]{--picture:url(scenery/winter.webp);--focus:35%}
+body[data-theme=blossom],#cover[data-look=blossom],#looks [data-look=blossom],.filmItem[data-art=blossom]{--picture:url(scenery/blossom.webp);--focus:30%}
+body[data-theme=heights],#cover[data-look=heights],#looks [data-look=heights],.filmItem[data-art=heights]{--picture:url(scenery/heights.webp);--focus:29%}
+body[data-theme=reef],#cover[data-look=reef],#looks [data-look=reef],.filmItem[data-art=reef]{--picture:url(scenery/reef.webp);--focus:43%}
+body[data-theme=meadow],#cover[data-look=meadow],#looks [data-look=meadow],.filmItem[data-art=meadow]{--picture:url(scenery/meadow.webp);--focus:30%}
+
+.scenic #sky{visibility:hidden}
+.scenic #view::before{content:'';position:absolute;inset:0;background:linear-gradient(#04112abb,transparent 37%,transparent 84%,#06182a66),var(--picture) var(--focus) center/cover}
+.scenic.training #view::before{filter:brightness(.46)}
+.scenic header{filter:drop-shadow(0 1px 3px #001531)}
+#looks [data-look]:is([data-look=winter],[data-look=blossom],[data-look=heights],[data-look=meadow],[data-look=reef]) i,#cover:is([data-look=winter],[data-look=blossom],[data-look=heights],[data-look=meadow],[data-look=reef]),.filmItem::before{background:var(--picture) var(--focus) center/cover}
+#snow{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#snow i{position:absolute;top:-8px;aspect-ratio:1;border-radius:50%;background:#fff;box-shadow:0 0 5px #cffbff;animation:drift linear infinite}
+@keyframes drift{0%{transform:translate(0,0)}50%{transform:translate(var(--drift),calc(var(--fall)/2))}100%{transform:translate(0,var(--fall))}}
+#snow{container-type:size}
+#snow i{--fall:calc(100cqh + 14px)}
+.training #snow{opacity:.33}
+@media(prefers-reduced-motion:reduce){#snow{display:none}}
+[data-theme=blossom]{--accent:#ffbdbe;background:#211320}
+[data-theme=reef]{--accent:#91f5e4;background:#032530}
+[data-theme=meadow]{--accent:#ffdb97;background:#251c27}
+[data-theme=heights]{--accent:#abeacb;background:#0a2335}
+.scenic :is(#play,#lesson){background:var(--accent);color:#091d2d}
+#options .filmItem[data-art]{white-space:normal}
+#options>button{white-space:normal}
+#midi{border:1px solid var(--line);font-size:12px;letter-spacing:.04em}
+#midi[aria-pressed=true]::before{content:'';width:7px;height:7px;background:var(--accent);border-radius:50%;box-shadow:0 0 8px var(--accent)}
+#midiStatus{display:block;overflow-wrap:anywhere;margin:12px 0}
+#options #midiLocal{width:auto;appearance:auto;height:auto}

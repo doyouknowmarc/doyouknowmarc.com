@@ -306,7 +306,7 @@ function updateHolds(now){
   if(t>=h.length){
    // End the sounding note at the target, but still measure the key-up.
    const v=held.get(id)
-   if(v&&!h.damped&&!sustain&&!spacePedal){
+   if(v&&!h.damped&&!sustained()){
     v.stop();v.stop=()=>{};h.damped=true
    }
    if(t-h.length>=Math.min(.55*bpm/60,h.length)){
@@ -474,7 +474,7 @@ function fallFrame(){
     tile.className='tile'+(left?' bass':!white(n)?' sharp':'')
     const auto=!assigned(event).includes(n)
     if(auto)tile.classList.add('auto')
-    tile.textContent=auto?'♪':label===3?keyName(n):k.textContent||note(n)
+    tile.textContent=auto?'♪':label===3||midiInput.connected?keyName(n):k.textContent||note(n)
     tile.style.left=(k.offsetLeft+k.offsetWidth/2)+'px'
     tile.style.width=Math.max(11,Math.min(54,k.offsetWidth*.85))+'px'
     tile.style.height=Math.max(17,Math.min(height*.68,duration*rate*speed-6))+'px'

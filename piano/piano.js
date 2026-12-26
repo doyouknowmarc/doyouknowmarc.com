@@ -103,10 +103,11 @@ function silencePlayback(){
  playbackBus.disconnect()
  playbackBus=null
 }
-function voice(n,automatic){
+function voice(n,automatic,velocity=96){
  audio()
  const engine=automatic?transportAudio():ctx
  let out=engine.createGain(),t=engine.currentTime,sources=[],base=Math.round(n/3)*3
+ out.gain.value=(velocity/96)**1.25
  out.connect(automatic?playbackBus:master)
  if(!sound&&bank.has(base)){
   let src=engine.createBufferSource();src.buffer=bank.get(base)
@@ -127,10 +128,13 @@ function voice(n,automatic){
  }
 }
 function flush(){pedal.forEach(stop=>stop());pedal.clear()}
-$('sustain').onclick=()=>{
- sustain=!sustain;$('sustain').setAttribute('aria-pressed',sustain)
- if(!sustain&&!spacePedal)flush()
+let midiSound=pref('midiSound',true)
+function sustained(){return sustain||spacePedal||midiInput.sustain}
+function updatePedal(){
+ $('sustain').setAttribute('aria-pressed',sustained())
+ if(!sustained())flush()
 }
+$('sustain').onclick=()=>{sustain=!sustain;updatePedal()}
 const instruments=[L("Grand piano","Konzertflügel"),L("Electric piano","E-Piano"),L("Organ","Orgel")]
 $('sound').onclick=()=>choose('Instrument',instruments,sound,i=>{
  flush();sound=i;$('sound').childNodes[1].textContent=instruments[i]
@@ -142,6 +146,7 @@ $('labels').onclick=()=>choose(L("Keys","Tastenansicht"),[...layouts,L('Keyboard
 $('solo').onclick=()=>setHands(false)
 $('duet').onclick=()=>setHands(true)
 function keyName(n){
+ if(midiInput.connected)return note(n)
  return Object.keys(bindings).find(key=>bindings[key]===n)?.toUpperCase()||note(n)
 }
 function draw(){
@@ -206,23 +211,25 @@ function release(id){
  held.delete(id);v.off()
  if(mode===4&&!chord.timer)checkChord()
  if(held.has('pair-'+id))release('pair-'+id)
- if((sustain||spacePedal)&&sound!==2&&id!=='song'&&id!=='bass'&&id!=='partner'){
+ if(sustained()&&sound!==2&&id!=='song'&&id!=='bass'&&id!=='partner'){
   pedal.add(v.stop)
   setTimeout(()=>{if(pedal.delete(v.stop))v.stop()},30000)
  }else v.stop()
 }
 function releaseAll(){for(let id of held.keys())release(id);flush()}
-function strike(id,n){
- held.set(id,{n,stop:voice(n,id==='song'||id==='bass'||id==='partner'),off:light(n)})
+function strike(id,n,velocity){
+ const silent=velocity!==undefined&&!midiSound
+ const stop=silent?()=>{}:voice(n,id==='song'||id==='bass'||id==='partner',velocity)
+ held.set(id,{n,stop,off:light(n)})
 }
-function press(id,n){
+function press(id,n,velocity){
  if(run&&index>=endStep())return
  if(held.has(id)||!Number.isInteger(n)||n>108||n<21)return
  if(mode===2){
   const group=pitches(track[index])
-  strike(id,group[0])
-  if(group[1])strike('pair-'+id,group[1])
- }else strike(id,n)
+  strike(id,group[0],velocity)
+  if(group[1])strike('pair-'+id,group[1],velocity)
+ }else strike(id,n,velocity)
  if(mode===4){checkChord();return}
  if(run){judge(n,id);return}
  if(!mode)return
@@ -258,8 +265,7 @@ window.onkeydown=e=>{
 
 }
 function liftPedal(){
- spacePedal=false;$('sustain').setAttribute('aria-pressed',sustain)
- if(!sustain)flush()
+ spacePedal=false;updatePedal()
 }
 window.onkeyup=e=>{if(e.code==='Space')liftPedal();release(e.code)}
 document.addEventListener('visibilitychange',()=>{
@@ -285,7 +291,7 @@ function loadSong(i){
  cover.dataset.look=look||''
  const paint=cover.getContext('2d')
  if(look==='surge')paint.drawImage($('scene'),510,0,432,432,0,0,220,220)
- else if(look!=='castle'&&look!=='lagoon')paint.drawImage($('sky'),720,110,360,360,0,0,220,220)
+ else if(look!=='castle'&&look!=='lagoon'&&!filmScores[i-filmStart])paint.drawImage($('sky'),720,110,360,360,0,0,220,220)
  cover.style.filter=look?'':'hue-rotate('+i*65+'deg)'
  update();if(metronome)tick()
 }
@@ -316,7 +322,7 @@ function update(){
  if(mode===4){checkChord();return}
  if(mode&&!run){
   for(const n of remaining())keys[n]?.classList.add('target')
-  const cue=remaining().map(n=>note(n)+' ('+keyName(n)+')').join(' + ')
+  const cue=remaining().map(n=>midiInput.connected?note(n):note(n)+' ('+keyName(n)+')').join(' + ')
   $('hint').textContent=(mode===2?L("Press any key","Beliebige Taste drücken"):L("Play ","Spiele ")+cue)+'  ·  '+(index+1)+' / '+track.length
  }
 }
@@ -505,7 +511,7 @@ $('help').onclick=()=>{
  }
 }
 function openFeatured(){
- const slug=location.hash.slice(1)
+ const slug=location.hash==='#spiegelbild'?'reflection':location.hash.slice(1)
  if(slug==='films'){
   if(!track)loadSong(filmStart)
   filmMenu()

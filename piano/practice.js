@@ -178,7 +178,7 @@ function chordMenu(){
  $('hear').onclick=()=>{for(const n of build().tones)setTimeout(voice(n),1100)}
  function begin(list){
   closeVideo()
-  stop();exitRun();dialog.close();mode=4;octave=0;label=0;chord={list,pos:0};draw()
+  stop();exitRun();dialog.close();mode=4;octave=0;label=midiInput.connected?3:0;chord={list,pos:0};draw()
  }
  $('train').onclick=()=>begin([build()])
  $('progression').onclick=()=>begin([build(0,0),build(7,0),build(9,1),build(5,0)])
@@ -190,7 +190,7 @@ function checkChord(){
  const ok=tones.every(n=>down.has(n))&&down.size===tones.length
  document.querySelectorAll('.target').forEach(k=>k.classList.remove('target'))
  for(const n of tones)keys[n]?.classList.add('target')
- $('hint').textContent=(ok?'✓ ':'')+name+'  ·  '+tones.map(n=>note(n)+' ('+keyName(n)+')').join('  ')
+ $('hint').textContent=(ok?'✓ ':'')+name+'  ·  '+tones.map(n=>midiInput.connected?note(n):note(n)+' ('+keyName(n)+')').join('  ')
  if(ok&&chord.list.length>1&&!chord.timer){
   const session=chord
 
