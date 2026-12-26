@@ -15,10 +15,6 @@ function closeVideo(){
  videoHost.replaceChildren();videoHost.hidden=true
  document.body.classList.remove('watching')
 }
-function animeMenu(){
- choose(L('Anime openings','Anime-Openings'),openings.map(([title,show,artist])=>title+'<small>'+show+' · '+artist+'</small>'),-1,animeSong)
- $('options').insertAdjacentHTML('afterbegin','<small>'+L('Choose an opening to practice without video.','Wähle ein Opening zum Üben ohne Video.')+'</small>')
-}
 function animeSong(i){
  const [title,show,artist,id,channel]=openings[i]
  panel(title,`<strong>${show}</strong><small>${artist}</small>
@@ -47,7 +43,7 @@ function showVideo(i){
  <div class="row"><button id="videoMidi">MIDI</button><button id="backVideo">${L('Openings','Openings')}</button><button id="endVideo">${L('Close','Schließen')} ×</button></div></div>`
  videoHost.hidden=false;document.body.classList.add('watching')
  draw()
- $('backVideo').onclick=()=>{closeVideo();animeMenu()}
+ $('backVideo').onclick=()=>{closeVideo();library.open('anime')}
  $('endVideo').onclick=closeVideo
  $('videoMidi').onclick=()=>{player?.pauseVideo?.();midiPanel(i)}
  const frame=$('clip')
@@ -125,7 +121,7 @@ function lessonData(file,tracks=file.tracks.filter(t=>!t.instrument.percussion&&
  return {sequence:reduceMidi(file,tracks),tempo}
 }
 function playLesson(i,{sequence,tempo},wait){
- const o=openings[i],entry=[o?.[0]||L('My MIDI','Meine MIDI'),o?.[2]||'MIDI',tempo,sequence,'MIDI',o?.[5]]
+ const o=openings[i],entry=[o?.[0]||L('My MIDI','Meine MIDI'),o?.[2]||'MIDI',tempo,sequence,'MIDI',o?.[5]||['ink','pixel'][i-3]||'classic']
  const existing=songs.findIndex(s=>Array.isArray(s[3])&&s[0]===entry[0])
  const pos=existing<0?songs.length:existing
  songs[pos]=entry;dialog.close();both=sequence.some(n=>n[3]);loadSong(pos)
@@ -144,7 +140,7 @@ function directLesson(i){
  if(custom){
   const remove=document.createElement('button')
   remove.textContent=L('Restore original lesson','Standardlektion wiederherstellen')
-  remove.onclick=()=>{localStorage.removeItem(key);directLesson(i)}
+  remove.onclick=()=>{localStorage.removeItem(key);library.restore(i);directLesson(i)}
   box.append(remove)
  }
  $('waitMidi').onclick=()=>playLesson(i,data,true)

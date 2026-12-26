@@ -10,8 +10,12 @@ function translatePage(){
  const labels={
  'Virtuelles Piano':'Virtual Piano','Design und Effekte':'Themes and effects','Design':'Theme','Ton aus':'Mute','Ton an':'Unmute','Lautstärke':'Volume','Spielanleitung':'How to play','Vollbild':'Fullscreen','Klaviatur':'Piano keyboard','Konzertflügel':'Grand piano','Metronom':'Metronome','Tasten':'Keys','Spielweise':'Playing style','1 Hand':'1 hand','2 Hände':'2 hands','Links':'Left','Rechts':'Right','Oktave tiefer':'Octave down','Oktave höher':'Octave up','Zurück zum Anfang':'Restart','Vorspielen':'Play','Nächstes Lied':'Next song','Songposition':'Song position','Fallende Noten':'Falling notes','Mitspielen':'Practice','Schließen':'Close','Akkorde':'Chords','Sprache':'Language'
  }
+ if(german){
+  document.title='Nocturne – Kostenloses Online-Piano mit fallenden Noten und MIDI'
+  document.querySelector('meta[name=description]').content='Spiele kostenlos und werbefrei Klavier. Übe mit fallenden Noten, Wartemodus und beiden Händen per Tastatur, Touchscreen oder MIDI-Piano.'
+ }
  if(!german){
-  document.title='Nocturne · Virtual Piano'
+  document.title="Nocturne – Free Online Piano with Falling Notes & MIDI"
   for(const el of document.querySelectorAll('button,span,div,input')){
    if(labels[el.ariaLabel])el.ariaLabel=labels[el.ariaLabel]
    for(const node of el.childNodes)if(node.nodeType===3&&labels[node.data])node.data=labels[node.data]

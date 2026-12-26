@@ -1,18 +1,56 @@
 <!doctype html>
-<html lang="de">
+<html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nocturne · Virtuelles Piano</title>
+<title>Nocturne – Free Online Piano with Falling Notes &amp; MIDI</title>
+<meta name="description" content="Play piano online for free, without ads. Learn songs with falling notes, wait mode and separate hand practice. Use your keyboard, touch screen or MIDI piano.">
+<link rel="canonical" href="https://doyouknowmarc.com/piano/">
+<meta name="theme-color" content="#0b0e1e">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="doyouknowmarc">
+<meta property="og:url" content="https://doyouknowmarc.com/piano/">
+<meta property="og:title" content="Nocturne – Learn piano at your own pace">
+<meta property="og:description" content="Play your first song on a computer keyboard or MIDI piano. Follow the falling notes and let the music wait for you. Free and ad-free.">
+<meta property="og:image" content="https://doyouknowmarc.com/piano/nocturne-share.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Nocturne online piano with glowing notes falling onto the keys under a moonlit sky">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Nocturne – Free online piano">
+<meta name="twitter:description" content="Learn songs with falling notes, wait mode and a computer keyboard or MIDI piano. No ads.">
+<meta name="twitter:image" content="https://doyouknowmarc.com/piano/nocturne-share.jpg">
+<meta name="twitter:image:alt" content="Nocturne piano with glowing falling notes over a moonlit lake">
+<script type="application/ld+json">
+{
+ "@context":"https://schema.org",
+ "@type":"WebApplication",
+ "name":"Nocturne",
+ "url":"https://doyouknowmarc.com/piano/",
+ "image":"https://doyouknowmarc.com/piano/nocturne-share.jpg",
+ "description":"Free browser piano for learning songs and chords with falling notes and optional MIDI input.",
+ "applicationCategory":"EducationalApplication",
+ "operatingSystem":"Any",
+ "inLanguage":["en","de"],
+ "isAccessibleForFree":true,
+ "offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},
+ "featureList":["Falling notes","Wait mode","Left and right hand practice","MIDI keyboard support","Chord practice"]
+}
+</script>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="interface.css">
+<body>
+<noscript>Nocturne is a free online piano. Enable JavaScript to play with a computer keyboard, touch screen or MIDI piano and learn songs using falling notes.</noscript>
 <header>
  <h1><i data-i="logo"></i>Nocturne</h1>
- <button id="lang" aria-label="Sprache">DE</button>
- <button id="films">Films</button>
- <button id="anime" aria-label="Anime openings">♫ Anime</button>
+ <button id="songs" aria-haspopup="dialog"><i id="cover"></i><span><small id="browse"></small><strong id="title"></strong></span><i data-i="down"></i></button>
+ <div class="tools">
  <button id="theme" data-i="palette" aria-label="Design und Effekte"><span>Design</span></button>
  <button id="mute" aria-label="Ton aus" data-i="volume"></button><input type="range" id="volume" aria-label="Lautstärke" value="72">
- <b></b><button id="help" aria-label="Spielanleitung" data-i="help"></button>
+ <button id="lang" aria-label="Sprache">DE</button><button id="help" aria-label="Spielanleitung" data-i="help"></button>
  <button id="full" aria-label="Vollbild" data-i="full"></button>
+ </div>
 </header>
 <main>
  <section id="view"><canvas id="sky"></canvas><canvas id="scene" hidden></canvas><canvas id="shader" hidden></canvas><div id="snow" aria-hidden="true"></div><canvas id="sparks"></canvas><div id="effects"></div><div id="roll"></div>
@@ -31,7 +69,6 @@
   <div class="shift"><button id="lower" aria-label="Oktave tiefer">−</button><span id="oct">Oktave 0</span><button id="higher" aria-label="Oktave höher">+</button></div>
  </nav>
  <article>
-  <button id="songs"><canvas id="cover"></canvas><span><strong id="title"></strong><small id="composer"></small></span><i data-i="down"></i></button>
   <div class="transport">
    <button id="restart" aria-label="Zurück zum Anfang" data-i="restart"></button>
    <button id="play" aria-label="Vorspielen" data-i="play"></button>
@@ -40,11 +77,10 @@
   <div class="timeline"><span id="elapsed"></span><input type="range" id="seek" aria-label="Songposition" value="0"><span id="duration"></span></div>
   <button id="loop">↻ Loop</button>
   <button id="tempo">96 BPM</button>
-  <button id="fall" data-i="rain">Fallende Noten</button>
   <button id="lesson" data-i="music">Mitspielen</button>
  </article>
 </main>
-<dialog><div><strong id="heading"></strong><button aria-label="Schließen" data-i="close" onclick="this.closest('dialog').close()"></button></div><section id="options"></section></dialog>
+<dialog aria-labelledby="heading"><div><strong id="heading"></strong><button aria-label="Schließen" data-i="close" onclick="this.closest('dialog').close()"></button></div><section id="options"></section></dialog>
 <script src="landscape.js"></script>
 <script src="practice.js"></script>
 <script src="lessons.js"></script>
@@ -57,4 +93,6 @@
 <script src="piano.js"></script>
 <script src="visuals.js"></script>
 <script src="midi-input.js"></script>
+<script src="library.js"></script>
+<script src="backgrounds.js"></script>
 </html>

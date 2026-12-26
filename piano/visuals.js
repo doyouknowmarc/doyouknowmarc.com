@@ -1,11 +1,11 @@
 // Original, locally rendered stages. A 2D layer doubles as the WebGL fallback.
 const visuals=(()=>{
- const art=$('scene'),gpu=$('shader'),fx=$('sparks'),ctx=art.getContext('2d'),pen=fx.getContext('2d')
+ let art=$('scene'),gpu=$('shader'),fx=$('sparks'),ctx=art.getContext('2d'),pen=fx.getContext('2d')
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
  let theme='classic',power=reduced?0:1,gl,program,texture,frame=0,particles=[],origin=0,impact=-1e5
  const titles={classic:'Classic',pixel:'Pixel Drive',ink:'Dust & Ink',fun:'Fun',castle:'Skybound',surge:'Limit Break',lagoon:'Zanarkand',winter:'Frost',blossom:L('Magnolia','Magnolie'),reef:L('Ocean','Ozean'),heights:L('Sky garden','Himmelsgarten'),meadow:L('Clockwork','Uhrwerk')}
  const scenery=['winter','blossom','reef','heights','meadow']
- const still=()=>['classic','castle','lagoon',...scenery].includes(theme)
+ const still=()=>['classic','castle','lagoon','custom',...scenery].includes(theme)
  function weather(){
   const snow=$('snow')
   const count=theme==='winter'&&!reduced?Math.round(Math.min(innerWidth/13,130)*power):0
@@ -265,7 +265,7 @@ const visuals=(()=>{
   cancelAnimationFrame(frame);frame=0;particles=[];impact=-1e5
   pen.clearRect(0,0,fx.width,fx.height)
   gpu.hidden=art.hidden=true
-  document.body.classList.toggle('scenic',scenery.includes(theme))
+  document.body.classList.toggle('scenic',scenery.includes(theme)||theme==='custom')
   weather()
   if(still())return
   seed=4873
@@ -358,46 +358,38 @@ const visuals=(()=>{
   if(!frame)frame=requestAnimationFrame(animate)
   return true
  }
- function save(){
-  try{localStorage.setItem('nocturne-look',JSON.stringify({theme,power}))}catch{}
+ // Cache small previews of the same drawings used on the stage.
+ const previews=new Map()
+ function thumbnail(el,name){
+  el.style.removeProperty('background-image')
+  if(name==='custom'){el.style.backgroundImage='var(--upload)';return}
+  const draw={pixel:arcade,ink:canyon,fun:party,surge}[name]
+  if(!draw&&name!=='classic')return
+  if(!previews.has(name)){
+   const original=art,originalSeed=seed
+   try{
+    art=document.createElement('canvas');ctx=art.getContext('2d');seed=4873
+    if(draw)draw()
+    const canvas=document.createElement('canvas')
+    canvas.width=480;canvas.height=144
+    canvas.getContext('2d').drawImage(draw?art:$('sky'),0,0,480,144)
+    previews.set(name,canvas.toDataURL('image/jpeg',.9))
+   }finally{art=original;ctx=art.getContext('2d');seed=originalSeed}
+  }
+  el.style.backgroundImage='url('+previews.get(name)+')'
  }
- try{
-  const prefs=JSON.parse(localStorage.getItem('nocturne-look'))
-  if(prefs&&Object.hasOwn(titles,prefs.theme))theme=prefs.theme
-  if(prefs&&Number.isFinite(prefs.power))power=Math.min(1.5,Math.max(0,prefs.power))
- }catch{}
- $('theme').onclick=()=>{
-  panel(L("Themes & effects","Design & Effekte"),`<div id="looks"></div>
-   <label for="power">${L('Effect intensity','Effektstärke')} <output id="percent"></output></label>
-   <input type="range" min="0" max="150" step="10" id="power" value="${power*100}">
-   <button id="demo">${L('Test effect ♪','Effekt testen ♪')}</button><button id="done" aria-pressed="true">${L('Done','Fertig')}</button>`)
-  function preview(){
-   const n=Object.keys(keys).map(Number)[Math.floor(Object.keys(keys).length*.5)]
-   const end=light(n)
-   const release=voice(n)
-   setTimeout(()=>{release();end()},350)
-  }
-  for(const [name,title] of Object.entries(titles)){
-   const b=document.createElement('button')
-   b.dataset.look=name
-   b.innerHTML='<i></i>'+title
-   b.setAttribute('aria-pressed',theme===name)
-   b.onclick=()=>{
-    theme=name;stage();save()
-    for(const btn of $('looks').children)btn.setAttribute('aria-pressed',btn===b)
-   }
-   $('looks').append(b)
-  }
-  $('power').oninput=()=>{
-   power=+$('power').value/100;weather()
-   $('percent').textContent=$('power').value+' %'
-   $('power').style.setProperty('--v',power/1.5*100+'%')
-   save()
-  }
-  $('power').oninput()
-  $('demo').onclick=()=>{dialog.close();preview()}
-  $('done').onclick=()=>dialog.close()
+ let automatic=true
+ function save(){savePref('look',{theme,power,automatic})}
+ const prefs=pref('look',{})
+ if(Number.isFinite(prefs.power))power=Math.min(1.5,Math.max(0,prefs.power))
+ if(prefs.automatic===false&&(Object.hasOwn(titles,prefs.theme)||prefs.theme==='custom'&&pref('picture',''))){
+  automatic=false;theme=prefs.theme
+ }
+ function apply(name,auto){
+  automatic=auto;theme=name;stage();save()
  }
  stage()
- return {hit,select(name){theme=name;stage();save()},get power(){return power}}
+ return {hit,thumbnail,titles,apply,select(name){if(automatic)apply(name,true)},
+  strength(value){power=value;weather();save()},
+  get automatic(){return automatic},get power(){return power},get theme(){return theme}}
 })()
