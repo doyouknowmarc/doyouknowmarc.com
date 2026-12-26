@@ -195,13 +195,14 @@ function accompany(){
  if(!n)return
  run.played=index
  silencePartner()
- transportAudio().resume()
+ wake(transportAudio())
  strike('partner',n)
  schedule('partner',(step[bass?5:4]??step[1])*52.8/bpm,()=>release('partner'))
 }
 function startRun(from=0,wait=false,hand=''){
  round=1
  closeVideo();stop();exitRun();audio()
+ if(hand)wake(transportAudio())
  if(hand&&!both){mode=0;setHands(true)}
  from=inRange(from)
  if(hand&&!track.slice(from,endStep()).some(step=>step[hand==='left'?3:0])){

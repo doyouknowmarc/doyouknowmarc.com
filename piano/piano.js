@@ -43,7 +43,27 @@ const note=n=>notes[n%12]+(Math.floor(n/12)-1)
 let ctx,master,transport,playbackBus,sound=0,spacePedal=false,sustain=false,previous=72
 $('sustain').setAttribute('aria-pressed',false)
 const bank=new Map(),held=new Map(),pedal=new Set()
-function audio(){
+// Request the media route only when the player interacts with the piano.
+function playbackRoute(){
+ try{
+  if(navigator.audioSession&&navigator.audioSession.type!=='playback')
+   navigator.audioSession.type='playback'
+ }catch{} // Older WebKit versions only expose the default route.
+}
+function wake(engine){
+ if(engine&&engine.state!=='running'&&engine.state!=='closed')
+  engine.resume().catch(()=>{}) // A subsequent tap can unlock an interrupted context.
+}
+function unlockPiano(){
+ playbackRoute()
+ wake(ctx)
+ // Never restart the frozen song clock when someone plays live keys.
+ if(playing||run&&!run.paused)wake(transport)
+}
+for(const event of ['pointerdown','pointerup','touchend','keydown','click']){
+ document.addEventListener(event,unlockPiano,{capture:true,passive:true})
+}
+function audio(preload=false){
  if(!ctx){
   ctx=new AudioContext({latencyHint:'interactive'})
   master=ctx.createGain();master.connect(ctx.destination);volume()
@@ -51,9 +71,9 @@ function audio(){
    fetch(window.samples?.[n] || 'sounds/'+note(n).replace('♯','s')+'.mp3').then(r=>r.arrayBuffer()).then(b=>ctx.decodeAudioData(b)).then(b=>bank.set(n,b)).catch(()=>{})
   }
  }
- if(ctx.state==='suspended')ctx.resume()
+ if(!preload)wake(ctx)
 }
-audio()
+audio(true)
 function volume(){
  const v=+$('volume').value
  if(playbackBus)playbackBus.gain.value=v*.004
@@ -240,7 +260,10 @@ function liftPedal(){
  if(!sustain)flush()
 }
 window.onkeyup=e=>{if(e.code==='Space')liftPedal();release(e.code)}
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseRun()})
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden)pauseRun()
+ else if(playing)unlockPiano()
+})
 window.onblur=()=>{liftPedal();pauseRun();releaseAll();pointers.clear()}
 let pausedSong=false
 let current=0,index=0,mode=0,playing=false,track,bpm,total,metronome
@@ -323,7 +346,7 @@ function freezeAudio(){
 function thawAudio(){
  for(const [id,v] of parked){v.off=light(v.n);held.set(id,v)}
  parked.clear()
- transport?.resume()
+ wake(transport)
  for(const [id,task] of deadlines)arm(id,task)
 }
 function stop(){
@@ -343,7 +366,7 @@ function finish(){
 function step(due){
  if(index>=endStep()){if(!segment)return finish();index=firstStep();round++}
  const [right,beats,,left,rightBeats=beats,leftBeats=beats,treble,bass]=track[index]
- if(transportAudio().state!=='running')transport.resume()
+ wake(transportAudio())
  const start=transport.currentTime
  const drift=due==null?0:Math.min(.04,Math.max(0,start-due))
  for(const [id,n,length,voicing] of [['song',right,rightBeats,treble],['bass',left,leftBeats,bass]]){
@@ -455,12 +478,28 @@ $('tempo').onclick=()=>{
 }
 $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
 if(!document.fullscreenEnabled)$('full').hidden=true
-$('help').onclick=()=>panel(L('How to play','So spielst du'),`
+$('help').onclick=()=>{
+ panel(L('How to play','So spielst du'),`
+<button id="testSound" aria-pressed="true">♫ ${L('Test sound','Ton testen')}</button>
+<small id="testReport" role="status">${L('On iPhone, check Silent mode and Bluetooth output if you hear nothing.','Auf dem iPhone bei fehlendem Ton Stummmodus und Bluetooth-Ausgabe prüfen.')}</small>
 <p>${L('Play with a mouse, touch or your keyboard. Under Keys, open Keyboard to choose QWERTZ, QWERTY, AZERTY or Free bind.','Spiele mit Maus, Touch oder Tastatur. Unter Tasten → Tastatur findest du QWERTZ, QWERTY, AZERTY und Frei belegen.')}</p>
 <p>${L('Hold Space for the sustain pedal. Click Sustain to latch it. Esc stops practice or playback.','Halte die Leertaste für das Haltepedal. Klicke auf Sustain zum Einrasten. Esc beendet die Übung oder Wiedergabe.')}</p>
 <p>${L('Select a song and press ▶ to listen. Use Loop to repeat a section. Falling notes lets you play in time or wait for the right key. Pick Left or Right to practice with automatic accompaniment.','Wähle ein Lied und drücke ▶ zum Anhören. Mit Loop wiederholst du einen Abschnitt. Bei Fallende Noten übst du im Takt oder im eigenen Tempo. Wähle Links oder Rechts für automatische Begleitung.')}</p>
 <p>${L('Gold is the left hand. Blue and violet are the right hand. Faded notes marked ♪ play automatically. Choose Chords to practice holding several notes together.','Gold steht für links, Blau und Violett für rechts. Blasse Noten mit ♪ spielt das Piano. Unter Akkorde übst du mehrere Töne gleichzeitig.')}</p>
 <small>${L('Piano samples','Klavierklang')} · <a href="https://github.com/Tonejs/audio/tree/master/salamander">Salamander Grand Piano</a> ${L('by','von')} Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, MP3 via Tone.js, ${L('pitch adjusted','tonhöhenangepasst')}.</small>`)
+ $('testSound').onclick=()=>{
+  unlockPiano()
+  if(!+$('volume').value){$('volume').value=previous;volume()}
+  const report=$('testReport')
+  const stopTest=voice(69)
+  setTimeout(()=>{
+   stopTest()
+   report.textContent=ctx.state==='running'
+    ? L('Audio is running. Still silent? Turn off Silent mode and check your audio output.','Audio läuft. Noch still? Schalte den Stummmodus aus und prüfe die Audioausgabe.')
+    : L('Audio is paused by the browser. Tap Test sound again.','Audio ist im Browser pausiert. Tippe erneut auf Ton testen.')
+  },700)
+ }
+}
 function openFeatured(){
  if(location.hash!=='#zanarkand')return false
  dialog.close();loadSong(zanarkandIndex);return true
