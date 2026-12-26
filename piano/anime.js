@@ -17,16 +17,20 @@ function closeVideo(){
 }
 function animeMenu(){
  choose(L('Anime openings','Anime-Openings'),openings.map(([title,show,artist])=>title+'<small>'+show+' · '+artist+'</small>'),-1,animeSong)
- $('options').insertAdjacentHTML('afterbegin','<small>'+L('Play along with a piano video or import your own MIDI for falling notes.','Spiele zu einem Klaviervideo oder lade deine eigene MIDI-Datei für fallende Noten.')+'</small>')
+ $('options').insertAdjacentHTML('afterbegin','<small>'+L('Choose an opening to practice without video.','Wähle ein Opening zum Üben ohne Video.')+'</small>')
 }
 function animeSong(i){
  const [title,show,artist,id,channel]=openings[i]
  panel(title,`<strong>${show}</strong><small>${artist}</small>
+ <div id="directLesson"></div>
+ <button id="fromMidi">+ MIDI · Audio · Link</button>
+ <hr><details><summary>${L('Optional video','Optionales Video')} · YouTube</summary>
  <p>${L('Piano tutorial by','Klavierlektion von')} ${channel} · YouTube</p>
  <small>${L('Loading the video once shares your IP address with YouTube and may store browser data. Videos may contain ads.','Beim einmaligen Laden erhält YouTube deine IP-Adresse und kann Browserdaten speichern. Videos können Werbung enthalten.')}</small>
  <button aria-pressed="true" id="allowVideo">${L('Load video above piano','Video über der Klaviatur laden')}</button>
  <a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">${L('Open on YouTube','Auf YouTube öffnen')} ↗</a>
- <hr><button id="fromMidi">${L('Practice with my MIDI','Mit eigener MIDI üben')}<small>${L('Local file · Waiting mode, hand practice and loops','Lokale Datei · Wartemodus, Hände und Loops')}</small></button>`)
+ </details>`)
+ directLesson(i)
  $('allowVideo').onclick=()=>{dialog.close();showVideo(i)}
  $('fromMidi').onclick=()=>midiPanel(i)
 }
@@ -109,45 +113,154 @@ function reduceMidi(file,chosen){
  })
  return events
 }
+function lessonData(file,tracks=file.tracks.filter(t=>!t.instrument.percussion&&t.notes.length)){
+ const tempo=Math.max(40,Math.min(200,Math.round(file.header.tempos[0]?.bpm||120)))
+ if(!Number.isFinite(tempo))throw Error()
+ return {sequence:reduceMidi(file,tracks),tempo}
+}
+function playLesson(i,{sequence,tempo},wait){
+ const o=openings[i],entry=[o?.[0]||L('My MIDI','Meine MIDI'),o?.[2]||'MIDI',tempo,sequence,'MIDI',o?.[5]]
+ const existing=songs.findIndex(s=>Array.isArray(s[3])&&s[0]===entry[0])
+ const pos=existing<0?songs.length:existing
+ songs[pos]=entry;dialog.close();both=sequence.some(n=>n[3]);loadSong(pos)
+ if(wait)startRun(0,true)
+}
+function directLesson(i){
+ const box=$('directLesson'),key='nocturne.lesson.'+i
+ let custom
+ try{custom=JSON.parse(localStorage.getItem(key))}catch{}
+ const data=custom||openingLessons[i]
+ const source=i===3?'https://ffxivbard.com/song/4139':'https://github.com/Raylative/SS14MIDI_Collection/tree/08eae067a62bf6810ff820aa6d6a15a6c9373709'
+ box.innerHTML=`<button id="waitMidi" aria-pressed="true">♫ ${L('Practice · Wait for me','Üben · Auf mich warten')}</button>
+ <button id="loadMidi">${L('Load on piano','Am Klavier öffnen')}<small>${L('Listen, pick a hand or loop a passage','Anhören, Hand wählen oder Abschnitt wiederholen')}</small></button>
+ <small>${custom?L('Saved on this device','Auf diesem Gerät gespeichert'):(i===2?L('39 s excerpt','39 s Auszug'):L('Simplified','Vereinfacht'))} · ${data.sequence.length} ${L('steps','Schritte')} · ${data.tempo} BPM</small>
+ ${custom?'':`<small>MIDI · <a target="_blank" rel="noopener noreferrer" href="${source}">${i===3?'Vonya Toniri · FFXIV Bard':'Raylative · GitHub'} ↗</a></small>`}`
+ if(custom){
+  const remove=document.createElement('button')
+  remove.textContent=L('Restore original lesson','Standardlektion wiederherstellen')
+  remove.onclick=()=>{localStorage.removeItem(key);directLesson(i)}
+  box.append(remove)
+ }
+ $('waitMidi').onclick=()=>playLesson(i,data,true)
+ $('loadMidi').onclick=()=>playLesson(i,data,false)
+}
+function readMidi(bytes){
+ if(bytes.byteLength>1000000||String.fromCharCode(...new Uint8Array(bytes,0,4))!=='MThd')throw Error()
+ return new Midi(bytes)
+}
+async function fetchMedia(url,max){
+ const res=await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(30000)})
+ if(!res.ok||Number(res.headers.get('content-length'))>max)throw Error()
+ const reader=res.body.getReader(),chunks=[]
+ let size=0
+ while(true){
+  const {done,value}=await reader.read()
+  if(done)break
+  size+=value.length
+  if(size>max){await reader.cancel();throw Error()}
+  chunks.push(value)
+ }
+ return new Blob(chunks).arrayBuffer()
+}
+async function transcribe(bytes,status,signal){
+ const ctx=new OfflineAudioContext(1,1,22050)
+ const source=await ctx.decodeAudioData(bytes)
+ if(source.duration>360||signal.aborted)throw Error()
+ const samples=new Float32Array(source.length)
+ for(let c=0;c<source.numberOfChannels;c++){
+  const channel=source.getChannelData(c)
+  for(let j=0;j<samples.length;j++)samples[j]+=channel[j]/source.numberOfChannels
+ }
+ const worker=new Worker('vendor/pitch/worker.js')
+ try{
+  const events=await new Promise((resolve,reject)=>{
+   signal.addEventListener('abort',()=>reject(Error()),{once:true})
+   worker.onerror=reject
+   worker.onmessage=({data})=>{
+    if(data.error)reject(Error(data.error))
+    else if(data.notes)resolve(data.notes)
+    else status.textContent=L('Recognizing notes','Erkenne Noten')+' · '+Math.round(100*data.progress)+' %'
+   }
+   worker.postMessage(samples,[samples.buffer])
+  })
+  const file=new Midi(),part=file.addTrack()
+  for(const n of events.sort((a,b)=>a.startTimeSeconds-b.startTimeSeconds)){
+   part.addNote({midi:n.pitchMidi,time:Math.max(0,n.startTimeSeconds),duration:n.durationSeconds,velocity:Math.min(1,n.amplitude)})
+  }
+  return file
+ }finally{worker.terminate()}
+}
 function midiPanel(which){
  const opening=openings[which]
- panel(opening?.[0]||L('Import MIDI','MIDI importieren'),`
-  <p>${L('Choose a piano MIDI you can use. It stays in this tab.','Wähle eine Klavier-MIDI, die du verwenden darfst. Sie bleibt in diesem Tab.')}</p>
-  <input id="midiFile" type="file" accept=".mid,.midi,audio/midi">
-  <small>${L('Simplified for the keyboard. Notes are grouped to sixteenths at the first tempo. Each onset uses the top note and, for chords, the lowest note in a lower octave.','Für die Tastatur vereinfacht. Sechzehntelraster im Anfangstempo. Pro Einsatz erklingt die höchste Note, bei Akkorden zusätzlich die tiefste in einer tieferen Oktave.')}</small>
-  <select id="tracks" hidden aria-label="MIDI track"></select>
+ panel(opening?.[0]||L('Import music','Musik importieren'),`
+  <small>${L('Choose a MIDI (1 MB) or audio file (30 MB, 6 min). Processing stays on this device. Solo piano works best.','MIDI (1 MB) oder Audio (30 MB, 6 Min.) wählen. Die Verarbeitung bleibt auf diesem Gerät. Soloklavier funktioniert am besten.')}</small>
+  ${opening?`<small>${L('Loading saves this version for this opening in this browser. You can restore the built-in lesson.','Beim Laden speichert dieser Browser deine Version für dieses Opening. Du kannst die Standardlektion wiederherstellen.')}</small>`:''}
+  <input id="midiFile" type="file" accept=".mid,.midi,audio/*,video/mp4,video/webm">
+  <label for="mediaURL">${L('Or paste a direct file link','Oder direkten Dateilink einfügen')}</label>
+  <input type="url" id="mediaURL" placeholder="https://…/piano.mp3">
+  <small>${L('HTTPS with cross-site access. YouTube pages are not audio files.','HTTPS mit Freigabe für externe Zugriffe. YouTube-Seiten sind keine Audiodateien.')}</small>
+  <button id="fetchMusic">${L('Import link','Link importieren')}</button>
   <small id="midiInfo" role="status"></small>
-  <button id="useMidi" hidden aria-pressed="true">${L('Load lesson','Lektion laden')}</button>`)
- const input=$('midiFile'),select=$('tracks'),status=$('midiInfo'),submit=$('useMidi')
- input.onchange=async()=>{
-  submit.hidden=select.hidden=true;status.textContent=''
-  const f=input.files[0];if(!f)return
+  <select id="tracks" hidden aria-label="MIDI track"></select>
+  <a hidden id="saveMidi" download="Nocturne.mid">↓ MIDI</a>
+  <button id="practiceMidi" hidden aria-pressed="true">${L('Practice · Wait for me','Üben · Auf mich warten')}</button>
+  <button id="useMidi" hidden>${L('Load lesson','Lektion laden')}</button>
+  <small>${L('Simplified to two notes per step. Audio recognition is approximate.','Auf zwei Noten pro Schritt vereinfacht. Die Audioerkennung kann Fehler machen.')}</small>`)
+ const input=$('midiFile'),select=$('tracks'),status=$('midiInfo'),submit=$('useMidi'),practice=$('practiceMidi'),link=$('mediaURL'),fetchBtn=$('fetchMusic'),save=$('saveMidi')
+ const controller=new AbortController()
+ function cleanup(){
+  if(dialog.open&&status.isConnected)return
+  dialog.removeEventListener('close',cleanup)
+  controller.abort();URL.revokeObjectURL(save.href)
+ }
+ dialog.addEventListener('close',cleanup)
+ async function processFile(file){
+  input.disabled=fetchBtn.disabled=true
+  submit.hidden=practice.hidden=select.hidden=save.hidden=true
+  status.textContent=L('Reading …','Lese Datei …')
+  let failure=L('Use a direct HTTPS file link with CORS or choose a local file.','Nutze einen direkten HTTPS-Dateilink mit CORS oder eine lokale Datei.')
   try{
-   if(f.size>1000000)throw Error()
-   const bytes=await f.arrayBuffer()
-   if(String.fromCharCode(...new Uint8Array(bytes,0,4))!=='MThd')throw Error()
-   const file=new Midi(bytes)
-   const tracks=file.tracks.filter(t=>!t.instrument.percussion&&t.notes.length)
-   const tempo=Math.max(40,Math.min(200,Math.round(file.header.tempos[0]?.bpm||120)))
-   if(!tracks.length||!Number.isFinite(tempo))throw Error()
+   const max=30000000
+   if(!file){
+    const url=new URL(link.value.trim())
+    if(url.protocol!=='https:'||/(^|\.)(youtube\.com|youtu\.be|youtube-nocookie\.com)$/i.test(url.hostname))throw Error()
+   }
+   failure=file?L('Check file size and format.','Prüfe Dateigröße und Format.'):failure
+   if(file?.size>max)throw Error()
+   const bytes=file?await file.arrayBuffer():await fetchMedia(link.value.trim(),max)
+   if(controller.signal.aborted)return
+   const midi=String.fromCharCode(...new Uint8Array(bytes,0,4))==='MThd'
+   failure=L('Check file format and length. Try a clear piano recording.','Prüfe Format und Länge. Probiere eine klare Klavieraufnahme.')
+   if(!midi&&location.protocol==='file:'){failure=L('Use the online app for audio.','Nutze für Audio die Web-App.');throw Error()}
+   status.textContent=L('Analyzing audio …','Analysiere Audio …')
+   const parsed=midi?readMidi(bytes):await transcribe(bytes,status,controller.signal)
+   const tracks=parsed.tracks.filter(t=>!t.instrument.percussion&&t.notes.length)
+   if(!tracks.length)throw Error()
+   if(!midi){
+    URL.revokeObjectURL(save.href)
+    save.href=URL.createObjectURL(new Blob([parsed.toArray()],{type:'audio/midi'}))
+    save.hidden=false
+   }
    select.replaceChildren(new Option(L('All melodic tracks','Alle Melodiespuren'),'-1'))
    tracks.forEach((t,i)=>select.add(new Option((i+1)+' · '+(t.name||t.instrument.name)+' ('+t.notes.length+')',i)))
    select.hidden=tracks.length===1
    select.onchange=()=>{
     try{
-     const sequence=reduceMidi(file,select.value==='-1'?tracks:[tracks[+select.value]])
-     const bass=sequence.some(n=>n[3])
-     status.textContent=sequence.length+L(' steps · ',' Schritte · ')+tempo+' BPM · '+(bass?L('Two parts','Zwei Stimmen'):L('Melody only','Nur Melodie'))
-     submit.hidden=false
-     submit.onclick=()=>{
-      const entry=[opening?.[0]||L('My MIDI','Meine MIDI'),opening?.[2]||'MIDI',tempo,sequence,L('Local MIDI','Lokale MIDI'),opening?.[5]]
-      const existing=songs.findIndex(s=>Array.isArray(s[3])&&s[0]===entry[0])
-      const pos=existing<0?songs.length:existing
-      songs[pos]=entry;dialog.close();both=bass;loadSong(pos)
+     const data=lessonData(parsed,select.value==='-1'?tracks:[tracks[+select.value]])
+     status.textContent=data.sequence.length+L(' steps · ',' Schritte · ')+data.tempo+' BPM · '+(data.sequence.some(n=>n[3])?L('Two parts','Zwei Stimmen'):L('Melody only','Nur Melodie'))
+     submit.hidden=practice.hidden=false
+     function launch(wait){
+      if(opening)try{localStorage.setItem('nocturne.lesson.'+which,JSON.stringify(data))}catch{}
+      playLesson(which,data,wait)
      }
-    }catch{submit.hidden=true;status.textContent=L('Select a track with 2–4096 steps.','Wähle eine Spur mit 2–4096 Schritten.')}
+     submit.onclick=()=>launch(false);practice.onclick=()=>launch(true)
+    }catch{submit.hidden=practice.hidden=true;status.textContent=L('Select a track with 2–4096 steps.','Wähle eine Spur mit 2–4096 Schritten.')}
    }
    select.onchange()
-  }catch{status.textContent=L('Choose a valid MIDI file with pitched notes, up to 1 MB.','Wähle eine gültige MIDI mit Melodienoten bis 1 MB.')}
+  }catch{status.textContent=failure}
+  finally{input.disabled=fetchBtn.disabled=false;input.value=''}
  }
+ input.onchange=()=>{if(input.files[0])processFile(input.files[0])}
+ fetchBtn.onclick=()=>processFile()
+ link.onkeydown=e=>{if(e.key==='Enter')fetchBtn.click()}
 }

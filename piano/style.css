@@ -274,3 +274,7 @@ nav{flex-wrap:wrap}
 .watching .study button{padding:8px 6px}
 .watching #sparks,.watching #effects{pointer-events:none}
 #profiles button{white-space:normal}
+#options #mediaURL{height:auto;appearance:auto;padding:10px;border:1px solid var(--line);border-radius:8px;color:inherit;background:#ffffff0b}
+#options :is(#fetchMusic,#loadMidi,#fromMidi){border:1px solid var(--line);margin:7px 0}
+#options #directLesson small{display:block;margin:6px 0}
+#options #directLesson a,#options #saveMidi{color:var(--accent)}

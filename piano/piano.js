@@ -313,7 +313,7 @@ $('songs').onclick=()=>{
  ],order.indexOf(current),i=>i===songs.length?customSong():loadSong(order[i]))
  const extras=document.createElement('div')
  extras.className='row'
- extras.innerHTML='<button id="openings">♫ Anime</button><button id="importMidi">+ MIDI</button>'
+ extras.innerHTML='<button id="openings">♫ Anime</button><button id="importMidi">+ MIDI · Audio</button>'
  $('options').prepend(extras)
  $('openings').onclick=animeMenu
  $('importMidi').onclick=()=>midiPanel()
