@@ -186,7 +186,20 @@ function draw(){
 }
 $('lower').onclick=()=>{octave--;draw()}
 $('higher').onclick=()=>{octave++;draw()}
-window.onresize=()=>{if(!track)return;octave=Math.min(octave,innerWidth>=950?1:innerWidth>=600?2:3);draw()}
+let keyboardWidth=innerWidth,resizeFrame
+window.onresize=()=>{
+ cancelAnimationFrame(resizeFrame)
+ resizeFrame=requestAnimationFrame(()=>{
+  if(!track)return
+  if(innerWidth!==keyboardWidth){
+   keyboardWidth=innerWidth
+   octave=Math.min(octave,innerWidth>=950?1:innerWidth>=600?2:3)
+   draw()
+  }else if(run&&!run.paused){
+   run.tiles.clear();$('roll').replaceChildren()
+  }
+ })
+}
 function light(n){
  let k=keys[n];if(!k)return ()=>{}
  k.classList.add('active')
@@ -286,23 +299,22 @@ function loadSong(i,updateLink=true){
  total=track.at(-1)[1]+track.at(-1)[2]
  octave=0
  if(count)draw()
- $('seek').max=track.length-1
  library.cover($('cover'),i)
  if(updateLink)library.syncLink(i)
  update();if(metronome)tick()
 }
 function time(beats){let s=Math.round(beats*60/bpm);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function setText(el,text){
+ if(el.textContent!==text)el.textContent=text
+}
 function update(){
  loopBadge()
  $('loop').disabled=mode===4
  $('seek').disabled=mode===4
  $('restart').disabled=mode===4
- $('tempo').textContent=bpm+' BPM'
- const remainingTime=deadlines.get('next')
- const within=remainingTime&&track[index]?Math.max(0,track[index][1]-(remainingTime.at-transport.currentTime)*bpm/60):0
- $('elapsed').textContent=time((track[index]?.[2]??total)+within)
- $('duration').textContent=time(total)
- $('seek').value=index;$('seek').style.setProperty('--v',100*Math.min((index-firstStep())/Math.max(1,endStep()-firstStep()-1),1)+'%')
+ setText($('tempo'),bpm+' BPM')
+ setText($('duration'),time(total))
+ timeline.refresh()
  const active=playing||(run&&!run.paused)
  const button=$('play'),state=active?'pause':'play'
  if(button.dataset.state!==state){
@@ -313,7 +325,8 @@ function update(){
  button.disabled=!!mode&&!run
  button.title=button.disabled?L('End practice to listen','Zum Anhören die Übung beenden'):button.ariaLabel
  $('labels').disabled=!!run
- $('lesson').innerHTML=icon('music')+(mode?L("End practice","Beenden"):L("Practice","Üben"))
+ const labelText=mode?L("End practice","Beenden"):L("Practice","Üben")
+ if($('lesson').textContent!==labelText)$('lesson').innerHTML=icon('music')+labelText
  document.querySelectorAll('.target').forEach(k=>k.classList.remove('target'))
  $('hint').hidden=!mode||!!run
  if(mode===4){checkChord();return}
@@ -402,7 +415,51 @@ function seek(i){
  let resume=playing;stop();index=i
  if(resume){playing=true;step()}else update()
 }
-$('seek').oninput=e=>seek(+e.target.value)
+// Position is measured in beats, so a held note takes its full share of the bar.
+// Playback follows the audio clock. Seeking still lands on a playable onset.
+const timeline=(()=>{
+ const slider=$('seek')
+ slider.step='any'
+ let frame=0
+ function paint(){
+  const next=deadlines.get('next'),event=track[index]
+  const within=next&&event?Math.max(0,event[1]-(next.at-transport.currentTime)*bpm/60):0
+  const beat=run?beatAt():(event?.[2]??total)+within
+  const start=+slider.min,end=+slider.max
+  const value=Math.max(start,Math.min(end,beat))
+  const elapsed=time(value)
+  if($('elapsed').textContent!==elapsed||!slider.hasAttribute('aria-valuetext')){
+   setText($('elapsed'),elapsed)
+   slider.setAttribute('aria-valuetext',elapsed)
+  }
+  if(+slider.value!==value)slider.value=value
+  slider.style.setProperty('--v',100*(value-start)/Math.max(.00001,end-start)+'%')
+ }
+ function tick(){
+  frame=0
+  if(!playing)return
+  paint()
+  frame=requestAnimationFrame(tick)
+ }
+ function refresh(){
+  slider.min=segment?.a??0
+  slider.max=segment?.b??total
+  paint()
+  if(playing&&!frame)frame=requestAnimationFrame(tick)
+ }
+ slider.oninput=()=>{
+  const beat=+slider.value
+  const i=track.findLastIndex(t=>t[2]<=beat)
+  seek(Math.min(endStep()-1,Math.max(firstStep(),i)))
+ }
+ slider.onkeydown=e=>{
+  const delta={ArrowLeft:-1,ArrowRight:1,ArrowUp:1,ArrowDown:-1}[e.key]
+  if(!delta)return
+  e.preventDefault()
+  seek(Math.max(firstStep(),Math.min(endStep()-1,index+delta)))
+ }
+ return {refresh,paint}
+})()
 $('restart').onclick=()=>seek(firstStep())
 function practiceMenu(){
  let hand=""

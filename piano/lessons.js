@@ -127,7 +127,6 @@ function setHands(value){
  track=arrange(parseScore(songs[current][3]),current)
  total=track.at(-1)[2]+track.at(-1)[1]
  index=inRange(track.findLastIndex(step=>step[2]<=at))
- $('seek').max=track.length-1
  if(wasMode===3)return startRun(index,wait)
  draw()
  if(wasPlaying){playing=true;step()}
@@ -224,7 +223,7 @@ function startRun(from=0,wait=false,hand=''){
  fallFrame()
 }
 function feedback(text,good){
- $('verdict').textContent=text
+ setText($('verdict'),text)
  $('verdict').classList.toggle('good',good)
  run.messageUntil=performance.now()+470
 }
@@ -439,6 +438,7 @@ function fallFrame(){
  const height=area.clientHeight
  const lead=Math.min(approach,height*rate/46)
  const speed=height/lead
+ timeline.paint()
  const active=[...run.holds.values()]
  const pending=active.filter(h=>holdTime(h,now)>=h.length)
  if(pending.length){
@@ -446,21 +446,22 @@ function fallFrame(){
   run.messageUntil=0
  }else if(active.length&&(finished||now>=run.messageUntil)){
   const next=!finished&&remaining().length&&(track[index][2]-beat)*rate<.18
-  $('verdict').textContent=next?L('Play ','Spiele ')+targets():L('Hold ','Halte ')+active.map(h=>keyName(h.n)).join('+')
+  setText($('verdict'),next?L('Play ','Spiele ')+targets():L('Hold ','Halte ')+active.map(h=>keyName(h.n)).join('+'))
   $('verdict').classList.add('good')
  }else if(!finished&&now>=run.messageUntil){
   $('verdict').classList.remove('good')
-  $('verdict').textContent=remaining().length?(run.wait&&beat===track[index][2]?L("Play ","Spiele "):'')+targets():L("Piano playing …","Piano spielt …")
+  setText($('verdict'),remaining().length?(run.wait&&beat===track[index][2]?L("Play ","Spiele "):'')+targets():L("Piano playing …","Piano spielt …"))
  }
- $('points').textContent=(segment?'↻ '+round+' · ':'')+run.hits+' / '+run.count
+ setText($('points'),(segment?'↻ '+round+' · ':'')+run.hits+' / '+run.count)
  if(active.length){
   const h=active.reduce((a,b)=>a.length-holdTime(a,now)<b.length-holdTime(b,now)?a:b)
-  $('combo').textContent=Math.min(100,Math.floor(100*holdTime(h,now)/h.length))+' %'
- }else $('combo').textContent=run.hand?(run.hand==='left'?L("Left","Links"):L("Right","Rechts")):run.wait?(beat===track[index][2]?L("Waiting","Wartet"):L("Practice","Üben")):L("Streak ","Serie ")+run.streak
+  setText($('combo'),Math.min(100,Math.floor(100*holdTime(h,now)/h.length))+' %')
+ }else setText($('combo'),run.hand?(run.hand==='left'?L("Left","Links"):L("Right","Rechts")):run.wait?(beat===track[index][2]?L("Waiting","Wartet"):L("Practice","Üben")):L("Streak ","Serie ")+run.streak)
  if(finished){run.frame=requestAnimationFrame(fallFrame);return}
  const soon=(track[index][2]-beat)*rate<.18
  for(const n of remaining())keys[n].classList.toggle('target',soon)
- for(let i=index;i<endStep();i++){
+ const limit=endStep()
+ for(let i=index;i<limit;i++){
   const event=track[i],seconds=(event[2]-beat)*rate
   if(seconds>lead)break
   for(const n of pitches(event)){

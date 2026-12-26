@@ -147,7 +147,6 @@ function loopPanel(){
 function loopBadge(){
  $('loop').textContent=segment?'↻ '+segment.description:'↻ Loop'
  $('loop').setAttribute('aria-pressed',!!segment)
- $('seek').min=firstStep();$('seek').max=endStep()-1
 }
 function repeatPractice(){
  round++

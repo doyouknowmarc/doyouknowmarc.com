@@ -12,7 +12,9 @@ const library=(()=>{
  }
  openings.forEach((_,i)=>restore(i))
  const builtins=songs.length
- const groups={all:L('All','Alle'),films:L('Films','Filme'),anime:'Anime',games:'Games',piano:'Piano',own:L('My music','Eigene')}
+ const saved=pref('favorites',[])
+ const favorites=new Set(Array.isArray(saved)?saved:[])
+ const groups={all:L('All','Alle'),favorites:L('Favorites','Favoriten'),films:L('Films','Filme'),anime:'Anime',games:'Games',piano:'Piano',own:L('My music','Eigene')}
  function category(i){
   if(i>=builtins)return 'own'
   if(i>=animeStart)return 'anime'
@@ -36,7 +38,7 @@ const library=(()=>{
   return order().filter(i=>{
    const [title,composer]=songs[i]
    const text=normalize([title,composer,openings[i-animeStart]?.[1],composer==='Frozen'?'Die Eiskönigin':'',composer==='Moana'?'Vaiana':''].join(' '))
-   return (group==='all'||category(i)===group)&&terms.every(t=>text.includes(t))
+   return (group==='all'||category(i)===group||(group==='favorites'&&favorites.has(i)))&&terms.every(t=>text.includes(t))
   })
  }
  function open(filter='all'){
@@ -53,7 +55,8 @@ const library=(()=>{
    for(const button of $('genres').children)button.setAttribute('aria-pressed',group===button.dataset.group)
    list.replaceChildren()
    const ids=matches()
-   if(!ids.length)list.textContent=group==='own'&&!query?L('Import music or enter a melody below.','Importiere Musik oder gib eine Melodie ein.'):L('No matches in this category.','Keine Treffer in dieser Kategorie.')
+   if(!ids.length&&group==='favorites'&&!query)list.textContent=L('Tap the star beside a song to save it here.','Tippe auf den Stern neben einem Song, um ihn hier zu speichern.')
+   else if(!ids.length)list.textContent=group==='own'&&!query?L('Import music or enter a melody below.','Importiere Musik oder gib eine Melodie ein.'):L('No matches in this category.','Keine Treffer in dieser Kategorie.')
    for(const i of ids){
     const [title,composer,bpm]=songs[i],opening=openings[i-animeStart],film=filmScores[i-filmStart]
     const row=document.createElement('div')
@@ -65,8 +68,30 @@ const library=(()=>{
     cover(b.firstChild,i)
     b.querySelector('strong').textContent=title
     b.querySelector('small').textContent=[opening?.[1]||composer,bpm+' BPM',film?.excerpt||i===animeStart+2?L('Excerpt','Auszug'):''].filter(Boolean).join(' · ')
-    b.onclick=()=>{dialog.close();loadSong(i)}
+    b.onclick=()=>{dialog.close();if(i!==current)loadSong(i)}
     row.append(b)
+    if(i<builtins){
+     const star=document.createElement('button')
+     star.className='favorite'
+     star.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 15 8.5 22 9.5 17 14.5 18.3 21.6 12 18.2 5.7 21.6 7 14.5 2 9.5 9 8.5Z"/></svg>'
+     function mark(){
+      const on=favorites.has(i)
+      star.setAttribute('aria-pressed',on)
+      star.ariaLabel=star.title=(on?L('Remove from favorites','Aus Favoriten entfernen'):L('Add to favorites','Zu Favoriten hinzufügen'))+' · '+title
+     }
+     star.onclick=()=>{
+      if(favorites.has(i))favorites.delete(i)
+      else favorites.add(i)
+      savePref('favorites',[...favorites]);mark()
+      if(group==='favorites'){
+       const scroll=list.scrollTop,position=ids.indexOf(i)
+       render();list.scrollTop=scroll
+       const stars=list.querySelectorAll('.favorite')
+       ;(stars[position]||stars[position-1]||search).focus({preventScroll:true})
+      }
+     }
+     mark();row.append(star)
+    }
     if(opening){
      const more=document.createElement('button')
      more.className='details';more.textContent='•••'
@@ -96,11 +121,31 @@ const library=(()=>{
    $('genres').append(b)
   }
   search.oninput=()=>{query=search.value;render()}
-  search.onkeydown=e=>{if(e.key==='Enter')list.querySelector('[data-song]')?.click()}
+  search.onkeydown=e=>{
+   if(e.isComposing)return
+   const first=list.querySelector('[data-song]')
+   if(e.key==='Enter')first?.click()
+   if(e.key==='ArrowDown'&&first){e.preventDefault();first.focus()}
+  }
+  list.onkeydown=e=>{
+   if(!e.target.matches('[data-song]')||!['ArrowDown','ArrowUp','ArrowLeft','ArrowRight'].includes(e.key))return
+   const entries=[...list.querySelectorAll('[data-song]')]
+   const columns=getComputedStyle(list).gridTemplateColumns.split(' ').length
+   const delta={ArrowDown:columns,ArrowUp:-columns,ArrowLeft:-1,ArrowRight:1}
+   const target=entries.indexOf(e.target)+delta[e.key]
+   e.preventDefault()
+   if(target<0)search.focus()
+   else entries[Math.min(target,entries.length-1)].focus()
+  }
   $('importMidi').onclick=()=>midiPanel()
   $('compose').onclick=customSong
   render()
   if(matchMedia('(pointer:fine)').matches)search.focus()
+  const selected=list.querySelector('[data-song][aria-pressed=true]')
+  if(selected&&list.scrollHeight>list.clientHeight){
+   const box=list.getBoundingClientRect(),row=selected.getBoundingClientRect()
+   list.scrollTop=row.top-box.top-(box.height-row.height)/2
+  }
  }
  $('browse').textContent=L('Song library','Songbibliothek')
  $('songs').onclick=()=>open()

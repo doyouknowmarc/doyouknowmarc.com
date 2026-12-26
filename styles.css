@@ -78,3 +78,9 @@
 .hs-small{font-size:12px;line-height:1.55;color:#444;align-items:center;max-width:470px}.hs-small strong{color:#111;font-weight:600}.hs-small img{width:48px;height:48px;flex:none}
 @media(max-width:920px){.deck-wrap{padding:30px 80px 0 0}.deck-controls{margin-right:-80px}}
 @media(max-width:650px){.deck{max-width:none}.deck-wrap{padding:24px 64px 0 0}.deck-controls{margin-right:-64px}}
+
+/* Keep the lettering and keys in view even in narrow card stacks. */
+.deck-card img.nocturne-preview,.project-image img.nocturne-preview,.media-image img.nocturne-preview{
+  object-fit:contain;object-position:center;background:#090c21;filter:none
+}
+.project-image:hover img.nocturne-preview,.media-image:hover img.nocturne-preview{transform:none}
