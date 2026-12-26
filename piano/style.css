@@ -278,3 +278,6 @@ nav{flex-wrap:wrap}
 #options :is(#fetchMusic,#loadMidi,#fromMidi){border:1px solid var(--line);margin:7px 0}
 #options #directLesson small{display:block;margin:6px 0}
 #options #directLesson a,#options #saveMidi{color:var(--accent)}
+
+#play{touch-action:manipulation}
+#play svg{pointer-events:none}

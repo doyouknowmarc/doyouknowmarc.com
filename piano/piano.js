@@ -40,7 +40,7 @@ function choose(title,items,selected,action){
 }
 const notes='C C♯ D D♯ E F F♯ G G♯ A A♯ B'.split(' ')
 const note=n=>notes[n%12]+(Math.floor(n/12)-1)
-let ctx,master,sound=0,spacePedal=false,sustain=false,previous=72
+let ctx,master,playbackBus,sound=0,spacePedal=false,sustain=false,previous=72
 $('sustain').setAttribute('aria-pressed',false)
 const bank=new Map(),held=new Map(),pedal=new Set()
 function audio(){
@@ -64,10 +64,22 @@ function volume(){
 volume()
 $('volume').oninput=volume
 $('mute').onclick=()=>{let r=$('volume');if(+r.value){previous=r.value;r.value=0}else r.value=previous;volume()}
-function voice(n){
+// Include already released notes in the short pause fade, but leave live keys alone.
+function silencePlayback(){
+ if(!playbackBus)return
+ const bus=playbackBus
+ playbackBus=null
+ bus.gain.setTargetAtTime(0,ctx.currentTime,.003)
+ setTimeout(()=>bus.disconnect(),40)
+}
+function voice(n,automatic){
  audio()
  let out=ctx.createGain(),t=ctx.currentTime,sources=[],base=Math.round(n/3)*3
- out.connect(master)
+ if(automatic&&!playbackBus){
+  playbackBus=ctx.createGain()
+  playbackBus.connect(master)
+ }
+ out.connect(automatic?playbackBus:master)
  if(!sound&&bank.has(base)){
   let src=ctx.createBufferSource();src.buffer=bank.get(base)
   src.playbackRate.value=2**((n-base)/12);src.connect(out);src.start();sources.push(src)
@@ -173,7 +185,7 @@ function release(id){
 }
 function releaseAll(){for(let id of held.keys())release(id);flush()}
 function strike(id,n){
- held.set(id,{n,stop:voice(n),off:light(n)})
+ held.set(id,{n,stop:voice(n,id==='song'||id==='bass'||id==='partner'),off:light(n)})
 }
 function press(id,n){
  if(run&&index>=endStep())return
@@ -255,7 +267,12 @@ function update(){
  $('duration').textContent=time(total)
  $('seek').value=index;$('seek').style.setProperty('--v',100*Math.min((index-firstStep())/Math.max(1,endStep()-firstStep()-1),1)+'%')
  const active=playing||(run&&!run.paused)
- $('play').innerHTML=icon(active?'pause':'play');$('play').ariaLabel=active?'Pause':run?L("Resume","Weiter"):L("Play","Vorspielen")
+ const button=$('play'),state=active?'pause':'play'
+ if(button.dataset.state!==state){
+  button.dataset.state=state
+  button.innerHTML=icon(state)
+ }
+ button.ariaLabel=active?'Pause':run?L("Resume","Weiter"):L("Play","Vorspielen")
  $('fall').hidden=!!mode
  $('labels').disabled=!!run
  $('lesson').innerHTML=icon('music')+(mode?L("End practice","Beenden"):L("Practice","Mitspielen"))
@@ -291,7 +308,7 @@ function step(){
 }
 $('play').onclick=()=>{
  if(run)return run.paused?resumeRun():pauseRun()
- if(playing){stop();update();return}
+ if(playing){stop();silencePlayback();update();return}
  closeVideo();mode=0;index=inRange(index)
  if(octave){octave=0;draw()}
  playing=true;step()

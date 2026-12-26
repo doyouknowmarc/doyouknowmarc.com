@@ -158,7 +158,7 @@ function beatAt(now=performance.now()){
 function pauseRun(){
  if(!run||run.paused)return
  if(index>=endStep()&&!segment)return scorePanel()
- silencePartner();run.beat=beatAt();run.paused=true;cancelAnimationFrame(run.frame)
+ silencePartner();silencePlayback();run.beat=beatAt();run.paused=true;cancelAnimationFrame(run.frame)
  feedback(L("Paused · ▶","Pausiert · ▶"),false);update()
 }
 function resumeRun(){
