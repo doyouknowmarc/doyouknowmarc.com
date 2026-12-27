@@ -75,6 +75,10 @@ const bassLines=[
 let both=false
 const collected=new Set()
 function arrange(melody,song){
+ // A bass-only response is part of the Flea Waltz tune. Move it up
+ // in solo mode so that every step remains playable with the right hand.
+ if(!both&&melody===newClassics[0].score)
+  return melody.map(([n,d,t,left,gate])=>[n??left+12,d,t,null,gate])
  if(melody[0]?.[6]&&!both){
   const solo=melody.filter(s=>s[0])
   return solo.map((s,i)=>[s[0],(solo[i+1]?.[2]??s[2]+s[4])-s[2],s[2],null,s[4],null,s[6],[]])

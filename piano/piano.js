@@ -553,7 +553,9 @@ $('help').onclick=()=>{
  }
 }
 function openFeatured(){
- const slug=location.hash==='#spiegelbild'?'reflection':location.hash.slice(1)
+ const slug=location.hash==='#spiegelbild'?'reflection':location.hash.slice(1)||(location.pathname.includes('/flohwalzer/')?'flohwalzer':'')
+ const classic=library.classicIndex(slug)
+ if(classic>=0){dialog.close();loadSong(classic);return true}
  if(['films','songs','anime'].includes(slug)){
   if(!track)loadSong(1,false)
   library.open(slug==='songs'?'all':slug)

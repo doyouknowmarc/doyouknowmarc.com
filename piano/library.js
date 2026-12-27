@@ -11,12 +11,16 @@ const library=(()=>{
   songs[animeStart+i]=[title,artist,data.tempo,data.sequence,'MIDI',look||['ink','pixel'][i-3]]
  }
  openings.forEach((_,i)=>restore(i))
+ // Append after the openings to preserve stored favorites and numbered links.
+ const classicStart=songs.length
+ for(const c of newClassics)songs.push([c.title,c.composer,c.tempo,c.score,L('Piano','Klavier'),c.theme])
  const builtins=songs.length
  const saved=pref('favorites',[])
  const favorites=new Set(Array.isArray(saved)?saved:[])
  const groups={all:L('All','Alle'),favorites:L('Favorites','Favoriten'),films:L('Films','Filme'),anime:'Anime',games:'Games',piano:'Piano',own:L('My music','Eigene')}
  function category(i){
   if(i>=builtins)return 'own'
+  if(i>=classicStart)return 'piano'
   if(i>=animeStart)return 'anime'
   if(i>=filmStart)return 'films'
   return i===zanarkandIndex?'games':'piano'
@@ -37,7 +41,7 @@ const library=(()=>{
   const terms=normalize(query).trim().split(/\s+/)
   return order().filter(i=>{
    const [title,composer]=songs[i]
-   const text=normalize([title,composer,openings[i-animeStart]?.[1],composer==='Frozen'?'Die Eiskönigin':'',composer==='Moana'?'Vaiana':''].join(' '))
+   const text=normalize([title,composer,newClassics[i-classicStart]?.aliases,openings[i-animeStart]?.[1],composer==='Frozen'?'Die Eiskönigin':'',composer==='Moana'?'Vaiana':''].join(' '))
    return (group==='all'||category(i)===group||(group==='favorites'&&favorites.has(i)))&&terms.every(t=>text.includes(t))
   })
  }
@@ -102,6 +106,11 @@ const library=(()=>{
     list.append(row)
    }
    const credits=ids.map(i=>filmScores[i-filmStart]).filter(Boolean)
+   if(ids.includes(classicStart)){
+    const info=document.createElement('details')
+    info.innerHTML='<summary>Flohwalzer · '+L('Credits','Quelle')+'</summary><a href="https://commons.wikimedia.org/wiki/File:Flohwalzer_F-sharp.mid" target="_blank" rel="noopener">Michael Bednarek · Flohwalzer F-sharp.mid ↗</a><small>'+L('Adapted rhythm, note lengths and hand parts. Original MIDI and adaptation','Rhythmus, Tonlängen und Handaufteilung angepasst. Original-MIDI und Bearbeitung')+' · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0 ↗</a></small>'
+    list.append(info)
+   }
    if(credits.length){
     const details=document.createElement('details')
     details.innerHTML='<summary>'+L('MIDI sources','MIDI-Quellen')+'</summary>'
@@ -155,8 +164,14 @@ const library=(()=>{
  }
  function syncLink(i){
   if(location.protocol==='file:')return
-  const hash=filmScores[i-filmStart]?.slug||(i===zanarkandIndex?'zanarkand':i===1||i>=builtins?'':'song-'+i)
-  history.replaceState(null,'',location.pathname+location.search+(hash?'#'+hash:''))
+  const hash=newClassics[i-classicStart]?.slug||filmScores[i-filmStart]?.slug||(i===zanarkandIndex?'zanarkand':i===1||i>=builtins?'':'song-'+i)
+  const root=location.pathname.replace(/flohwalzer\/(index\.html)?$/,'')
+  const target=hash==='flohwalzer'&&root==='/piano/'?root+'flohwalzer/'+location.search:root+location.search+(hash?'#'+hash:'')
+  history.replaceState(null,'',target)
  }
- return {open,art,cover,restore,syncLink}
+ function classicIndex(slug){
+  const pos=newClassics.findIndex(c=>c.slug===slug)
+  return pos<0?-1:classicStart+pos
+ }
+ return {open,art,cover,restore,syncLink,classicIndex}
 })()
