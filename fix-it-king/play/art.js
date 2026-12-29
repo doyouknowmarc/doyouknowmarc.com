@@ -172,3 +172,14 @@ const tagArt=(txt,dir)=>cache('tag'+txt+dir,()=>{const w=txt.length*6+9,l=new L(
   if(dir==='left'){l.r(8-i,y+i,1,15-i*2,C.ink);if(i<6)l.r(9-i,y+1+i,1,13-i*2,C.gold)}}
  return l.canvas()});
 const bubbleArt=()=>cache('bubble',()=>{const l=new L(22,24);l.rr(0,0,21,18,C.ink,3);l.rr(1,1,19,16,'#fff',3);l.r(6,17,5,3,C.ink);l.r(7,16,3,3,'#fff');l.r(6,20,2,2,C.ink);l.t('?',8,5,C.red);return l.canvas()});
+
+// portraits for the speaker box, 36x36
+const FACES={
+ cat(l){const g='#6b6470';l.r(0,0,36,36,'#e9a7b4');l.put(S(s=>{s.e(18,37,13,9,g);s.e(18,21,13,11,g);s.p([[5,20],[6,3],[16,12]],g);s.p([[20,12],[30,3],[31,20]],g)},{k:3}));l.p([[8,13],[8,8],[12,12]],'#e58f9d');l.p([[24,12],[28,8],[28,13]],'#e58f9d');
+  for(const x of[9,22]){l.rr(x,17,6,7,'#f4e04d',2);l.r(x+2,18,2,5,C.ink)}l.r(16,25,4,2,'#ff9fa8');l.r(17,27,2,2,C.ink);l.r(14,29,3,1,C.ink);l.r(19,29,3,1,C.ink);for(const y of[25,28]){l.r(1,y,6,1,'#d9d3dc');l.r(29,y,6,1,'#d9d3dc')}},
+ ms(l){l.r(0,0,36,36,'#8fc7d6');const h='#8c3b2c',k='#f0bd97';l.put(S(s=>{s.e(18,4,6,5,h);s.e(18,15,13,12,h);s.rr(5,34,27,8,'#3f5fae',3)},{k:3}));l.put(S(s=>{s.r(15,26,7,8,k);s.rr(9,10,19,19,k,6)}));l.r(9,9,19,4,h);l.r(9,12,5,3,h);
+  for(const x of[11,20]){l.r(x,16,7,6,'#3a2a3e');l.r(x+1,17,5,4,'#fff');l.r(x+2,18,2,3,C.ink)}l.r(18,18,2,1,'#3a2a3e');l.r(17,22,3,2,'#d9976f');l.r(14,25,9,2,'#c2352f');
+  l.r(6,15,4,8,C.ink);l.r(7,16,2,6,C.gold);l.ln(7,23,12,29,C.ink,.6);l.r(12,28,3,2,C.ink)},
+ line(l){l.r(0,0,36,36,'#57a8bd');l.put(S(s=>{s.path([[8,12],[13,6],[23,6],[28,12]],C.red,3);s.rr(3,10,10,8,C.red,2);s.rr(23,10,10,8,C.red,2);s.p([[10,18],[26,18],[31,32],[5,32]],C.red)},{k:3}));l.put(S(s=>s.e(18,25,6,5,'#fff6df')));l.t('?',16,22,C.ink)},
+ box(l){l.r(0,0,36,36,'#3a7f88');l.put(S(s=>s.rr(3,2,30,33,'#f1e9d5',3),{k:3}));l.r(5,5,26,8,C.ink);l.t('F08',9,6,'#ff5a40');l.put(S(s=>s.e(18,24,10,9,'#d9cdb8')));l.e(18,24,7,7,'#1d2b45');l.r(14,21,2,3,'#ff5a40');l.r(20,21,2,3,'#ff5a40');l.r(14,27,8,1,'#ff5a40')}};
+const portrait=k=>cache('face'+k,()=>{const l=new L(36,36);FACES[k](l);return l.canvas()});

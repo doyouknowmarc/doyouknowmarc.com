@@ -9,7 +9,7 @@ const fresh=()=>({v:1,act:1,scene:'room',plug:true,tap:true,mode:'err',needBoot:
  sticker:false,called:false,drained:false,prog:null,cool:false,tools:false,screws:'111111',panel:true,photo:false,
  leads:{n:true,s:true,e:true,l:true},lead:null,probes:0,meterOn:false,measured:false,part:null,bowl:false,towel:false,nut:0,pushed:false,wiggle:0,
  out:false,inserted:false,tilt:3,spun:false,wet:false,fixed:false,refit:false,checked:false,jumper:false,helped:0,
- safe:true,dry:true,clever:true,done:false,msg:null,secs:0});
+ safe:true,dry:true,clever:true,done:false,msg:null,who:'me',secs:0});
 let G=fresh(),tool=null,anim={hx:148,to:148,pose:'idle'},timers=[],bootEnd=0,bootLen=1,run=null,waiting=0,tip=null,playing=false,finale=0;
 const after=(ms,f)=>timers.push(setTimeout(f,ms)),clearT=()=>{timers.forEach(clearTimeout);timers=[];run=null};
 
@@ -26,7 +26,19 @@ const sfx={click:()=>tone(520,.05),no:()=>{tone(150,.16);boo('x')},err:()=>{[0,.
  hold:()=>[523,659,784,659,587,698,880,698].forEach((f,i)=>tone(f,.2,i*.22,'triangle',.07)),win:()=>[523,523,523,698,880,784,698,880,1047].forEach((f,i)=>tone(f,i>6?.4:.16,i*.17,'square',.05)),meow:()=>tone(700,.35,0,'triangle',.08,420)};
 
 // ===== talking =====
-const say=(en,de)=>{G.msg=[en,de];$('msg').textContent=t(G.msg)};
+// who: me, cat, ms and line (the hotline), box (the machine)
+const WHO={me:["You","Du"],cat:["Cat","Katze"],ms:["Ms Schleuder","Frau Schleuder"],line:["Hotline","Hotline"],box:["Washing machine","Waschmaschine"]};
+const say=(en,de,who='me')=>{G.msg=[en,de];G.who=who;speak(true)};
+let chat=null,typing=0,shown='';
+function speak(again){const s=t(G.msg||''),who=G.who||'me',k=who+opt.lang+opt.look+G.swim+G.done+s;if(!again&&k===shown)return;shown=k;
+ $('box').className=who;$('who').textContent=t(chat?chat.who:WHO[who]);$('live').textContent=t(chat?chat.who:WHO[who])+': '+s;
+ const f=$('face'),c=f.getContext('2d');c.clearRect(0,0,36,36);
+ if(who==='me'){const p=G.done?'win':'idle';c.fillStyle='#4d8f8d';c.fillRect(0,0,36,36);c.drawImage(G.swim?sprite('sw'+p+G.done+opt.look,l=>{hero(l,60,173,p,G.done,LOOKS[opt.look]);swim(l,60,173)}):heroArt(p,G.done,opt.look),-42-OX,-(G.done?42:49)-OY)}else c.drawImage(portrait(who),0,0);
+ // the whole line is always there, so nothing jumps; letters just become visible
+ const m=$('msg'),a=document.createElement('span'),b=document.createElement('span');b.className='rest';m.replaceChildren(a,b);clearInterval(typing);
+ if(calm){a.textContent=s;return}
+ let i=0;b.textContent=s;$('box').getAnimations().forEach(x=>x.cancel());$('box').animate([{transform:'translateY(6px)',borderColor:'#fff'},{transform:'none'}],{duration:260,easing:'steps(4)'});
+ typing=setInterval(()=>{i+=2;a.textContent=s.slice(0,i);b.textContent=s.slice(i);if(i>=s.length)clearInterval(typing)},28)}
 const JOB=[["Act 1: The hostage","Akt 1: Die Geiselnahme"],["Act 2: The hotline","Akt 2: Die Hotline"],["Act 3: Behind the machine","Akt 3: Hinter der Maschine"],["Act 4: Prove it, then buy it","Akt 4: Erst messen, dann kaufen"],["Act 5: The swap","Akt 5: Der Tausch"],["Finale: The test run","Finale: Der Probelauf"]];
 const DONE=[["Laundry rescued!","Wäsche gerettet!"],["Worth a try!","Ein Versuch war's wert!"],["Everything unplugged!","Alles abgesteckt!"],["Right part ordered!","Richtiges Teil bestellt!"],["The new heater is in!","Die neue Heizung sitzt!"]];
 let cardT=0;
@@ -48,7 +60,7 @@ function manual(){open(d=>{el('h2',["Rumpelknecht WT-86: quick guide","Rumpelkne
  el('h3',["The display shows H2O","Das Display zeigt H2O"],d);el('p',["No water is coming in. Is the tap open?","Es kommt kein Wasser. Ist der Hahn offen?"],d);
  el('p',["F08 isn't in here.","F08 steht hier nicht."],d);btn(el('div','',d,'row'),["Close","Schließen"],close,'d-close')})}
 
-function stopCard(){G.safe=false;noise(.5,.25,4000);boo('zap',1000);say('BZZZT!','BZZZT!');$('hots').inert=true;after(1000,()=>{$('hots').inert=false;stopDialog()})}
+function stopCard(){G.safe=false;noise(.5,.25,4000);boo('zap',1000);say('BZZZT!','BZZZT!','box');$('hots').inert=true;after(1000,()=>{$('hots').inert=false;stopDialog()})}
 function stopDialog(){open(d=>{el('h2',["STOP. The plug is still in.","STOPP. Der Stecker steckt noch."],d);
  el('p',["There are 230 volts behind this panel. That can kill you. Switching the machine off isn't enough.","Hinter dieser Rückwand sind 230 Volt. Das kann tödlich sein. Ausschalten reicht nicht."],d);
  el('p',["Pull the plug before you touch a screw.","Zieh den Stecker, bevor du eine Schraube anfasst."],d);
@@ -56,9 +68,9 @@ function stopDialog(){open(d=>{el('h2',["STOP. The plug is still in.","STOPP. De
 
 function call(node='ivr'){
  const N={
- ivr:{who:["Rumpelknecht hotline","Rumpelknecht-Hotline"],q:["Welcome to Rumpelknecht. How can we help?","Willkommen bei Rumpelknecht. Worum geht es?"],a:[
+ ivr:{face:'line',who:["Rumpelknecht hotline","Rumpelknecht-Hotline"],q:["Welcome to Rumpelknecht. How can we help?","Willkommen bei Rumpelknecht. Worum geht es?"],a:[
   [["1: Buy a machine","1: Maschine kaufen"],'hold'],[["2: Leave a compliment","2: Lob aussprechen"],'hold'],[["3: My machine is broken","3: Meine Maschine ist kaputt"],'model']]},
- hold:{who:["Hold music","Warteschleife"],q:["You are caller number 1. Please hold.","Sie sind Anrufer Nummer 1. Bitte warten."],fx:'hold',a:[[["Try another number","Andere Nummer versuchen"],'ivr']]},
+ hold:{face:'line',who:["Hold music","Warteschleife"],q:["You are caller number 1. Please hold.","Sie sind Anrufer Nummer 1. Bitte warten."],fx:'hold',a:[[["Try another number","Andere Nummer versuchen"],'ivr']]},
  model:{who:["Ms Schleuder, customer service","Frau Schleuder, Kundendienst"],q:["Hello! Which model is it?","Guten Tag! Welches Modell ist es denn?"],a:[[["It's white.","Es ist weiß."],'white'],G.sticker?[["WT-86, it's on the door sticker.","WT-86, steht auf dem Türaufkleber."],'offon']:[["I'll go and look. (hang up)","Ich schaue nach. (auflegen)"],'look']]},
  white:{who:["Ms Schleuder","Frau Schleuder"],q:["They're all white. Look at the sticker inside the door.","Die sind alle weiß. Schauen Sie auf den Aufkleber in der Tür."],a:[[["Right. The sticker.","Stimmt. Der Aufkleber."],'model']]},
  offon:{who:["Ms Schleuder","Frau Schleuder"],q:["Have you tried switching it off and on again?","Haben Sie sie schon aus- und wieder eingeschaltet?"],a:[[["Eleven times.","Elf Mal."],'ask']]},
@@ -67,9 +79,9 @@ function call(node='ivr'){
  send:{who:["Ms Schleuder","Frau Schleuder"],q:["Yes. In three weeks.","Ja. In drei Wochen."],a:[[["Another question","Noch eine Frage"],'ask']]},
  free:{who:["Ms Schleuder","Frau Schleuder"],q:["Run Spin & Drain. Then the hottest programme with an empty drum. That can loosen limescale.","Schleudern & Abpumpen. Dann das heißeste Programm mit leerer Trommel. Das kann Kalk lösen."],a:[[["With my laundry in it?","Mit meiner Wäsche drin?"],'jump']]},
  jump:{who:["Ms Schleuder","Frau Schleuder"],q:["Do you like small jumpers?","Mögen Sie kleine Pullover?"],a:[[["Empty drum. Got it.","Leere Trommel. Verstanden."],'end']]}};
- if(node==='look'){say("The sticker is inside the door. Open it and look.","Der Aufkleber ist innen an der Tür. Aufmachen und nachsehen.");return close()}
- if(node==='end'){G.called=true;tool=null;say("Plan: Spin & Drain first. Then the hottest programme, empty.","Plan: erst Schleudern & Abpumpen. Dann das heißeste Programm, leer.");return close()}
- const n=N[node];if(n.fx)sfx[n.fx]();open(d=>{el('h2',n.who,d);el('p',n.q,d);const c=el('div','',d,'col');n.a.forEach(([q,to],i)=>btn(c,q,()=>{hush();call(to)},'d-'+i))})}
+ if(node==='look'){chat=null;tool=null;say("The sticker is inside the door. Open it and look.","Der Aufkleber ist innen an der Tür. Aufmachen und nachsehen.");return close()}
+ if(node==='end'){chat=null;G.called=true;tool=null;say("Plan: Spin & Drain first. Then the hottest programme, empty.","Plan: erst Schleudern & Abpumpen. Dann das heißeste Programm, leer.");return close()}
+ chat=N[node];if(chat.fx)sfx[chat.fx]();say(...chat.q,chat.face||'ms');draw();$('acts').firstChild?.focus({preventScroll:true})}
 
 const PROGS=[['3',["Cotton","Baumwolle"],'40-60 °C'],['5',["30 minutes","30 Minuten"],'30 °C'],['8',["Wool","Wolle"],'40 °C'],['9',["Eco","Eco"],'40-60 °C'],['11',["White","Weiß"],["up to 90 °C","bis 90 °C"]],['12',["Allergy","Allergie"],'60 °C'],['spin',["Spin & Drain","Schleudern & Abpumpen"],["no heat","ohne Heizen"]]];
 function dial(){open(d=>{el('h2',["Choose a programme","Programm wählen"],d);const c=el('div','',d,'col');PROGS.forEach(([id,n,temp])=>btn(c,`${id==='spin'?'':id+' '}${t(n)}: ${t(temp)}`,()=>{G.prog=id;say(`${n[0]} is selected. START/PAUSE starts it.`,`${n[1]} ist gewählt. START/PAUSE startet.`);close()},'p-'+id))})}
@@ -208,7 +220,8 @@ function turn(){const g=G;sfx.ratchet();if(!g.inserted){g.nut++;g.nut<3?say("Loo
 function wiggle(){const g=G;g.wiggle++;sfx.scrape();if(g.wiggle<4)return say(...[["It moves! A bit.","Sie bewegt sich! Ein bisschen."],["Left, right, left...","Links, rechts, links..."],["Almost!","Fast!"]][g.wiggle-1]);
  g.out=true;g.wiggle=0;g.meterOn=false;g.probes=0;sfx.water();if(!(g.bowl&&g.towel)){g.wet=true;g.dry=false;boo('splash',1500);return say("Out, but the plugs got soaked. I need the towel.","Raus, aber die Stecker sind nass. Ich brauche das Handtuch.")}say("Out! The plugs stayed dry. Now the new one.","Raus! Die Stecker sind trocken. Jetzt die neue.")}
 function insert(){tool=null;G.tilting=true;G.tilt=G.tilt||3;say("It has to hit the bracket inside. Hold it level, then push.","Sie muss innen in den Halter. Gerade halten, dann schieben.")}
-function acts(){const g=G,a=[];if(g.done)return a;
+function acts(){const g=G,a=[];if(chat)return chat.a.map(([q,to],i)=>['d-'+i,q,()=>{hush();call(to)}]);
+ if(g.done)return a;
  if(tool==='phone'){if(g.act>=2&&g.act<3&&!g.called)a.push(['call',["Call the hotline","Hotline anrufen"],()=>call()]);if(g.act===4&&g.measured&&!g.part)a.push(['shop',["Order a part","Ersatzteil bestellen"],shop])}
  if(g.scene==='room'){if(g.door&&g.laundry==='in'&&g.act>1)a.push(['shut',["Close the door","Tür schließen"],()=>{g.door=false;sfx.plug();say("Door closed. With laundry inside.","Tür zu. Mit Wäsche drin.")}]);
   for(const[id,n]of[['behind',["Go behind the machine","Hinter die Maschine gehen"]],['under',["Look underneath for drips","Drunter schauen, ob es tropft"]]])if(tags().some(q=>q.id===id)){const h=hots().find(h=>h.id===id);if(h)a.push([id,n,h.act])}
@@ -243,7 +256,7 @@ function next(){const g=G;
  if(!g.inserted)return use('part','h-hole',"Slide the new heater in.","Schieb die neue Heizung rein.");if(!g.spun)return['a-drum',"Turn the drum and listen.","Dreh die Trommel und horch."];if(g.nut)return use('ratchet','h-nut',"Tighten the nut.","Zieh die Mutter an.");
  if(!allOn()){if(tool)return['i-hand',"Free your hands first.","Erst die Hände freimachen."];if(g.lead)return['h-at-'+g.lead,"It belongs here.","Der gehört hierhin."];return['h-lead-'+Object.keys(g.leads).find(k=>!g.leads[k]),"Pick a plug, then its place.","Nimm einen Stecker, dann seinen Platz."]}
  return['a-back',"Step back and close the panel.","Geh zurück und schraub die Rückwand an."]}
-function hint(){const[id,en,de]=next();G.helped++;tip=id;say(en,de);draw()}
+function hint(){if(chat)return;const[id,en,de]=next();G.helped++;tip=id;say(en,de,'cat');draw()}
 
 // ===== recap =====
 function recap(){open(d=>{el('h2',["You fixed it","Du hast sie repariert"],d);
@@ -265,7 +278,7 @@ function draw(){if(!playing)return;const g=G;document.documentElement.lang=opt.l
   b.onclick=()=>{tip=null;lastMove=performance.now();at={x:o.x+o.w/2,y:o.y+o.h/2};hover=o.name;const tl=tool;if(tl&&g.scene==='room'&&o.id!=='h-cat'){tool=null;if(tl!=='phone'){sfx.no();say("The front doesn't need tools.","Vorne braucht es kein Werkzeug.");return draw()}}o.act(tl);draw()}});
  sync(actMap,$('acts'),acts().map(([id,n,f])=>({id:'a-'+id,n,f})),(b,o)=>{b.id=o.id;b.textContent=t(o.n);b.style.borderColor=tip===o.id?'#f7c02c':'';b.onclick=()=>{tip=null;sfx.click();o.f();draw()}});
  sync(bar,$('inv'),inv().map(i=>({id:'i-'+i,i})),(b,o)=>{b.id=o.id;if(!b.firstChild){b.append(iconCanvas(o.i),document.createElement('span'))}b.lastChild.textContent=t(ITEMS[o.i]);b.setAttribute('aria-pressed',o.i==='hand'?!tool:tool===o.i);b.style.borderColor=tip===o.id?'#f7c02c':'';b.onclick=()=>{tip=null;pick(o.i)}});
- $('act').textContent=t(JOB[g.act-1]);$('msg').textContent=t(g.msg||'');$('hint').textContent=t(["Hint","Tipp"]);$('lang').textContent=opt.lang==='de'?'EN':'DE';$('snd').textContent=t(opt.snd?["Sound on","Ton an"]:["Sound off","Ton aus"]);$('menu').textContent=t(["Menu","Menü"]);
+ $('act').textContent=t(JOB[g.act-1]);speak();$('stage').inert=!!chat;$('inv').hidden=!!chat;$('hint').disabled=!!chat;$('acts').classList.toggle('chat',!!chat);$('hint').textContent=t(["Hint","Tipp"]);$('lang').textContent=opt.lang==='de'?'EN':'DE';$('snd').textContent=t(opt.snd?["Sound on","Ton an"]:["Sound off","Ton aus"]);$('menu').textContent=t(["Menu","Menü"]);
  const J=$('jew');J.replaceChildren(...[['safe','#e8402f'],['dry','#57c7d6'],['clever','#f7c02c']].map(([k,c])=>{const i=document.createElement('i');i.style.setProperty('--c',c);i.className=g[k]?'':'off';return i}));J.setAttribute('aria-label',t([`Jewels: ${[g.safe&&'safe',g.dry&&'dry',g.clever&&'clever'].filter(Boolean).join(', ')||'none'}`,`Juwelen: ${[g.safe&&'sicher',g.dry&&'trocken',g.clever&&'klug'].filter(Boolean).join(', ')||'keine'}`]));
  cv.setAttribute('aria-label',t({room:["Laundry room with the machine","Waschküche mit der Maschine"],back:["Back of the machine","Rückseite der Maschine"],close:["Close-up of the heating element","Nahaufnahme des Heizelements"]}[g.scene]));
  cmd();store.set('save',g)}
@@ -326,17 +339,17 @@ function scene(now){const g=G,f=now/1000;
 }
 
 // ===== start, menu, settings =====
-function title(){playing=false;clearT();clearTimeout(cardT);$('hots').inert=false;hush();$('game').hidden=true;$('title').hidden=false;const s=store.get('save');document.documentElement.lang=opt.lang;
+function title(){playing=false;clearT();clearTimeout(cardT);clearInterval(typing);chat=null;$('hots').inert=false;hush();$('game').hidden=true;$('title').hidden=false;const s=store.get('save');document.documentElement.lang=opt.lang;
  $('new').textContent=t(["New game","Neues Spiel"]);$('cont').textContent=t(["Continue","Weiterspielen"]);$('cont').hidden=!(s&&s.v===1&&!s.done&&(s.act>1||s.misses));$('pickl').textContent=t(["Your hero","Deine Figur"]);$('lang0').textContent=opt.lang==='de'?'English':'Deutsch';$('slowl').textContent=t(["More time for the quick moment","Mehr Zeit beim schnellen Moment"]);$('slow').checked=opt.slow;
  $('disc').textContent=t(["It's a game, not a repair guide. Real machines carry dangerous voltage. If you're not sure, call a professional.","Ein Spiel, keine Reparaturanleitung. Echte Geräte führen gefährliche Spannung. Wenn du unsicher bist, ruf einen Profi."]);
  $('pick').replaceChildren(...LOOKS.map((_,i)=>{const b=document.createElement('button');b.id='look'+i;b.setAttribute('aria-label',t([`Hero ${i+1}`,`Figur ${i+1}`]));b.setAttribute('aria-pressed',opt.look===i);const c=document.createElement('canvas');c.width=c.height=36;c.getContext('2d').drawImage(heroArt('idle',false,i),-42-OX,-49-OY);b.append(c);b.onclick=()=>{opt.look=i;saveOpt();title();$('look'+i).focus()};return b}))}
 const saveOpt=()=>store.set('opt',opt);
 function settle(){if(['boot','pausing','paused'].includes(G.mode)&&G.laundry==='in'){G.mode='err';G.needBoot=true}else if(G.mode==='boot'||G.mode==='pausing')G.mode='err';else if(G.mode==='run')G.mode='idle';if(G.mode==='paused')G.mode='idle'}
-function begin(isNew,from){clearT();tool=null;tip=null;finale=0;waiting=0;const base=fresh();G=isNew?base:Object.assign(base,from||store.get('save'));settle();anim={hx:148,to:148};playing=true;$('card').classList.remove('on');$('title').hidden=true;$('game').hidden=false;
+function begin(isNew,from){clearT();tool=null;tip=null;finale=0;waiting=0;const base=fresh();G=isNew?base:Object.assign(base,from||store.get('save'));settle();if(['ms','line'].includes(G.who)){G.who='me';G.msg=["I was about to call the hotline.","Ich wollte gerade die Hotline anrufen."]}shown='';anim={hx:148,to:148};playing=true;$('card').classList.remove('on');$('title').hidden=true;$('game').hidden=false;
  if(isNew)say("The machine stopped and the door is locked. My laundry is still in there. If I get stuck, I'll ask the cat.","Die Maschine steht, die Tür ist zu. Meine Wäsche ist noch drin. Wenn ich nicht weiterweiß, frage ich die Katze.");draw();if(isNew){const c=$('card');c.textContent=t(JOB[0]);c.classList.remove('on');void c.offsetWidth;c.classList.add('on')}}
 const flip=()=>{opt.lang=opt.lang==='de'?'en':'de';saveOpt()};
 $('new').onclick=()=>{sfx.click();begin(true)};$('cont').onclick=()=>{sfx.click();begin(false)};$('lang0').onclick=()=>{flip();title()};$('slow').onchange=e=>{opt.slow=e.target.checked;saveOpt()};
-$('hint').onclick=()=>{sfx.click();hint()};$('lang').onclick=()=>{flip();draw()};$('snd').onclick=()=>{opt.snd=!opt.snd;if(!opt.snd)hush();saveOpt();draw()};$('menu').onclick=title;
+$('hint').onclick=()=>{sfx.meow();hint()};$('lang').onclick=()=>{flip();draw()};$('snd').onclick=()=>{opt.snd=!opt.snd;if(!opt.snd)hush();saveOpt();draw()};$('menu').onclick=title;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&playing&&!dlg.open&&tool){tool=null;draw()}});
 const hot=window.claude?.hot;hot?.snapshot(()=>({g:playing?G:null}));
 const bootUp=d=>{title();if(d&&d.g&&d.g.v===1)begin(false,d.g)};
