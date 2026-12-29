@@ -48,7 +48,7 @@ To update ConsentKit: `npm run build` in the CookieBanner repo, then copy `dist/
 
 ## Fix-It King
 
-`/fix-it-king/` is the landing page of a pixel point-and-click game, `/fix-it-king/play/` the game (English and German) and `blog/fix-it-king/` the article. Plain canvas and DOM, no engine: `px.js` holds the drawing tools and bitmap font, `art.js` the scenes, `game.js` the rules and text. Progress is saved in localStorage. `pixel.ttf` was generated from the game’s own glyphs; Manrope is bundled under the OFL. The machine and its brand are invented.
+`/fix-it-king/` is the landing page of a pixel point-and-click game, `/fix-it-king/play/` the game (English and German) and `blog/fix-it-king/` the article. Plain canvas and DOM, no engine: `px.js` holds the drawing tools and bitmap font, `art.js` the scenes, `game.js` the rules and text. Progress is saved in localStorage. `pixel.ttf` was generated from the game’s own glyphs; Manrope is bundled under the OFL. The machine and its brand are invented. `blog/washing-machine-error-f08/` (English) and `blog/waschmaschine-fehler-f08/` (German) are help pages for the real error, linked with `hreflang`; change both together.
 
 ## Gesture reader
 
