@@ -59,6 +59,7 @@ const sections=[
     ['map','Live-Untertitel','talking-on-top-benchmarks'],
     ['player','KI im Verkauf','voice-sales-interview']]],
   ['map','Tools & Workshops',[
+    ['sword','Fix-It King','fix-it-king'],
     ['star','Lesen mit Gesten','gesture-reader'],
     ['chat','Transkripta','transkripta'],
     ['gear','PortWatch','portwatch'],
