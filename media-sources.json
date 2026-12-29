@@ -419,5 +419,11 @@
     "source_page": "https://crunchrank.online/",
     "notes": "42-second trailer made from a screen recording of the live site, 1280×720; narrator voice, music and sound effects generated with ElevenLabs",
     "type": "video"
+  },
+  {
+    "file": "fix-it-king/hero.png",
+    "source_page": "https://doyouknowmarc.com/fix-it-king/",
+    "notes": "Pixel art drawn in code for the game; share.jpg is a crop, img/ holds screenshots of the game",
+    "type": "illustration"
   }
 ]

@@ -1,0 +1,20 @@
+@font-face{font-family:Pixel;src:url(pixel.ttf);font-display:swap}
+@font-face{font-family:Manrope;src:url(manrope.ttf);font-weight:200 800;font-display:swap}
+:root{--plum:#2a1a30;--gold:#f7c02c;--cream:#fff6df;--ink:#1c1524}
+*{box-sizing:border-box}
+body{margin:0;background:var(--plum);color:var(--cream);color-scheme:dark;font:17px/1.55 Manrope,Verdana,sans-serif}
+a{color:var(--gold)}a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+img{display:block;width:100%;height:auto;image-rendering:pixelated}
+header,footer,main{width:min(1120px,100% - 36px);margin-inline:auto}
+header,footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 24px;padding:18px 0}
+header a,footer a,footer button{color:var(--cream);text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+header a:hover,footer a:hover,footer button:hover{color:var(--gold)}header>a{font-weight:700;font-size:22px}
+nav{display:flex;flex-wrap:wrap;gap:0 22px}footer{font-size:14px;border-top:2px solid #59385f;margin-top:56px}footer button{background:none;border:0;padding:0;font:inherit;cursor:pointer}
+.hero{display:block;border:4px solid var(--ink)}
+h1,h2{font-family:Pixel,"Courier New",monospace;font-weight:400;line-height:1.25;text-wrap:balance}
+h1{font-size:clamp(28px,4.4vw,42px);margin:36px 0 12px}h2{font-size:28px;margin:60px 0 18px}
+.intro p{max-width:62ch;margin:0}.go{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;margin:26px 0 0!important;max-width:none!important}.go span{font-size:15px;opacity:.85}
+.play{font:28px/1 Pixel,"Courier New",monospace;background:var(--gold);color:var(--ink);text-decoration:none;padding:16px 26px;box-shadow:0 5px 0 #a3661a}.play:hover{background:#ffd866}.play:active{transform:translateY(4px);box-shadow:0 1px 0 #a3661a}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}figure{margin:0}.grid img{aspect-ratio:2;object-fit:cover;border:3px solid var(--ink)}figcaption{margin-top:10px;font-size:16px}
+.end{margin-top:56px}.end p{margin:0}.end .note{margin-top:28px;font-size:14px;opacity:.85;max-width:70ch}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}

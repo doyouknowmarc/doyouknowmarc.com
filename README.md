@@ -7,7 +7,7 @@ A minimal black-and-white portfolio with real project imagery, talk and video pr
 
 ## Content
 
-- `index.html`: a local-AI hero (“Private AI on your own machine”) with a swipeable deck of fourteen featured projects, a strip of the local models used, a “What clients tell me” section, twenty-two project cards grouped by who they help (each private tool carries a label saying what happens to your data), workshops and talks, the filterable library and contact. The three Mac apps (Transkripta, PortWatch, SpaceScreens), the Voice Sales Interview, MixSplit, the in-browser Text to Speech tool and the Junge Wirtschaft Horn workshop link to their notes in `blog/`. Voice Sales Interview uses cloud models (ElevenLabs, TypeSafe), and its card says so.
+- `index.html`: a local-AI hero (“Private AI on your own machine”) with a swipeable deck of fifteen featured projects, a strip of the local models used, a “What clients tell me” section, twenty-four project cards grouped by who they help (each private tool carries a label saying what happens to your data), workshops and talks, the filterable library and contact. The three Mac apps (Transkripta, PortWatch, SpaceScreens), the Voice Sales Interview, MixSplit, the in-browser Text to Speech tool and the Junge Wirtschaft Horn workshop link to their notes in `blog/`. Voice Sales Interview uses cloud models (ElevenLabs, TypeSafe), and its card says so.
 - `deck.js`: the hero card deck. Swipe or drag the front card, use the arrow buttons or ←/→; a click without a drag opens the card. Hidden cards stay inside the page width; reduced motion turns the animation off.
 - `styles.css`: monochrome palette, serif headings, responsive layouts and grayscale image presentation. Original bundled image files retain their colour, which is revealed on card hover and keyboard focus.
 - `script.js`: accessible Everything / Videos / Posts filtering, and an optional hero introduction link.
@@ -45,6 +45,10 @@ One privacy choice covers doyouknowmarc.com and every subdomain. `assets/consent
 - GitHub Pages serves the files with `Access-Control-Allow-Origin: *`, so subdomains can import them.
 
 To update ConsentKit: `npm run build` in the CookieBanner repo, then copy `dist/consent-kit.js` and `dist/consent-kit.css` to `assets/consent/`.
+
+## Fix-It King
+
+`/fix-it-king/` is the landing page of a pixel point-and-click game, `/fix-it-king/play/` the game (English and German) and `blog/fix-it-king/` the article. Plain canvas and DOM, no engine: `px.js` holds the drawing tools and bitmap font, `art.js` the scenes, `game.js` the rules and text. Progress is saved in localStorage. `pixel.ttf` was generated from the game’s own glyphs; Manrope is bundled under the OFL. The machine and its brand are invented.
 
 ## Gesture reader
 
