@@ -23,6 +23,7 @@
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png">
   <link rel="stylesheet" href="../../styles.css">
   <link rel="stylesheet" href="../build-notes.css">
+  <link rel="stylesheet" href="./mission.css">
   <script type="module" src="../../assets/consent/dykm-consent.js"></script>
   <style>.build-note h1{text-wrap:balance}.build-note figure img{image-rendering:pixelated}</style>
 </head>
@@ -50,6 +51,46 @@
   <h2>Getting it wrong</h2>
   <p>I played the first version to the end and wanted to see my mistakes, not just read about them. Now you do. Leave the plug in and you get lightning. Forget the tap and a cactus grows in the drum. Order the wrong part and you’re taking the bus in swimming trunks, because everything else you own is wet.</p>
   <figure class="figure-wide"><img src="../../fix-it-king/img/bus.png" width="960" height="624" loading="lazy" alt="Pixel art: the hero at a bus stop in swimming trunks and a duck ring, next to a parcel with a red cross."><figcaption>Check the old part before you order the new one.</figcaption></figure>
+  <h2>The mission draft</h2>
+  <p>Before there was any code, there was this draft: five acts, what you learn in each one and what happens when you get it wrong. A few details changed on the way to the game. It gives away the solution, so play first if you want to work it out yourself.</p>
+  <section class="mission" aria-label="The mission draft">
+<img class="mission-hero" src="./draft/hero.png" width="1600" height="900" loading="lazy" decoding="async" alt="Pixel art: a crowned handyperson raises a ratchet beside a washer-dryer showing F08, laundry trapped behind the door">
+<div class="mission-intro"><p class="mission-title">Your laundry is locked in. The display says F08. Become the Fix-It King.</p><p>A point-and-click repair game in the style of 1990s pixel adventures. You rescue the laundry, try the free fix, prove what is broken and replace the heating element.</p></div>
+<div class="mission-acts"><h3>Mission 1: The F08</h3>
+<div class="act pic"><figure><img src="./draft/mock-1-pause.png" loading="lazy" decoding="async" width="1280" height="720" alt="Mockup: a timer counts down while the player goes for the START/PAUSE button"><figcaption>Mockup: the pause window. Miss it and F08 comes back.</figcaption></figure>
+<div><h4>Act 1: The hostage</h4><p>The programme stops, the door stays locked, and wet laundry is stuck inside.</p>
+<ol><li>Read the display. The manual has no entry for F08, only: switch off, unplug, wait about a minute, switch on again.</li><li>Plug back in. The machine restarts its programme and heads straight for the error again.</li><li>Hit START/PAUSE within 3 to 5 seconds.</li><li>Wait for the door-lock symbol to go out, then open the door and fill the basket.</li></ol>
+<p class="learn"><b class="k">What you learn</b>Pausing releases the door. The lock symbol tells you when it is safe to open.</p>
+<p class="oops"><b>If you miss:</b> F08 returns and a sock presses its face to the glass. After three misses, the cat sits down next to the right button.</p></div></div>
+
+<div class="act"><div><h4>Act 2: The hotline</h4><p>You call service. The hold music is a puzzle in itself. The advice is good: try the free fix before you touch a screw.</p>
+<ol><li>Choose what to ask. Good questions unlock better hints.</li><li>Run Spin &amp; Drain to get the water out.</li><li>Find the hottest programme. On this model it is number 11, "Weiß", which goes up to 90 °C.</li><li>Run it with an empty drum. The machine stays cold and F08 returns.</li></ol></div>
+<div><p><b>Hotline:</b> "Have you tried switching it off and on again?"<br><b>You:</b> "Eleven times. I have a technique now."<br><b>Hotline:</b> "Then spin, drain, and run it as hot as it goes."<br><b>You:</b> "With my laundry in it?"<br><b>Hotline:</b> "Do you like small jumpers?"</p>
+<p class="learn"><b class="k">What you learn</b>Start with the cheapest test. A machine that stays cold on its hottest programme points to the heating circuit.</p>
+<p class="oops"><b>If you leave laundry in:</b> you get one very small jumper. The cat wears it for the rest of the mission.</p></div></div>
+
+<div class="act pic"><figure><img src="./draft/mock-2-back.png" loading="lazy" decoding="async" width="1280" height="720" alt="Mockup: open back of the machine with drum pulley, belt, motor and the heating element at the bottom left"><figcaption>Mockup: behind the machine. The layout is simplified, not a wiring diagram.</figcaption></figure>
+<div><h4>Act 3: Behind the machine</h4><p>The back panel stays locked in the game until the machine is safe.</p>
+<ol><li>Pull the plug, close the tap, and let everything cool down.</li><li>Move the machine and unscrew the back panel.</li><li>Find the heating element at the bottom left.</li><li>Photograph the wires, then pull them off. Your photo is the only wiring plan you get later.</li></ol>
+<p class="learn"><b class="k">What you learn</b>Make it safe first. Take a photo before you disconnect anything.</p>
+<p class="oops"><b>If you skip the photo:</b> you can go on, but you must work out the wiring from clues.</p></div></div>
+
+<div class="act pic"><figure><img src="./draft/mock-3-test.png" loading="lazy" decoding="async" width="1280" height="720" alt="Mockup: multimeter reads O.L across the two heater terminals"><figcaption>Mockup: the test that proves it. O.L means no circuit.</figcaption></figure>
+<div><h4>Act 4: Prove it, then buy it</h4>
+<ol><li>Measure across the two outer terminals. A 1,700 W element at 230 V should read about 31 Ω. Yours reads O.L.</li><li>Read the model number on the sticker inside the door.</li><li>Pick the right part from three lookalikes. Match the power, the voltage and the sensor hole.</li></ol>
+<p class="learn"><b class="k">What you learn</b>Measure before you spend money. If the element reads fine, suspect the cables or the relay on the control board.</p>
+<p class="oops"><b>If you buy the wrong one:</b> it goes back, and you pay with a day of wearing swimwear to work.</p></div></div>
+
+<div class="act"><div><h4>Act 5: The swap</h4>
+<ol><li>Put the bowl and towel under the element. Some water is always left.</li><li>Loosen the middle nut with a 10 mm socket. Leave it on the bolt.</li><li>Push the bolt inwards to relax the seal, then wiggle the element out.</li><li>Keep every plug and cable dry.</li><li>Slide the new one in straight, so that it catches the bracket inside.</li><li>Turn the drum by hand and listen. No scraping means it sits correctly.</li><li>Tighten the nut. Reconnect the earth wire, the sensor and both power leads from your photo.</li></ol></div>
+<div><h4>Finale: The coronation</h4>
+<ol><li>Screw the back panel on, open the tap, then plug in.</li><li>Run the 90 °C programme empty and look for drips underneath.</li><li>The glass steams up. No F08. The cat lowers the crown onto your head.</li></ol>
+<p class="learn"><b class="k">What you learn</b>The bolt squeezes a rubber seal. That is why you loosen and push, and never just pull.</p>
+<p class="oops"><b>If the plugs get wet:</b> the test run shows F05, a sensor fault. Dry the plugs and try again.</p></div></div>
+</div>
+<div class="mission-jewels"><h3>Three jewels for the crown</h3><dl><div><dt>Safe</dt><dd>Plug out, tap closed and machine cool before the first screw.</dd></div><div><dt>Dry</dt><dd>No water on the plugs or cables.</dd></div><div><dt>Clever</dt><dd>Free fix first, measured before buying, right part first time.</dd></div></dl><p><a class="mission-play" href="../../fix-it-king/play/">Play mission 1 ↗</a></p></div>
+  </section>
+  <h2>How it’s built</h2>
   <p>There’s no game engine. The scenes are drawn in code on a canvas 360 pixels wide, and your progress is saved in your browser.</p>
   <p>The machine in the game is made up, and it’s not a repair guide. Real ones carry dangerous voltage. If you’re not sure, call a professional. If your machine shows F08 right now, read <a href="../washing-machine-error-f08/">what the code means and what to do</a>.</p>
   <p class="post-actions"><a class="button" href="../../fix-it-king/play/">Play mission 1 ↗</a></p>
