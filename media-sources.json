@@ -425,5 +425,11 @@
     "source_page": "https://doyouknowmarc.com/fix-it-king/",
     "notes": "Pixel art drawn in code for the game; share.jpg is a crop, img/ holds screenshots of the game",
     "type": "illustration"
+  },
+  {
+    "file": "assets/media/rally-riot-card.jpg",
+    "source_page": "https://tennis.doyouknowmarc.com/",
+    "notes": "Rendered in the game's own engine with the logo added; blog/rally-riot/share.jpg is the 1200x630 version. The other pictures in blog/rally-riot/ are Marc's photos, 30 December 2026.",
+    "type": "illustration"
   }
 ]
