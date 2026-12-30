@@ -71,7 +71,7 @@ const library=(()=>{
     b.innerHTML='<i></i><span><strong></strong><small></small></span>'
     cover(b.firstChild,i)
     b.querySelector('strong').textContent=title
-    b.querySelector('small').textContent=[opening?.[1]||composer,bpm+' BPM',film?.excerpt||i===animeStart+2?L('Excerpt','Auszug'):''].filter(Boolean).join(' · ')
+    b.querySelector('small').textContent=[opening?.[1]||composer,bpm+' BPM',newClassics[i-classicStart]?.sections?L('Short version','Kurzfassung'):film?.excerpt||i===animeStart+2?L('Excerpt','Auszug'):''].filter(Boolean).join(' · ')
     b.onclick=()=>{dialog.close();if(i!==current)loadSong(i)}
     row.append(b)
     if(i<builtins){
@@ -165,13 +165,13 @@ const library=(()=>{
  function syncLink(i){
   if(location.protocol==='file:')return
   const hash=newClassics[i-classicStart]?.slug||filmScores[i-filmStart]?.slug||(i===zanarkandIndex?'zanarkand':i===1||i>=builtins?'':'song-'+i)
-  const root=location.pathname.replace(/flohwalzer\/(index\.html)?$/,'')
-  const target=hash==='flohwalzer'&&root==='/piano/'?root+'flohwalzer/'+location.search:root+location.search+(hash?'#'+hash:'')
+  const root=location.pathname.replace(/(?:flohwalzer|goodbye-my-lover)\/(index\.html)?$/,'')
+  const target=['flohwalzer','goodbye-my-lover'].includes(hash)&&root==='/piano/'?root+hash+'/'+location.search:root+location.search+(hash?'#'+hash:'')
   history.replaceState(null,'',target)
  }
  function classicIndex(slug){
   const pos=newClassics.findIndex(c=>c.slug===slug)
   return pos<0?-1:classicStart+pos
  }
- return {open,art,cover,restore,syncLink,classicIndex}
+ return {open,art,cover,restore,syncLink,classicIndex,lesson:i=>newClassics[i-classicStart]}
 })()

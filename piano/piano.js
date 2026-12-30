@@ -463,6 +463,8 @@ const timeline=(()=>{
 $('restart').onclick=()=>seek(firstStep())
 function practiceMenu(){
  let hand=""
+ const lesson=library.lesson(current)
+ let selected=segment
  if(playing){stop();update()}
  choose(L("Practice","Üben"),[
  L("Wait for me<small>The notes stop at the line. Hold long notes until the bar runs out.</small>","Auf mich warten<small>Die Balken halten an der Linie. Halte lange Töne, bis der Balken verschwindet.</small>"),
@@ -471,6 +473,9 @@ function practiceMenu(){
  L("Follow the keys<small>Play the highlighted notes at your own pace.</small>","Tasten folgen<small>Spiele die markierten Tasten. Das Lied wartet auf dich.</small>"),
  L("One key<small>Tap any key in rhythm. The piano plays the next note.</small>","Eine Taste genügt<small>Tippe im Rhythmus auf eine beliebige Taste. Das Piano spielt die nächste Note.</small>")
  ],-1,i=>{
+  if(lesson?.sections&&segment!==selected){
+   segment=selected;round=1;index=firstStep()
+  }
   if(i>=3){
    closeVideo();stop();index=inRange(index);mode=i-2;octave=0;if(label!==3)label=0;draw()
    return
@@ -497,6 +502,35 @@ function practiceMenu(){
  choices[3].before(divider)
  pick.insertAdjacentHTML('afterbegin','<strong>'+L('Falling notes','Fallende Noten')+'</strong>')
  $('options').prepend(pick)
+ if(lesson?.sections){
+  const block=document.createElement('div')
+  block.className='practice'
+  block.innerHTML=`<strong>${lesson.title} · Tutorial</strong>
+   <select aria-label="${L('Practice section','Übungsabschnitt')}"></select>
+   <small></small>`
+  const menu=block.querySelector('select'),hint=block.querySelector('small')
+  menu.add(new Option(L('Full short version','Ganze Kurzfassung'),'all'))
+  for(const s of lesson.sections){
+   menu.add(new Option('↻ '+s.name+' · '+time(s.a),s.name))
+   if(segment?.a===s.a&&segment.b===s.b)menu.value=s.name
+  }
+  if(segment&&menu.value==='all'){
+   menu.add(new Option(L('Custom loop','Eigener Abschnitt'),'custom'))
+   menu.value='custom'
+  }
+  menu.onchange=()=>{
+   const s=lesson.sections.find(part=>part.name===menu.value)
+   selected=s?{a:s.a,b:s.b,description:s.name}:menu.value==='custom'?segment:null
+   hint.textContent=s?.tip||L('Start with the right hand and choose Wait for me.','Wähle zuerst Rechts und dann „Auf mich warten“.')
+  }
+  menu.onchange()
+  $('options').prepend(block)
+  const video=document.createElement('a')
+  video.href=lesson.video;video.target='_blank';video.rel='noopener noreferrer'
+  video.textContent=L('Piano accompaniment · YouTube ↗','Klavierbegleitung · YouTube ↗')
+  video.style.color='var(--accent)'
+  $('options').append(video)
+ }
 }
 $('lesson').onclick=()=>{
  if(mode){exitRun();mode=0;draw();return}
@@ -553,7 +587,7 @@ $('help').onclick=()=>{
  }
 }
 function openFeatured(){
- const slug=location.hash==='#spiegelbild'?'reflection':location.hash.slice(1)||(location.pathname.includes('/flohwalzer/')?'flohwalzer':'')
+ const slug=location.hash==='#spiegelbild'?'reflection':location.hash.slice(1)||location.pathname.match(/\/(flohwalzer|goodbye-my-lover)\/(?:index\.html)?$/)?.[1]||document.body.dataset.featured||''
  const classic=library.classicIndex(slug)
  if(classic>=0){dialog.close();loadSong(classic);return true}
  if(['films','songs','anime'].includes(slug)){
