@@ -51,6 +51,10 @@ To update ConsentKit: `npm run build` in the CookieBanner repo, then copy `dist/
 
 `/fix-it-king/` is the landing page of a pixel point-and-click game, `/fix-it-king/play/` the game (English and German) and `blog/fix-it-king/` the article. Plain canvas and DOM, no engine: `px.js` holds the drawing tools and bitmap font, `art.js` the scenes, `game.js` the rules and text. Progress is saved in localStorage. `pixel.ttf` was generated from the game’s own glyphs; Manrope is bundled under the OFL. The machine and its brand are invented. `blog/washing-machine-error-f08/` (English) and `blog/waschmaschine-fehler-f08/` (German) are help pages for the real error, linked with `hreflang`; change both together.
 
+## Nocturne piano
+
+The piano runs at https://piano.doyouknowmarc.com/ (Vercel project `nocturne`, source outside this repository), with one address per song such as `/goodbye-my-lover`. `piano/` holds only redirects for old links. They keep `#song` links working and hand over saved favorites and settings. `piano/nocturne-share.jpg` stays: the homepage, the article and older link previews use it.
+
 ## Rally Riot
 
 The game runs at https://tennis.doyouknowmarc.com/ (Vercel project `rally-riot`, source outside this repository). This site holds only its card and `blog/rally-riot/`.
