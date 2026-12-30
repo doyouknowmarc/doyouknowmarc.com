@@ -1,104 +1,31 @@
 <!doctype html>
-<html lang="en" prefix="og: https://ogp.me/ns#">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<base href="/piano/">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Goodbye My Lover · James Blunt – Nocturne</title>
-<meta name="description" content="Learn Goodbye My Lover by James Blunt on piano. Practice the short arrangement with falling notes, five sections and separate hands.">
-<link rel="canonical" href="https://doyouknowmarc.com/piano/goodbye-my-lover/">
-<meta name="theme-color" content="#0b0e1e">
-<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://piano.doyouknowmarc.com/goodbye-my-lover">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="doyouknowmarc">
-<meta property="og:url" content="https://doyouknowmarc.com/piano/goodbye-my-lover/">
+<meta property="og:url" content="https://piano.doyouknowmarc.com/goodbye-my-lover">
 <meta property="og:title" content="Goodbye My Lover · James Blunt – Nocturne">
 <meta property="og:description" content="Learn Goodbye My Lover by James Blunt on piano. Practice the short arrangement with falling notes, five sections and separate hands.">
-<meta property="og:image" content="https://doyouknowmarc.com/piano/nocturne-share.jpg?v=3">
-<meta property="og:image:secure_url" content="https://doyouknowmarc.com/piano/nocturne-share.jpg?v=3">
-<meta property="og:image:type" content="image/jpeg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Nocturne online piano with glowing notes falling onto the keys under a moonlit sky">
+<meta property="og:image" content="https://piano.doyouknowmarc.com/nocturne-share.jpg?v=3">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Goodbye My Lover · James Blunt – Nocturne">
-<meta name="twitter:description" content="Learn Goodbye My Lover by James Blunt on piano. Practice the short arrangement with falling notes, five sections and separate hands.">
-<meta name="twitter:image" content="https://doyouknowmarc.com/piano/nocturne-share.jpg?v=3">
-<meta name="twitter:image:alt" content="Nocturne piano with glowing falling notes over a moonlit lake">
-<script type="application/ld+json">
-{
- "@context":"https://schema.org",
- "@type":"WebApplication",
- "name":"Nocturne",
- "url":"https://doyouknowmarc.com/piano/goodbye-my-lover/",
- "image":"https://doyouknowmarc.com/piano/nocturne-share.jpg?v=3",
- "description":"Free browser piano for learning songs and chords with falling notes and optional MIDI input.",
- "applicationCategory":"EducationalApplication",
- "operatingSystem":"Any",
- "inLanguage":["en","de"],
- "isAccessibleForFree":true,
- "offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},
- "featureList":["Falling notes","Wait mode","Left and right hand practice","MIDI keyboard support","Chord practice"]
-}
+<script>
+// The piano moved to its own subdomain. Keep the song in the address and hand
+// over favorites and settings saved here (moved.js in the piano reads them).
+(function(){
+ var to='https://piano.doyouknowmarc.com/goodbye-my-lover',song=location.hash.slice(1),keep={},found=false
+ try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^nocturne[-.]/.test(k)){keep[k]=localStorage.getItem(k);found=true}}}catch(e){}
+ function pack(){return found?'moved='+encodeURIComponent(JSON.stringify(keep)):''}
+ var data=pack()
+ // An own background photo can exceed what an address may hold. Leave only that behind.
+ if(data.length>1000000){delete keep['nocturne-picture'];data=pack();if(data.length>1000000)data=''}
+ if(data||song)to+='#'+(data?data+(song?'&'+song:''):song)
+ location.replace(to)
+})()
 </script>
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="interface.css">
+<noscript><meta http-equiv="refresh" content="0;url=https://piano.doyouknowmarc.com/goodbye-my-lover"></noscript>
 </head>
-<body>
-<noscript>Nocturne is a free online piano. Enable JavaScript to play with a computer keyboard, touch screen or MIDI piano and learn songs using falling notes.</noscript>
-<header>
- <h1><i data-i="logo"></i>Nocturne</h1>
- <button id="songs" aria-haspopup="dialog"><i id="cover"></i><span><small id="browse"></small><strong id="title"></strong></span><i data-i="down"></i></button>
- <div class="tools">
- <button id="theme" data-i="palette" aria-label="Design und Effekte"><span>Design</span></button>
- <button id="mute" aria-label="Ton aus" data-i="volume"></button><input type="range" id="volume" aria-label="Lautstärke" value="72">
- <button id="lang" aria-label="Sprache">DE</button><button id="help" aria-label="Spielanleitung" data-i="help"></button>
- <button id="full" aria-label="Vollbild" data-i="full"></button>
- </div>
-</header>
-<main>
- <section id="view"><canvas id="sky"></canvas><canvas id="scene" hidden></canvas><canvas id="shader" hidden></canvas><div id="snow" aria-hidden="true"></div><canvas id="sparks"></canvas><div id="effects"></div><div id="roll"></div>
- <div id="stats" hidden><span id="points"></span><strong id="verdict"></strong><span id="combo"></span></div>
- <output id="hint" hidden></output></section>
- <div id="keys" aria-label="Klaviatur"></div>
- <nav>
-  <button id="sound" data-i="piano">Konzertflügel<i data-i="down"></i></button>
-  <b></b><button id="sustain" aria-pressed="true" data-i="waves">Sustain</button>
-  <button id="midi" aria-pressed="false">MIDI</button>
-  <button id="metro" aria-pressed="false" data-i="metro">Metronom</button>
-  <button id="labels" data-i="keyboard">Tasten<i data-i="down"></i></button>
-  <button id="chords" data-i="music">Akkorde</button>
-  <div class="hands" role="group" aria-label="Spielweise"><button id="solo">1 Hand</button><button id="duet">2 Hände</button></div>
-  <div class="legend" hidden><span>Links</span><span>Rechts</span></div>
-  <div class="shift"><button id="lower" aria-label="Oktave tiefer">−</button><span id="oct">Oktave 0</span><button id="higher" aria-label="Oktave höher">+</button></div>
- </nav>
- <article>
-  <div class="transport">
-   <button id="restart" aria-label="Zurück zum Anfang" data-i="restart"></button>
-   <button id="play" aria-label="Vorspielen" data-i="play"></button>
-   <button id="next" aria-label="Nächstes Lied" data-i="next"></button>
-  </div>
-  <div class="timeline"><span id="elapsed"></span><input type="range" id="seek" aria-label="Songposition" value="0"><span id="duration"></span></div>
-  <button id="loop">↻ Loop</button>
-  <button id="tempo">96 BPM</button>
-  <button id="lesson" data-i="music">Mitspielen</button>
- </article>
-</main>
-<dialog aria-labelledby="heading"><div><strong id="heading"></strong><button aria-label="Schließen" data-i="close" onclick="this.closest('dialog').close()"></button></div><section id="options"></section></dialog>
-<script src="landscape.js"></script>
-<script src="practice.js"></script>
-<script src="lessons.js"></script>
-<script src="zanarkand.js"></script>
-<script src="vendor/Midi.js"></script>
-<script src="openings.js"></script>
-<script src="anime.js"></script>
-<script src="film-scores.js"></script>
-<script src="films.js"></script>
-<script src="piano.js?v=blunt1"></script>
-<script src="visuals.js"></script>
-<script src="midi-input.js"></script>
-<script src="classics.js?v=blunt1"></script>
-<script src="library.js?v=blunt1"></script>
-<script src="backgrounds.js"></script>
-</body>
+<body><p>The piano moved to <a href="https://piano.doyouknowmarc.com/goodbye-my-lover">piano.doyouknowmarc.com/goodbye-my-lover</a>.</p></body>
 </html>
