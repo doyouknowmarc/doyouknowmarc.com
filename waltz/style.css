@@ -80,3 +80,9 @@ select{background:transparent;color:inherit;font:inherit;border:1px solid var(--
 @media(max-width:760px){#concert{display:block}#song{margin-top:15px}.panel{padding:13px 5%}#focus{margin-bottom:9px}#focus button,#track button{padding:6px 10px}svg{max-height:196px}#tip{font-size:14px}#beats{gap:4px}#beats button{height:32px}#track,#focus{font-size:13px}}
 #progress{font-size:12px;font-variant-numeric:tabular-nums;color:#781d39}
 @media(max-width:385px){.eyebrow{letter-spacing:1px;font-size:10px}#progress{font-size:11px}}
+#counter{display:flex;align-items:center;justify-content:center;gap:12px;margin:6px auto 12px}
+#counter span{border:1px solid #fff4d666;border-radius:50%;font:24px/38px Georgia;width:40px;text-align:center}
+#counter .current{color:#53142b;background:#ffdc95;border-color:#ffdc95}
+#countVoice{padding:7px 10px;border-radius:16px;background:#f4ede3}
+#countVoice[aria-pressed=true]{color:#781d39}
+@media(max-width:395px){.panel .tempo{font-size:12px}#countVoice{padding:7px 5px}#counter span{font-size:21px;line-height:30px;width:32px}#counter{margin:2px auto 6px}}

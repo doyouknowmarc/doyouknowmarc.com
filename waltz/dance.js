@@ -52,7 +52,7 @@ for(const frame of poses[1].slice(1)){
   }))
 }
 const lengthOfCycle=()=>poses[lesson].length-1
-let solo=0,recording=false,percent=25,animation
+let solo=0,recording=false,percent=10,animation
 const clip=$('clip'),song=$('song')
 const bpm=()=>recording?2.02*percent:+$('speed').value
 
@@ -80,7 +80,37 @@ function draw(animate=false){
   }
   paint(start)
 }
+let counting=true,spoken,voiceReady
+const samples={}
+function prepareVoice(){
+  if(!audio)return
+  const lang=t('en','de')
+  voiceReady=Promise.all([0,1,2].map(i=>{
+    const key=lang+i
+    return samples[key]??=fetch(key+'.wav').then(r=>r.arrayBuffer()).then(data=>audio.decodeAudioData(data))
+  })).catch(()=>null)
+}
+function countBeat(){
+  if(!audio||!sound||!counting||step<1)return
+  const beat=(step-1)%3,atStep=step,version=runID
+  voiceReady?.then(buffers=>{
+    if(!buffers||!sound||!counting||step!==atStep||version!==runID)return
+    spoken?.stop()
+    const source=audio.createBufferSource(),gain=audio.createGain()
+    spoken=source
+    source.buffer=buffers[beat]
+    source.playbackRate.value=Math.max(1,bpm()/115)
+    gain.gain.value=beat===0?1:.82
+    source.connect(gain).connect(audio.destination)
+    source.start()
+  })
+}
 function update(move=false){
+  $('countVoice').textContent=counting?t('Voice on','Stimme an'):t('Voice off','Stimme aus')
+  $('countVoice').setAttribute('aria-pressed',counting)
+  $('counter').innerHTML=[1,2,3].map(n=>'<span class="'+(step>0&&(step-1)%3+1===n?'current':'')+'">'+n+'</span>').join('')
+  if(move)countBeat()
+
   $('progress').textContent=step<0?t('Count in','Einzählen'):(t('Step ','Schritt ')+step+' / '+lengthOfCycle())
   $('play').textContent=running?t('Ⅱ Pause','Ⅱ Pause'):step>0&&(step<lengthOfCycle()||recording&&loopTime!==null)?t('▶ Resume','▶ Weiter'):t('▶ Start','▶ Start')
   $('music').textContent='♫ '+(sound?t('Sound on','Ton an'):t('Sound off','Ton aus'))
@@ -105,11 +135,11 @@ function render(){
   $('level').textContent=['01','02','03'][lesson]+'　/　'+(lesson?t('Overhead view','Von oben'):t('Your own view','Eigene Sicht'))
   $('title').textContent=t(['Six steps, on repeat','Turn to the right','The Viennese turn'],['Sechs Schritte im Takt','Nach rechts drehen','Die Rechtsdrehung'])[lesson]
   $('tip').textContent=t([
-    'Read your half as if looking down at your feet. Start together, feet side by side. Step onto the bright foot on every beat.',
+    'Feet together. He starts right forward, she starts left back. Tap ❯ for one step or Start to count along.',
     'He starts below, she starts above. Turn together like clock hands, a quarter turn every three beats. Keep the steps small.',
     'Travel up the floor. Turn halfway every three beats. Whoever steps forward takes the longer path around the other.'
   ],[
-    'Ihr seht jeweils eure eigenen Füße. Startet mit geschlossenen Füßen. Verlagert bei jedem Schlag das Gewicht auf den hellen Fuß.',
+    'Füße zusammen. Er rechts vor, sie links zurück. Tippt auf ❯ für einen Schritt oder auf Start zum Mitzählen.',
     'Er startet unten, sie oben. Dreht euch wie die Zeiger einer Uhr, eine Vierteldrehung pro Takt. Bleibt bei kleinen Schritten.',
     'Tanzt nach oben. Pro Takt schafft ihr eine halbe Drehung. Wer vorwärts geht, nimmt den längeren Weg außen herum.'
   ])[lesson]
@@ -130,16 +160,16 @@ function render(){
   ])[lesson]
   $('notes').innerHTML=t([
     ['Find your hold','Face each other, each slightly to your own left so your right feet can pass between your partner’s feet. His left holds her right. His right hand rests on her left shoulder blade, her left on his upper arm.'],
-    ['Hear the ONE','Start with the practice beat at 60 BPM. After three clicks, step on ONE. For the Donauwalzer loop, listen for a full turn before joining in at 25%. The full recording below is for dancing without step prompts.'],
+    ['Hear the ONE','Try the arrows first. With Start you get four seconds per step at 15 BPM. Say ONE, two, three as you move. Try the music loop at 10% when you can close your feet without looking down. The full recording plays separately without counting.'],
     ['Lost the beat?','On a clear patch, sway on ONE and hold for two, three. Shift onto his left and her right, then restart on the next ONE. Use the numbered buttons to check a step.']
   ],[
     ['Tanzhaltung','Steht einander gegenüber, beide etwas nach links versetzt. Der rechte Fuß hat so Platz zwischen den Füßen des anderen. Seine Linke hält ihre Rechte. Seine Rechte liegt an ihrem linken Schulterblatt, ihre Linke an seinem Oberarm.'],
-    ['Hört die Eins','Startet im Übungstakt bei 60 BPM. Nach drei Klicks geht’s auf eins los. Hört beim Donauwalzer-Loop erst eine ganze Drehung zu, dann steigt bei 25 % ein. Zur ganzen Aufnahme tanzt ihr ohne Schrittanzeige.'],
+    ['Hört die Eins','Probiert zuerst die Pfeile. Bei 15 BPM habt ihr vier Sekunden pro Schritt. Sprecht EINS, zwei, drei mit. Könnt ihr die Füße schließen, ohne hinzuschauen? Versucht den Loop bei 10 %. Die ganze Aufnahme läuft separat ohne Zählen.'],
     ['Takt verloren?','Wo Platz ist, auf eins wiegen und auf zwei, drei warten. Gewicht auf seinen linken und ihren rechten Fuß bringen. Bei der nächsten Eins wieder los. Tippt auf eine Zahl, um einen Schritt anzusehen.']
   ]).map(([h,p])=>`<article><h3>${h}</h3><p>${p}</p></article>`).join('')
   if(lesson===1)$('tip').textContent+=t(' Twelve steps make a full turn.',' Zwölf Schritte ergeben eine ganze Drehung.')
-  $('full').textContent=t('Full performance · Free dance','Ganze Aufnahme · Frei tanzen')
-  $('jump').textContent=t('Skip intro · 1:10 →','Zum Walzer · 1:10 →')
+  $('full').textContent=t('Full performance · No counting','Ganze Aufnahme · Ohne Zählen')
+  $('jump').textContent=t('Skip intro →','Zum Walzer →')
   choices('focus',t(['Both','He only','She only'],['Beide','Nur er','Nur sie']),solo,i=>{
     solo=i;applyFocus()
   })
@@ -153,6 +183,7 @@ function render(){
 }
 function tone(hz,amp,length){
   if(!audio||!sound)return
+  if(counting)amp*=.32
   const voice=audio.createOscillator(),gain=audio.createGain(),now=audio.currentTime
   voice.frequency.value=hz
   gain.gain.setValueAtTime(0,now)
@@ -177,19 +208,21 @@ function scheduleNext(){
   clearTimeout(timer)
   timer=setTimeout(()=>{step=step===-1||step===lengthOfCycle()?1:step+1;tick()},60000/bpm())
 }
+let runID=0
 function stop(){
+  runID++;spoken?.stop()
   running=false;clearTimeout(timer);cancelAnimationFrame(syncID);clip.pause()
 }
-function seek(n){stop();song.pause();step=n;loopTime=null;update(n>0)}
+function seek(n){stop();if(sound)enableAudio();song.pause();step=n;loopTime=null;update(n>0)}
 function select(i){stop();song.pause();loopTime=null;lesson=i;step=bar=0;render()}
 function enableAudio(){
-  try{audio??=new AudioContext();audio.resume()}catch{sound=false}
+  try{audio??=new AudioContext();audio.resume();prepareVoice()}catch{sound=false}
 }
 $('play').onclick=()=>{
   if(running){stop();if(step<0)step=0;update();return}
   song.pause()
-  if(recording){playLoop();return}
   if(sound)enableAudio()
+  if(recording){playLoop();return}
   running=true
   if(step<=0||step===lengthOfCycle()){step=bpm()<30?1:-3;bar=0}else step++
   tick()
@@ -198,8 +231,13 @@ $('next').onclick=()=>seek(step<1||step===lengthOfCycle()?1:step+1)
 $('prev').onclick=()=>seek(step>0?step-1:lengthOfCycle())
 $('reset').onclick=()=>seek(0)
 $('advance').onclick=()=>select((lesson+1)%3)
-$('music').onclick=()=>{sound=!sound;clip.muted=!sound;if(sound&&!recording)enableAudio();update()}
+$('music').onclick=()=>{sound=!sound;clip.muted=!sound;if(sound)enableAudio();else spoken?.stop();update()}
 
+$('countVoice').onclick=()=>{
+  counting=!counting
+  if(counting){sound=true;clip.muted=false;enableAudio()}else spoken?.stop()
+  update()
+}
 function choices(id,labels,selected,change){
   $(id).replaceChildren(...labels.map((text,i)=>{
     const button=document.createElement('button')
@@ -219,31 +257,35 @@ const times=bars.slice(0,-1).flatMap((a,i)=>[0,1,2].map(j=>a+(bars[i+1]-a)*j/3))
 let loopTime=null,syncID
 function followMusic(){
   if(!running||!recording)return
-  loopTime=clip.currentTime*percent/100
+  loopTime=clip.currentTime*Math.max(percent,10)/100
   const beat=times.findLastIndex(time=>time<=loopTime)%lengthOfCycle()+1
   if(step!==beat){step=beat;update(true)}
   syncID=requestAnimationFrame(followMusic)
 }
 function playLoop(){
-  const src='loop-'+percent+'.mp3'
+  const base=Math.max(percent,10)
+  const src='loop-'+base+'.mp3'
   if(clip.getAttribute('src')!==src)clip.src=src
   clip.muted=!sound
   const offset=loopTime??times[step%lengthOfCycle()]
-  clip.currentTime=offset*100/percent
+  clip.defaultPlaybackRate=clip.playbackRate=percent/base
+  clip.currentTime=offset*100/base
   running=true
   update()
-  clip.play().then(()=>{cancelAnimationFrame(syncID);followMusic()}).catch(e=>{
-    if(e.name==='AbortError')return
+  const version=runID
+  clip.play().then(()=>{if(version!==runID)return;cancelAnimationFrame(syncID);followMusic()}).catch(e=>{
+    if(version!==runID||e.name==='AbortError')return
     stop();update();$('play').textContent=t('Retry','Erneut versuchen')
   })
 }
 function tempoUI(){
   if(running&&!recording)scheduleNext()
   $('speed').hidden=recording
-  $('tempo').textContent=recording?t('16 bars · Repeat','16 Takte · Wiederholen'):bpm()<30?t('Direct start','Direktstart'):'Tempo'
-  const values=recording?[10,25,50,75,100]:[10,20,40,60,90,120,174]
+  const values=recording?[5,10,25,50,75,100]:[10,15,20,30,60,90,174]
   const current=recording?percent:+$('speed').value
-  $('rate').textContent=current+(recording?'%':' BPM')
+  const seconds=(60/bpm()).toFixed(1)
+  $('rate').textContent=current+(recording?'%':' BPM')+' · '+seconds+t(' s / step',' s / Schritt')
+  $('tempo').textContent=t('Pace','Tempo')
   choices('presets',values.map(v=>v+(recording?'%':'')),values.indexOf(current),i=>{
     if(recording){
       const resume=running
@@ -255,8 +297,22 @@ function tempoUI(){
 }
 $('speed').oninput=tempoUI
 song.onplay=()=>{stop();if(step<0)step=0;update()}
-$('songSpeed').onchange=()=>{song.playbackRate=+ $('songSpeed').value}
-$('jump').onclick=()=>{song.currentTime=70.04;song.play()}
-$('lang').onclick=()=>{german=!german;history.replaceState(null,'','?lang='+t('en','de'));render()}
+let factor=5
+function setSongSpeed(){
+  const target=Number($('songSpeed').value)
+  const position=song.currentTime/factor,wasPlaying=!song.paused
+  const newFactor=target<.25?5:1
+  if(newFactor!==factor){
+    factor=newFactor
+    song.src=factor===5?'donau-slow.mp3':'donau.mp3'
+    song.currentTime=position*factor
+  }
+  song.defaultPlaybackRate=song.playbackRate=target*factor
+  if(wasPlaying&&song.paused)song.play().catch(()=>{})
+}
+$('songSpeed').onchange=setSongSpeed
+setSongSpeed()
+$('jump').onclick=()=>{song.currentTime=70.04*factor;song.play()}
+$('lang').onclick=()=>{german=!german;prepareVoice();history.replaceState(null,'','?lang='+t('en','de'));render()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)$('play').click()})
 render()

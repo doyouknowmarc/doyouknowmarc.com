@@ -5,7 +5,7 @@
 <meta name="description" content="Learn the Viennese waltz together with animated feet, slow practice music and a midnight refresher in English and German.">
 <link rel="canonical" href="https://doyouknowmarc.com/waltz/">
 <meta property="og:image" content="https://doyouknowmarc.com/waltz/share.jpg">
-<link rel="stylesheet" href="style.css?v=2"><script defer src="dance.js?v=2"></script>
+<link rel="stylesheet" href="style.css?v=3"><script defer src="dance.js?v=3"></script>
 <script type="module" src="/assets/consent/dykm-consent.js"></script></head>
 <body><header><a href="/">marc.</a><span>VIENNA　✧　00:00</span><button id="lang">DE</button></header>
 <main><h1>Midnight <i>Waltz</i></h1>
@@ -23,7 +23,7 @@
 <g fill="#f3d396" id="stars"></g>
 <g id="feet"></g>
 </svg>
-<div id="cues"></div>
+<div id="counter"></div><div id="cues"></div>
 </div>
 <div class="panel">
 <div class="tempo"><div class="eyebrow" id="level"></div><span id="progress"></span></div>
@@ -31,15 +31,15 @@
 <div id="track"></div><div id="beats"></div>
 <div class="controls"><button id="prev">❮</button><button id="play"></button><button id="next">❯</button><button id="reset">↺</button></div>
 <div class="tempo"><label for="speed" id="tempo"></label><output id="rate"></output></div>
-<input type="range" min="10" max="180" step="1" value="60" id="speed">
+<input type="range" min="10" max="180" step="1" value="15" id="speed">
 <div id="presets"></div>
-<div class="tempo"><button id="music"></button><button id="advance"></button></div>
+<div class="tempo"><button id="music"></button><button id="countVoice"></button><button id="advance"></button></div>
 </div></section>
 <audio id="clip" loop preload="none"></audio>
 <div id="concert"><div><div class="eyebrow" id="full"></div><h2>An der schönen blauen Donau</h2>
 <p>Johann Strauss II · <a href="https://commons.wikimedia.org/wiki/File:%22An_der_sch%C3%B6nen,_blauen_Donau%22,_performed_by_the_US_Marine_Band.mp3">U.S. Marine Band ↗</a></p></div>
-<div><audio id="song" controls preload="none" src="donau.mp3"></audio>
-<div class="tempo"><button id="jump"></button><select id="songSpeed" aria-label="Tempo"><option value=".25">25%</option><option value=".5">50%</option><option value=".75">75%</option><option value="1" selected>100%</option></select></div></div></div>
+<div><audio id="song" controls preload="none" src="donau-slow.mp3"></audio>
+<div class="tempo"><button id="jump"></button><select id="songSpeed" aria-label="Tempo"><option value=".05">5%</option><option value=".1" selected>10%</option><option value=".25">25%</option><option value=".5">50%</option><option value=".75">75%</option><option value="1">100%</option></select></div></div></div>
 <aside><h2 id="remember"></h2><p id="rhyme"></p></aside>
 <div id="notes"></div>
 </main><footer><a href="/">© Marc Kroll</a><a href="/imprint/">Imprint</a><a href="/privacy/">Privacy</a><button data-ck-footer-link>Privacy settings</button></footer></body></html>
