@@ -42,11 +42,24 @@ for(let mode=0;mode<3;mode++){
   }
   poses.push(frames)
 }
-let animation
+// The second half of a quarter-turn cycle mirrors the first about the clock.
+const rotated=new Map()
+poses[1][0].forEach((foot,i)=>rotated.set(foot,poses[1][6][i]))
+for(const frame of poses[1].slice(1)){
+  poses[1].push(frame.map(foot=>{
+    if(!rotated.has(foot))rotated.set(foot,[540-foot[0],310-foot[1],foot[2]+180])
+    return rotated.get(foot)
+  }))
+}
+const lengthOfCycle=()=>poses[lesson].length-1
+let solo=0,recording=false,percent=25,animation
+const clip=$('clip'),song=$('song')
+const bpm=()=>recording?2.02*percent:+$('speed').value
+
 function draw(animate=false){
   cancelAnimationFrame(animation)
   const n=Math.max(step,0),now=poses[lesson][n],before=poses[lesson][Math.max(n-1,0)]
-  const start=performance.now(),duration=animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches?Math.min(380,34000/+$('speed').value):0
+  const start=performance.now(),duration=animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches?Math.min(1800,39000/bpm()):0
   function paint(time){
     const f=duration?Math.min(1,Math.max(0,(time-start)/duration)):1
     let traces='',shoes=''
@@ -54,12 +67,13 @@ function draw(animate=false){
       const [u,v,b]=before[i],active=n>0&&now[i]!==before[i],color=colors[i>>1]
       const scale=lesson===2?.71:lesson?.82:1.24
       const bend=active&&lesson===2&&n%3===2?(u<270?-76:16):0
-      const transform=(X,Y,A)=>`translate(${X} ${Y}) rotate(${A}) scale(${scale})`
+      const camera=lesson===2?((Math.max(0,n-1)+(n?f:0))/6-.5)*176:0
+      const transform=(X,Y,A)=>`translate(${X} ${Y+camera}) rotate(${A}) scale(${scale})`
       if(active){
-        traces+=`<use href="#shoe" transform="${transform(u,v,b)}" fill="none" stroke="${color}" stroke-dasharray="3 3" opacity=".6"/><path d="M${u} ${v}Q${(u+x)/2+bend} ${(v+y)/2} ${x} ${y}" stroke="${color}" stroke-width="2" stroke-dasharray="3 5"/>`
+        traces+=`<g class="person${i>>1}"><use href="#shoe" transform="${transform(u,v,b)}" fill="none" stroke="${color}" stroke-dasharray="3 3" opacity=".6"/><path transform="translate(0 ${camera})" d="M${u} ${v}Q${(u+x)/2+bend} ${(v+y)/2} ${x} ${y}" stroke="${color}" stroke-width="2" stroke-dasharray="3 5"/></g>`
       }
       const p=f*f*(3-2*f)
-      shoes+=`<g transform="${transform(u+(x-u)*p+2*bend*p*(1-p),v+(y-v)*p,b+(a-b)*p)}"><use href="#shoe" fill="${color}" fill-opacity="${active||!n?1:.25}" stroke="${color}"/><text transform="rotate(${-b-(a-b)*p} 0 -5)" y="0" text-anchor="middle" fill="${active||!n?'#53142b':color}" font-family="Arial" font-weight="bold" font-size="15">${i%2?'R':'L'}</text></g>`
+      shoes+=`<g class="person${i>>1}" transform="${transform(u+(x-u)*p+2*bend*p*(1-p),v+(y-v)*p,b+(a-b)*p)}"><use href="#shoe" fill="${color}" fill-opacity="${active||!n?1:.25}" stroke="${color}"/><text transform="rotate(${-b-(a-b)*p} 0 -5)" y="0" text-anchor="middle" fill="${active||!n?'#53142b':color}" font-family="Arial" font-weight="bold" font-size="15">${i%2?'R':'L'}</text></g>`
     })
     $('feet').innerHTML=traces+shoes
     if(f<1)animation=requestAnimationFrame(paint)
@@ -67,7 +81,8 @@ function draw(animate=false){
   paint(start)
 }
 function update(move=false){
-  $('play').textContent=running?t('Ⅱ Pause','Ⅱ Pause'):step>0&&step<6?t('▶ Resume','▶ Weiter'):t('▶ Start','▶ Start')
+  $('progress').textContent=step<0?t('Count in','Einzählen'):(t('Step ','Schritt ')+step+' / '+lengthOfCycle())
+  $('play').textContent=running?t('Ⅱ Pause','Ⅱ Pause'):step>0&&(step<lengthOfCycle()||recording&&loopTime!==null)?t('▶ Resume','▶ Weiter'):t('▶ Start','▶ Start')
   $('music').textContent='♫ '+(sound?t('Sound on','Ton an'):t('Sound off','Ton aus'))
   $('music').setAttribute('aria-pressed',sound)
   Array.from($('beats').children).forEach((el,i)=>el.setAttribute('aria-pressed',step===i+1))
@@ -98,7 +113,7 @@ function render(){
     'Er startet unten, sie oben. Dreht euch wie die Zeiger einer Uhr, eine Vierteldrehung pro Takt. Bleibt bei kleinen Schritten.',
     'Tanzt nach oben. Pro Takt schafft ihr eine halbe Drehung. Wer vorwärts geht, nimmt den längeren Weg außen herum.'
   ])[lesson]
-  $('beats').innerHTML=Array.from({length:6},(_,i)=>`<button aria-label="${t('Step','Schritt')} ${i+1}">${i%3+1}</button>`).join('')
+  $('beats').innerHTML=Array.from({length:lengthOfCycle()},(_,i)=>`<button aria-label="${t('Step','Schritt')} ${i+1}">${i%3+1}</button>`).join('')
   Array.from($('beats').children).forEach((el,i)=>el.onclick=()=>seek(i+1))
   ;['prev','next','reset'].forEach((id,i)=>$(id).setAttribute('aria-label',t(['Previous step','Next step','Reset'],['Schritt zurück','Nächster Schritt','Von vorne'])[i]))
   $('tempo').textContent='Tempo'
@@ -115,14 +130,25 @@ function render(){
   ])[lesson]
   $('notes').innerHTML=t([
     ['Find your hold','Face each other, each slightly to your own left so your right feet can pass between your partner’s feet. His left holds her right. His right hand rests on her left shoulder blade, her left on his upper arm.'],
-    ['Hear the ONE','Wait for the steady bass after the intro. Count ONE-two-three. Start after the three count-in notes. Try the steps solo at 81 BPM, then together. The box is a drill. Add the right turn before building toward 174 BPM.'],
+    ['Hear the ONE','Start with the practice beat at 60 BPM. After three clicks, step on ONE. For the Donauwalzer loop, listen for a full turn before joining in at 25%. The full recording below is for dancing without step prompts.'],
     ['Lost the beat?','On a clear patch, sway on ONE and hold for two, three. Shift onto his left and her right, then restart on the next ONE. Use the numbered buttons to check a step.']
   ],[
     ['Tanzhaltung','Steht einander gegenüber, beide etwas nach links versetzt. Der rechte Fuß hat so Platz zwischen den Füßen des anderen. Seine Linke hält ihre Rechte. Seine Rechte liegt an ihrem linken Schulterblatt, ihre Linke an seinem Oberarm.'],
-    ['Hört die Eins','Wartet nach dem Intro auf den Bass. EINS-zwei-drei. Nach drei Einzähltönen geht’s los. Übt die Box zuerst allein bei 81 BPM, dann zu zweit. Nehmt die Rechtsdrehung dazu und steigert euch langsam bis 174 BPM.'],
+    ['Hört die Eins','Startet im Übungstakt bei 60 BPM. Nach drei Klicks geht’s auf eins los. Hört beim Donauwalzer-Loop erst eine ganze Drehung zu, dann steigt bei 25 % ein. Zur ganzen Aufnahme tanzt ihr ohne Schrittanzeige.'],
     ['Takt verloren?','Wo Platz ist, auf eins wiegen und auf zwei, drei warten. Gewicht auf seinen linken und ihren rechten Fuß bringen. Bei der nächsten Eins wieder los. Tippt auf eine Zahl, um einen Schritt anzusehen.']
   ]).map(([h,p])=>`<article><h3>${h}</h3><p>${p}</p></article>`).join('')
-  if(lesson)$('tip').textContent+=t(' After six the diagram resets. Keep dancing.',' Nach sechs springt das Bild zurück. Tanzt weiter.')
+  if(lesson===1)$('tip').textContent+=t(' Twelve steps make a full turn.',' Zwölf Schritte ergeben eine ganze Drehung.')
+  $('full').textContent=t('Full performance · Free dance','Ganze Aufnahme · Frei tanzen')
+  $('jump').textContent=t('Skip intro · 1:10 →','Zum Walzer · 1:10 →')
+  choices('focus',t(['Both','He only','She only'],['Beide','Nur er','Nur sie']),solo,i=>{
+    solo=i;applyFocus()
+  })
+  applyFocus()
+  choices('track',t(['Practice beat','♫ Donauwalzer loop'],['Übungstakt','♫ Donauwalzer-Loop']),+recording,i=>{
+    if(recording===!!i)return
+    recording=!!i;select(lesson)
+  })
+  tempoUI()
   update()
 }
 function tone(hz,amp,length){
@@ -145,28 +171,92 @@ function tick(){
     if(step%3===0)bar++
   }
   update(true)
-  timer=setTimeout(()=>{step=step===-1||step===6?1:step+1;tick()},60000/+$('speed').value)
+  scheduleNext()
 }
-function stop(){running=false;clearTimeout(timer)}
-function seek(n){stop();step=n;update(n>0)}
-function select(i){stop();lesson=i;step=bar=0;render()}
+function scheduleNext(){
+  clearTimeout(timer)
+  timer=setTimeout(()=>{step=step===-1||step===lengthOfCycle()?1:step+1;tick()},60000/bpm())
+}
+function stop(){
+  running=false;clearTimeout(timer);cancelAnimationFrame(syncID);clip.pause()
+}
+function seek(n){stop();song.pause();step=n;loopTime=null;update(n>0)}
+function select(i){stop();song.pause();loopTime=null;lesson=i;step=bar=0;render()}
 function enableAudio(){
   try{audio??=new AudioContext();audio.resume()}catch{sound=false}
 }
 $('play').onclick=()=>{
   if(running){stop();if(step<0)step=0;update();return}
+  song.pause()
+  if(recording){playLoop();return}
   if(sound)enableAudio()
   running=true
-  if(step<=0||step===6){step=-3;bar=0}else step++
+  if(step<=0||step===lengthOfCycle()){step=bpm()<30?1:-3;bar=0}else step++
   tick()
 }
-$('next').onclick=()=>seek(step<1||step===6?1:step+1)
-$('prev').onclick=()=>seek(step>0?step-1:6)
+$('next').onclick=()=>seek(step<1||step===lengthOfCycle()?1:step+1)
+$('prev').onclick=()=>seek(step>0?step-1:lengthOfCycle())
 $('reset').onclick=()=>seek(0)
 $('advance').onclick=()=>select((lesson+1)%3)
-$('music').onclick=()=>{sound=!sound;if(sound)enableAudio();update()}
-$('speed').oninput=()=>$('rate').textContent=$('speed').value+' BPM'
+$('music').onclick=()=>{sound=!sound;clip.muted=!sound;if(sound&&!recording)enableAudio();update()}
+
+function choices(id,labels,selected,change){
+  $(id).replaceChildren(...labels.map((text,i)=>{
+    const button=document.createElement('button')
+    button.textContent=text
+    button.setAttribute('aria-pressed',selected===i)
+    button.onclick=()=>change(i)
+    return button
+  }))
+}
+function applyFocus(){
+  document.querySelector('.studio').dataset.solo=solo
+  Array.from($('focus').children).forEach((b,i)=>b.setAttribute('aria-pressed',i===solo))
+}
+// Relative downbeats of 16 bars in the Marine Band performance, starting at 70.04s.
+const bars=[0,.91,1.85,2.71,3.57,4.49,5.35,6.26,7.2,8.05,8.95,9.85,10.69,11.58,12.48,13.38,14.26]
+const times=bars.slice(0,-1).flatMap((a,i)=>[0,1,2].map(j=>a+(bars[i+1]-a)*j/3))
+let loopTime=null,syncID
+function followMusic(){
+  if(!running||!recording)return
+  loopTime=clip.currentTime*percent/100
+  const beat=times.findLastIndex(time=>time<=loopTime)%lengthOfCycle()+1
+  if(step!==beat){step=beat;update(true)}
+  syncID=requestAnimationFrame(followMusic)
+}
+function playLoop(){
+  const src='loop-'+percent+'.mp3'
+  if(clip.getAttribute('src')!==src)clip.src=src
+  clip.muted=!sound
+  const offset=loopTime??times[step%lengthOfCycle()]
+  clip.currentTime=offset*100/percent
+  running=true
+  update()
+  clip.play().then(()=>{cancelAnimationFrame(syncID);followMusic()}).catch(e=>{
+    if(e.name==='AbortError')return
+    stop();update();$('play').textContent=t('Retry','Erneut versuchen')
+  })
+}
+function tempoUI(){
+  if(running&&!recording)scheduleNext()
+  $('speed').hidden=recording
+  $('tempo').textContent=recording?t('16 bars · Repeat','16 Takte · Wiederholen'):bpm()<30?t('Direct start','Direktstart'):'Tempo'
+  const values=recording?[10,25,50,75,100]:[10,20,40,60,90,120,174]
+  const current=recording?percent:+$('speed').value
+  $('rate').textContent=current+(recording?'%':' BPM')
+  choices('presets',values.map(v=>v+(recording?'%':'')),values.indexOf(current),i=>{
+    if(recording){
+      const resume=running
+      stop();percent=values[i]
+      if(resume)playLoop()
+    }else $('speed').value=values[i]
+    tempoUI()
+  })
+}
+$('speed').oninput=tempoUI
+song.onplay=()=>{stop();if(step<0)step=0;update()}
+$('songSpeed').onchange=()=>{song.playbackRate=+ $('songSpeed').value}
+$('jump').onclick=()=>{song.currentTime=70.04;song.play()}
 $('lang').onclick=()=>{german=!german;history.replaceState(null,'','?lang='+t('en','de'));render()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)$('play').click()})
-$('speed').oninput()
 render()
