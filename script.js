@@ -26,7 +26,7 @@ function draw(){
   // on a phone the bar scrolls sideways: keep the chosen filter in sight
   const on=bar.find(a=>a.dataset.cat===cat),strip=on.parentElement;strip.scrollLeft=on.offsetLeft-(strip.clientWidth-on.offsetWidth)/2;
   $('more').hidden=!few;
-  $('status').textContent=few?`6 picks out of ${cards.length}`:`${hits.length} ${NAME[cat]}${tag?`, tag “${tag}”`:''}`;
+  $('status').textContent=few?`${hits.filter(c=>!c.hidden).length} picks out of ${cards.length}`:`${hits.length} ${NAME[cat]}${tag?`, tag “${tag}”`:''}`;
   const names=Object.keys(counts).filter(t=>t===tag||(counts[t]>(cat==='all'?3:1)&&counts[t]<pool.length)).sort((a,b)=>counts[b]-counts[a]);
   $('tagbar').replaceChildren(...names.map(t=>{const b=document.createElement('button');b.type='button';b.dataset.tag=t;b.textContent=t===tag?`${t} ×`:`${t} ${counts[t]}`;b.setAttribute('aria-pressed',t===tag);return b}));
   document.querySelectorAll('.tags button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tag===tag));
