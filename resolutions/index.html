@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Dear Future Me · New Year’s resolutions</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f1fc;color:#201f28;font:16px/1.5 Arial,sans-serif}
+.page{max-width:1260px;padding:0 6%;margin:auto;min-height:100svh;display:flex;flex-direction:column}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:28px 0;border-bottom:1px solid #d6d3e2}
+a{color:inherit;text-decoration:none}
+header a{font-weight:bold;font-size:20px;letter-spacing:-1px}
+header span,.tag{font:600 13px/1.5 monospace;text-transform:uppercase;letter-spacing:1.4px}
+main{flex:1;display:grid;grid-template-columns:minmax(0,44%) minmax(0,53%);gap:3%;align-items:center;padding:56px 0}
+h1,h2{font-family:Georgia,serif;font-weight:400;margin:0;line-height:1.04;letter-spacing:-.05em}
+h1{font-size:clamp(64px,7vw,100px)}
+em{color:#6550b8}
+p{margin:14px 0;color:#575362}
+aside p{max-width:355px;font-size:18px;margin:22px 0 0}
+canvas{display:block;width:94%;max-width:430px;margin:6px 0 -18px -5%}
+section{min-width:0;background:white;border:1px solid #dedbe9;border-radius:26px;padding:clamp(26px,3.8vw,54px);box-shadow:0 14px 36px #4334770a}
+.tag{color:#6654ac}
+small,footer{font-size:14px;color:#625f70}
+.track{display:flex;gap:6px;margin:15px 0 36px}
+i{background:#eae7f4;flex:1;height:5px;border-radius:8px}
+.active{background:#8266dc}
+h2{font-size:clamp(34px,3.2vw,47px);line-height:1.1;letter-spacing:-.037em}
+textarea{display:block;width:100%;border:1px solid #d9d6e5;background:#fbfaff;border-radius:14px;resize:vertical;min-height:146px;padding:16px;font:inherit;color:inherit;margin-top:24px}
+:focus-visible{outline:3px solid #9a81ed;outline-offset:3px}
+.count{text-align:right;margin:6px 1px 24px;font-size:13px;color:#686577}
+button,.btn{font:600 16px Arial;color:inherit;background:transparent;border:0;cursor:pointer;padding:12px 0}
+.primary,.btn{background:#24212e;color:white;border-radius:40px;padding:17px 30px;text-align:center;display:inline-block}
+button:hover,a:hover{color:#7354cc}
+.primary:hover,.btn:hover{background:#624bb4;color:white}
+button:disabled{opacity:.42;cursor:default}
+.end{justify-content:flex-end;gap:24px}
+footer{border-top:1px solid #d6d3e2;padding:20px 0}
+footer button{font-size:14px;font-weight:400;text-decoration:underline}
+dialog{border:none;max-width:min(420px,90%);border-radius:20px;padding:30px}
+dialog::backdrop{background:#211c3555}
+details{border-top:1px solid #ddd9e8;padding:14px 0}
+summary{font-weight:bold;cursor:pointer}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:18px/1.55 Georgia;max-height:300px;overflow:auto;background:#f6f4fd;padding:20px;border-radius:12px}
+.actions{display:flex;gap:16px;flex-wrap:wrap}
+[hidden]{display:none!important}
+@media(max-width:900px){
+.page{max-width:620px;padding:0 5%}header{padding:18px 0}main{display:block;padding:28px 0}aside{position:relative}h1{font-size:clamp(43px,8.2vw,64px)}aside p{font-size:16px;max-width:none;margin:14px 0 24px}canvas{position:absolute;width:39%;right:-2%;top:-5px;margin:0}section{padding:24px 20px;border-radius:20px}.track{margin:12px 0 23px}textarea{margin-top:16px;min-height:115px}.primary{padding:15px 22px}.end{gap:14px}footer{align-items:baseline}footer button{white-space:nowrap}header span{font-size:11px;letter-spacing:.6px}header a{font-size:17px}h2{font-size:32px}}
+</style>
+<div class="page">
+<header><a href="https://doyouknowmarc.com/">doyouknowmarc.</a><span id="year"></span></header>
+<main>
+<aside><h1>Dear<br><em>future me,</em></h1>
+<p>Turn your New Year’s resolutions into a letter you can send to yourself.</p>
+<canvas aria-hidden="true" width="1000" height="610"></canvas></aside>
+<section id="panel"></section>
+</main>
+<footer><span>Your answers stay in this tab until you export them. Reloading clears them.</span><button id="reset">Start over</button></footer>
+</div>
+<dialog><h2>Start over?</h2><p>This will erase all your answers in this tab.</p><div class="row"><button id="cancel">Keep writing</button><button class="primary" id="erase">Erase answers</button></div></dialog>
+<script>
+const $=s=>document.querySelector(s),now=new Date(),yr=now.getFullYear()+(now.getMonth()===11?1:0)
+$('#year').textContent='New Year / '+yr
+const ctx=$('canvas').getContext('2d')
+ctx.scale(2,2)
+function path(d,fill,stroke='#282334',w=1.6){
+ const p=new Path2D(d)
+ if(fill){ctx.fillStyle=fill;ctx.fill(p)}
+ if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=w;ctx.stroke(p)}
+}
+ctx.lineJoin='round'
+ctx.setLineDash([6,6])
+path('M 9 218 C 125 275 99 128 53 162 S 138 231 199 140 S 424 24 445 92 S 370 119 407 75 Q 433 45 483 30',null,'#7864ae')
+ctx.setLineDash([])
+function star(x,y,r,c){ctx.save();ctx.translate(x,y);ctx.scale(r,r);path('M0 -1Q.08 -.08 .8 0Q.08 .08 0 1Q-.08 .08 -.8 0Q-.08 -.08 0 -1',c,null);ctx.restore()}
+star(82,84,29,'#282334');star(111,58,12,'#8e71dd');star(423,204,28,'#282334');star(451,176,12,'#9073e0')
+ctx.translate(247,167);ctx.rotate(-.16)
+path('M-137 -52 L-7 -138 Q0 -142 7 -138 L137 -52 V95 H-137Z','#a18ade')
+ctx.save();ctx.rotate(.09)
+path('M-110 -102 H110 V64 H-110Z','#fffdf7')
+ctx.fillStyle='#ffae57';ctx.beginPath();ctx.arc(0,-29,32,0,Math.PI*2);ctx.fill();ctx.stroke()
+for(let n=0;n<17;n++){ctx.save();ctx.translate(0,-29);ctx.rotate(n*Math.PI*2/17);path('M0 -38V-51');ctx.restore()}
+path('M-15 -32 q4 -7 8 0 M7 -32 q4 -7 8 0 M-9 -23 q9 10 18 0')
+ctx.restore()
+path('M-137 -52 L0 37 L137 -52 V95 H-137Z','#c6b5fb')
+path('M-137 95 L-10 15 Q0 9 10 15 L137 95Z','#d4c6ff')
+ctx.fillStyle='#282334';ctx.font='italic 22px Georgia';ctx.textAlign='center';ctx.fillText('For me',0,65)
+const questions=[
+['Looking back','What made you feel most alive this past year?','Think of one moment you’d love to relive.','I still smile when I think about…','A moment worth remembering'],
+['Letting go','What are you ready to leave behind?','Maybe a habit, an expectation or a little pressure you put on yourself.','I’m ready to let go of…','What I’m leaving behind'],
+['Looking ahead','What do you want more of in '+yr+'?','Picture an ordinary Tuesday. What would feel different?','I want to make more room for…','What I want more of'],
+['Your resolution','What promise will you make to yourself?','Choose something that matters to you, even if nobody else notices.','This year, I’ll…','My resolution'],
+['First steps','How will you start?','Pick a small action and decide when you’ll try it.','This week, I’ll…','My first step'],
+['A note to yourself','What might you need to hear in a few months?','Write to yourself as you would to a close friend.','Remember that…','A reminder for later']]
+let step=0,answers=questions.map(()=>''),panel=$('#panel')
+function show(){
+ if(step===questions.length){review();return}
+ const [topic,title,hint,placeholder]=questions[step]
+ panel.innerHTML='<div class="row"><span class="tag">'+topic+'</span><small>Question '+(step+1)+' of 6</small></div><div class="track">'+questions.map((_,i)=>'<i class="'+(i<=step?'active':'')+'"></i>').join('')+'</div><h2 id="q">'+title+'</h2><p>'+hint+'</p><textarea aria-labelledby="q" autocomplete="off" maxlength="400" placeholder="'+placeholder+'"></textarea><div class="count"></div><div class="row"><button id="back">Back</button><div class="row end"><button id="skip">Skip</button><button class="primary" id="next">'+(step===5?'Review letter':'Continue')+'</button></div></div><small role="status"></small>'
+ const box=$('textarea')
+ box.value=answers[step]
+ function update(){answers[step]=box.value;$('.count').textContent=box.value.length+' / 400';$('#skip').hidden=!!box.value.trim()}
+ box.oninput=update;update()
+ $('#back').style.visibility=step?'visible':'hidden'
+ $('#back').onclick=()=>go(step-1)
+ $('#skip').onclick=$('#next').onclick=()=>{
+ if(step===5&&!answers.some(x=>x.trim())){$('[role=status]').textContent='Add at least one answer to create your letter.';return}
+ go(step+1)}
+}
+function go(n){step=n;show();const h=$('h2');h.tabIndex=-1;h.focus({preventScroll:true});panel.scrollIntoView({block:'nearest'})}
+function review(){
+ const letter='Dear future me,\n\n'+answers.map((a,i)=>a.trim()?questions[i][4]+'\n'+a.trim():'').filter(Boolean).join('\n\n')+'\n\nWith love,\nMe · '+now.toLocaleDateString('en-GB',{dateStyle:'long'})
+ panel.innerHTML='<span class="tag">Your letter · '+yr+'</span><h2 style="margin-top:14px">Dear future me,</h2><pre tabindex="0"></pre><div class="row"><button id="edit">Edit answers</button><button id="copy">Copy letter</button><button id="save">Save .txt</button></div><p role="status"></p><details open><summary>Email now or later</summary><p>Address the draft to yourself. For later delivery, choose “Schedule send” in your email app if available. Only your email app can schedule it.</p><div class="actions"><button id="mail" class="primary">Open email draft</button><button id="cal">Calendar reminder</button></div><small>Import the calendar file for a check-in in three months. It includes your letter, so choose a private calendar.</small></details><details><summary>Send via WhatsApp</summary><p>Copy your letter, open WhatsApp and paste it into your own chat. You can also choose WhatsApp from the share menu if available. Check the recipient before sending.</p><div class="actions"><button id="wa" class="primary">Copy letter</button><a class="btn" href="https://web.whatsapp.com/" target="_blank" rel="noreferrer">Open WhatsApp</a></div></details>'
+ $('pre').textContent=letter.slice('Dear future me,\n\n'.length)
+ const status=t=>$('[role=status]').textContent=t
+ $('#edit').onclick=()=>go(0)
+ async function copy(){try{await navigator.clipboard.writeText(letter);status('Letter copied.');$('#wa').textContent='Copied!'}catch{const t=document.createElement('textarea');t.value=letter;panel.append(t);t.select();status('Copy the selected text below manually.');t.scrollIntoView()}}
+ $('#copy').onclick=$('#wa').onclick=copy
+ if(/Android|iPhone|iPad/i.test(navigator.userAgent)) $('.actions a').href='whatsapp://send'
+ if(navigator.share){
+ const share=document.createElement('button')
+ share.textContent='Share letter…'
+ share.onclick=async()=>{try{await navigator.share({text:letter})}catch(e){if(e.name!=='AbortError')await copy()}}
+ $('#wa').parentNode.append(share)
+ }
+ function save(name,data,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+ $('#save').onclick=()=>save('my-letter-'+yr+'.txt',letter,'text/plain')
+ $('#mail').onclick=async()=>{
+ const url='mailto:?subject=Dear%20future%20me%20'+yr+'&body=',body=encodeURIComponent(letter.toWellFormed?letter.toWellFormed():letter)
+ if(body.length>1750){await copy();status('Long letter — paste the full text into your draft. Use Copy letter if needed.');location.href=url}
+ else{status('If no draft opens, copy your letter into your email app.');location.href=url+body}}
+ $('#cal').onclick=()=>{
+ const d=new Date(now.getFullYear(),now.getMonth()+3,1,10);d.setDate(Math.min(now.getDate(),new Date(d.getFullYear(),d.getMonth()+1,0).getDate()))
+ const stamp=t=>t.toISOString().replace(/[-:]/g,'').slice(0,15)+'Z'
+ const esc=letter.replaceAll('\\','\\\\').replaceAll('\n','\\n').replace(/[,;]/g,m=>'\\'+m)
+ let desc='DESCRIPTION:',len=12
+ for(const c of esc){const size=new TextEncoder().encode(c).length;if(len+size>74){desc+='\r\n ';len=1}desc+=c;len+=size}
+ save('future-me.ics',['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//doyouknowmarc.com//Future Me//EN','BEGIN:VEVENT','UID:'+Date.now()+'@doyouknowmarc.com','DTSTAMP:'+stamp(new Date()),'DTSTART:'+stamp(d),'DURATION:PT15M','CLASS:PRIVATE','SUMMARY:Read my New Year’s letter',desc,'BEGIN:VALARM','TRIGGER:PT0S','ACTION:DISPLAY','DESCRIPTION:Read my letter','END:VALARM','END:VEVENT','END:VCALENDAR',''].join('\r\n'),'text/calendar')
+ status('Import the file into a private calendar for '+d.toLocaleDateString('en-GB',{dateStyle:'long'})+'.')}
+}
+$('#reset').onclick=()=>$('dialog').showModal()
+$('#cancel').onclick=()=>$('dialog').close()
+$('#erase').onclick=()=>{answers.fill('');$('dialog').close();go(0)}
+show()
+</script>
+</html>
