@@ -10,8 +10,32 @@ for(const [x,y,s] of [[46,56,1],[66,73,.45],[93,266,.7],[488,240,1],[471,225,.4]
   $('stars').insertAdjacentHTML('beforeend',`<use href="#star" transform="translate(${x} ${y}) scale(${s})"/>`)
 }
 // Each pose stores the two shoes per dancer, left first. Angles run clockwise.
+// One bar as seen from above. Facing down, the follower's right is screen left.
+// On two her right shoe travels left and up, staying outside the planted left.
+function gentleTurn(){
+  const frames=[[[327,195,0],[357,195,0],[357,115,180],[327,115,180]]]
+  const moves=[
+    [[1,337,144,30],[2,352,68,210]],
+    [[0,230,68,90],[3,310,68,270]],
+    [[1,230,98,90],[2,310,98,270]]
+  ]
+  for(let bar=0;bar<4;bar++){
+    for(const beat of moves){
+      const frame=frames.at(-1).slice()
+      for(let [shoe,x,y,angle] of beat){
+        // Partners exchange forward/back roles after every quarter turn.
+        for(let j=0;j<bar;j++) [x,y]=[270+y-155,155-(x-270)]
+        if(bar%2)shoe=(shoe+2)%4
+        frame[shoe]=[x,y,bar*90+180*(shoe>>1)+angle%180]
+      }
+      frames.push(frame)
+    }
+  }
+  return frames
+}
 const poses=[]
 for(let mode=0;mode<3;mode++){
+  if(mode===1){poses.push(gentleTurn());continue}
   const frames=[]
   for(let n=0;n<=6;n++){
     const frame=[]
@@ -25,15 +49,12 @@ for(let mode=0;mode<3;mode++){
         }else{
           const half=Math.ceil(n/3), angle=half*90*mode+180*person
           const a=angle*Math.PI/180
-          const [cx,y]=mode===1?[[270,201],[316,155],[270,109]][half]:[270,243-88*half]
-          const x=cx-(mode===2?27*Math.cos(a):0)
-          const radius=mode===1?57:36
+          const y=243-88*half
+          const x=270-27*Math.cos(a)
+          const radius=36
           if(n%3===1){
-            // Both partners move down the same lane. The forward dancer goes around.
             const forward=(half===1)!==Boolean(person)
-            frame.push([mode===1?(half===1?forward?295:310:forward?320:220):(forward?235:309),
-              mode===1?(half===1?forward?158:89:forward?107:123):y+44+(forward?26:-39),
-              angle-mode*90+(mode===1?30:45)])
+            frame.push([forward?235:309,y+44+(forward?26:-39),angle-135])
           }else frame.push([x+side*15*Math.cos(a)-radius*Math.sin(a),y+side*15*Math.sin(a)+radius*Math.cos(a),angle])
         }
       }
@@ -41,15 +62,6 @@ for(let mode=0;mode<3;mode++){
     frames.push(frame)
   }
   poses.push(frames)
-}
-// The second half of a quarter-turn cycle mirrors the first about the clock.
-const rotated=new Map()
-poses[1][0].forEach((foot,i)=>rotated.set(foot,poses[1][6][i]))
-for(const frame of poses[1].slice(1)){
-  poses[1].push(frame.map(foot=>{
-    if(!rotated.has(foot))rotated.set(foot,[540-foot[0],310-foot[1],foot[2]+180])
-    return rotated.get(foot)
-  }))
 }
 const lengthOfCycle=()=>poses[lesson].length-1
 let solo=0,recording=false,percent=10,animation
@@ -113,7 +125,7 @@ function countBeat(){
 function cue(n,p){
   const right=(n+p)%2
   const foot=right?t('Right','Rechts'):t('Left','Links')
-  const side=right?t('To right','Nach rechts'):t('To left','Nach links')
+  const side=right?(lesson===1?t('Back right','Rechts zurück'):t('To right','Nach rechts')):t('To left','Nach links')
   const close=t('Close','Zu')
   const action=[t('Forward','Vor'),side,close,t('Back','Zurück'),side,close][(n-1+3*p)%6]
   return {foot,action}
@@ -179,7 +191,7 @@ function render(){
     ['Hört die Eins','Probiert zuerst die Pfeile. Bei 15 BPM habt ihr vier Sekunden pro Schritt. Sprecht EINS, zwei, drei mit. Könnt ihr die Füße schließen, ohne hinzuschauen? Versucht den Loop bei 10 %. Die ganze Aufnahme läuft separat ohne Zählen.'],
     ['Takt verloren?','Wo Platz ist, auf eins wiegen und auf zwei, drei warten. Gewicht auf seinen linken und ihren rechten Fuß bringen. Bei der nächsten Eins wieder los. Tippt auf eine Zahl, um einen Schritt anzusehen.']
   ]).map(([h,p])=>`<article><h3>${h}</h3><p>${p}</p></article>`).join('')
-  if(lesson===1)$('tip').textContent+=t(' Twelve steps make a full turn.',' Zwölf Schritte ergeben eine ganze Drehung.')
+  if(lesson===1)$('tip').textContent+=t(' On two, whoever is going back steps diagonally back to their right.',' Wer rückwärts geht, setzt auf zwei den rechten Fuß schräg nach rechts hinten.')
   $('full').textContent=t('Full performance · No counting','Ganze Aufnahme · Ohne Zählen')
   $('jump').textContent=t('Skip intro →','Zum Walzer →')
   choices('focus',t(['Both','He only','She only'],['Beide','Nur er','Nur sie']),solo,i=>{
