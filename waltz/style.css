@@ -86,3 +86,5 @@ select{background:transparent;color:inherit;font:inherit;border:1px solid var(--
 #countVoice{padding:7px 10px;border-radius:16px;background:#f4ede3}
 #countVoice[aria-pressed=true]{color:#781d39}
 @media(max-width:395px){.panel .tempo{font-size:12px}#countVoice{padding:7px 5px}#counter span{font-size:21px;line-height:30px;width:32px}#counter{margin:2px auto 6px}}
+.upcoming{font:500 14px/1.5 Arial;letter-spacing:0;margin-top:6px;opacity:.86}
+@media(max-width:500px){.upcoming{font-size:12px}}

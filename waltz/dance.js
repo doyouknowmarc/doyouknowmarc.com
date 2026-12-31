@@ -80,30 +80,43 @@ function draw(animate=false){
   }
   paint(start)
 }
-let counting=true,spoken,voiceReady
+let counting=true,spoken
 const samples={}
 function prepareVoice(){
   if(!audio)return
   const lang=t('en','de')
-  voiceReady=Promise.all([0,1,2].map(i=>{
-    const key=lang+i
-    return samples[key]??=fetch(key+'.wav').then(r=>r.arrayBuffer()).then(data=>audio.decodeAudioData(data))
-  })).catch(()=>null)
+  if(samples[lang])return
+  // Decode the tiny inline PCM cues synchronously before starting the clock.
+  samples[lang]=voiceClips[lang].map(encoded=>{
+    const pcm=atob(encoded)
+    const buffer=audio.createBuffer(1,pcm.length/2,24000)
+    const channel=buffer.getChannelData(0)
+    for(let i=0;i<channel.length;i++){
+      const n=pcm.charCodeAt(2*i)+256*pcm.charCodeAt(2*i+1)
+      channel[i]=(n>=32768?n-65536:n)/32768
+    }
+    return buffer
+  })
 }
 function countBeat(){
   if(!audio||!sound||!counting||step<1)return
-  const beat=(step-1)%3,atStep=step,version=runID
-  voiceReady?.then(buffers=>{
-    if(!buffers||!sound||!counting||step!==atStep||version!==runID)return
-    spoken?.stop()
-    const source=audio.createBufferSource(),gain=audio.createGain()
-    spoken=source
-    source.buffer=buffers[beat]
-    source.playbackRate.value=Math.max(1,bpm()/115)
-    gain.gain.value=beat===0?1:.82
-    source.connect(gain).connect(audio.destination)
-    source.start()
-  })
+  const beat=(step-1)%3
+  spoken?.stop()
+  const source=audio.createBufferSource(),gain=audio.createGain()
+  spoken=source
+  source.buffer=samples[t('en','de')][beat]
+  source.playbackRate.value=Math.max(1,bpm()/115)
+  gain.gain.value=beat===0?1:.82
+  source.connect(gain).connect(audio.destination)
+  source.start()
+}
+function cue(n,p){
+  const right=(n+p)%2
+  const foot=right?t('Right','Rechts'):t('Left','Links')
+  const side=right?t('To right','Nach rechts'):t('To left','Nach links')
+  const close=t('Close','Zu')
+  const action=[t('Forward','Vor'),side,close,t('Back','Zurück'),side,close][(n-1+3*p)%6]
+  return {foot,action}
 }
 function update(move=false){
   $('countVoice').textContent=counting?t('Voice on','Stimme an'):t('Voice off','Stimme aus')
@@ -117,10 +130,9 @@ function update(move=false){
   $('music').setAttribute('aria-pressed',sound)
   Array.from($('beats').children).forEach((el,i)=>el.setAttribute('aria-pressed',step===i+1))
   $('cues').innerHTML=[0,1].map(p=>{
-    const right=(Math.max(step,1)+p)%2
-    const foot=right?t('Right','Rechts'):t('Left','Links')
-    const action=[t('Forward','Vor'),(right?t('To right','Nach rechts'):t('To left','Nach links')),t('Close','Zu'),t('Back','Zurück'),(right?t('To right','Nach rechts'):t('To left','Nach links')),t('Close','Zu')][(step-1+3*p)%6]
-    return `<div class="cue"><small>${step<0?t('Count in','Einzählen'):step===0?t('Free foot','Freier Fuß'):foot}</small>${step<0?4+step:step===0?foot:action}</div>`
+    const {foot,action}=cue(Math.max(1,step),p)
+    const next=cue(Math.max(1,step+1),p)
+    return `<div class="cue"><small>${step<0?t('Count in','Einzählen'):step===0?t('Free foot','Freier Fuß'):foot}</small>${step<0?4+step:step===0?foot:action}<div class="upcoming">${t('Next','Dann')} · ${next.foot[0]} · ${next.action}</div></div>`
   }).join('')
   draw(move)
 }
