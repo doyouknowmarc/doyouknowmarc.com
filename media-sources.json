@@ -143,6 +143,12 @@
     "type": "screenshot"
   },
   {
+    "file": "assets/media/clover-hollow.jpg",
+    "source_page": "https://farm.doyouknowmarc.com/",
+    "notes": "Screenshot of the game in autumn with the controls hidden, 1200×675, scaled to 960 wide",
+    "type": "screenshot"
+  },
+  {
     "file": "assets/media/runenklinge.jpg",
     "source_page": "https://runenklinge.doyouknowmarc.com/",
     "notes": "Screenshot of the game in mouse mode (Rune Frenzy), 1440×810, scaled to 727 high and cropped to 1200 wide",
