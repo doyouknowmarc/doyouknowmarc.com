@@ -7,7 +7,7 @@ A minimal black-and-white portfolio with real project imagery, talk and video pr
 
 ## Content
 
-- `index.html`: a local-AI hero (“Private AI on your own machine”) with a swipeable deck of sixteen featured projects, a strip of the local models used, one list of 52 cards (tools, games, workshops, events, articles and videos), a “What clients tell me” section, workshops and talks, and contact. To add a card, copy an `<article class="card">`, set `data-cat` and `data-tags`, and raise the counts in the filter bar and on the “Show all” button. `data-top` marks the six cards shown first. Magic Notes, the three Mac apps (Transkripta, PortWatch, SpaceScreens), the Voice Sales Interview, MixSplit, the in-browser Text to Speech tool and the Junge Wirtschaft Horn workshop link to their notes in `blog/`. Voice Sales Interview uses cloud models (ElevenLabs, TypeSafe), and its card says so.
+- `index.html`: a local-AI hero (“Private AI on your own machine”) with a swipeable deck of seventeen featured projects, a strip of the local models used, one list of 52 cards (tools, games, workshops, events, articles and videos), a “What clients tell me” section, workshops and talks, and contact. To add a card, copy an `<article class="card">`, set `data-cat` and `data-tags`, and raise the counts in the filter bar and on the “Show all” button. `data-top` marks the six cards shown first. Magic Notes, the three Mac apps (Transkripta, PortWatch, SpaceScreens), the Voice Sales Interview, MixSplit, the in-browser Text to Speech tool and the Junge Wirtschaft Horn workshop link to their notes in `blog/`. Voice Sales Interview uses cloud models (ElevenLabs, TypeSafe), and its card says so.
 - `deck.js`: the hero card deck. Swipe or drag the front card, use the arrow buttons or ←/→; a click without a drag opens the card. Hidden cards stay inside the page width; reduced motion turns the animation off.
 - `styles.css`: monochrome palette, serif headings, responsive layouts and grayscale image presentation. Original bundled image files retain their colour, which is revealed on card hover and keyboard focus.
 - `home.css`: the card list on the homepage (badges, tags, filter bar).
@@ -59,7 +59,7 @@ The piano runs at https://piano.doyouknowmarc.com/ (Vercel project `nocturne`, s
 
 The game runs at https://tennis.doyouknowmarc.com/ (Vercel project `rally-riot`, source outside this repository). This site holds only its card and `blog/rally-riot/`.
 
-## Clover Hollow
+## Hello Radish
 
 The farming game and its landing page run at https://farm.doyouknowmarc.com/ (source outside this repository). The game itself is at `/play/`. This site holds only its card.
 
